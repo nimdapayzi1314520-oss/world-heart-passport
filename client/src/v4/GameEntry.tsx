@@ -6,7 +6,7 @@ import {
 } from "./BootChecks";
 import {
   SLOT_IDS, deleteSlot, formatSlotTime, initialGameData, listSlots, restoreLastBackup,
-  slotSummary, stampCount, writeSlot, type GameData, type SaveSlot, type StorageLike,
+  selectRecentSlot, slotSummary, stampCount, writeSlot, type GameData, type SaveSlot, type StorageLike,
 } from "./SaveSystem";
 import {
   BUILD_CHANNEL, CHANGELOG, CHANNEL_LABEL, GAME_VERSION, KNOWN_ISSUES, MODULES,
@@ -24,7 +24,7 @@ import { getLore } from "../v3/codex/CharacterLore";
 import {
   CITIES, DAY_COUNT, EXPLORE_DATA, NEW_YORK_NPCS, NEW_YORK_VENUES, TIMES_OF_DAY,
 } from "../v3/codex/WorldAtlas";
-import { CHAPTERS, advanceChapter, evaluateChapter } from "../v3/systems/ChapterUnlock";
+import { CHAPTERS, advanceChapter, evaluateChapter, recordLockChoice } from "../v3/systems/ChapterUnlock";
 import {
   advanceTime, enterVenue, explorePlace, fastTravel, restAtVenue, syncUnlock, takePhoto,
   talkToNpc, triggerRandomEvent, venueIsOpen, type ActionResult,
@@ -92,7 +92,9 @@ export default function GameEntry() {
     if (r.ok) setSlots(listSlots(STORAGE));
   }, [data, screen, settings.autosave]);
 
-  const recent = useMemo(() => boot?.upgrade?.recovered ?? slots[0] ?? null, [boot, slots]);
+  // The refreshed slot list is authoritative. A recovered boot snapshot must not
+  // resurrect a slot that the player deleted after startup.
+  const recent = useMemo(() => selectRecentSlot(slots), [slots]);
 
   const startNewGame = useCallback(() => { setProfileName(""); setScreen("profile"); }, []);
   const createProfile = useCallback(() => {
@@ -161,7 +163,13 @@ export default function GameEntry() {
     const choice = scene.choices.find((c) => c.id === choiceId);
     if (!choice) return;
     const r = applyLateChoice(scene, choice, data.rel);
-    setData({ ...data, rel: r.rel });
+    setData({
+      ...data,
+      rel: r.rel,
+      unlock: r.ok && scene.day === 21 && (choice.kind === "lock_lead" || choice.kind === "lock_single")
+        ? recordLockChoice(data.unlock)
+        : data.unlock,
+    });
     if (r.ok) setEffects(r.effectLines);
     notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
   }, [data, notify]);
@@ -405,7 +413,249 @@ export default function GameEntry() {
   const objective = currentObjective(data);
   const weather = weatherFor(data.unlock.currentDay, data.free.cityId, data.free.timeOfDay);
   const chapterEval = evaluateChapter(data.unlock.currentDay, data.unlock);
-  const scene…4011 tokens truncated…).replace(" 年 ", "/").replace(" 月 ", "/").replace(" 日", "")}`} />
+  const scenes = buildDayScenes(data.unlock.currentDay);
+  const lateScenes = buildLateScenes(data.unlock.currentDay, data.rel);
+  const currentExplore = EXPLORE_DATA[data.free.activeLeadId ?? "davis"] ?? EXPLORE_DATA.davis;
+  const ending = resolveEnding(data.rel);
+  const intro = introStepContent(Math.min(data.intro.step, INTRO_STEP_COUNT - 1), data);
+
+  const renderPanel = () => {
+    switch (panel) {
+      case "story":
+        return (
+          <div className="v4-panel">
+            <h2>Day {data.unlock.currentDay} 剧情与对话 <SourceTag tag={data.unlock.currentDay <= 20 ? "restored" : "new-design"} show={settings.showSource} /></h2>
+            <p className="v4-hint">{travelDate(data.unlock.currentDay)} · {CHAPTERS[data.unlock.currentDay - 1]?.title ?? ""} · 选项会真实写入好感度、旗标、印章与主线完成状态。</p>
+            {data.unlock.currentDay <= 20 ? (
+              scenes.length === 0 ? <p className="v4-hint">当日没有历史核心场景数据。</p> : scenes.map((scene) => {
+                const done = data.unlock.completedMain.includes(scene.id);
+                return (
+                  <article className={`v4-scene ${done ? "done" : ""}`} key={scene.id}>
+                    <div className="v4-scene-meta">{scene.location} · {scene.period} · {scene.speaker} · {scene.type} 事件</div>
+                    <p className="v4-scene-text">{scene.text}</p>
+                    <div className="v4-choices">
+                      {scene.choices.map((c, i) => (
+                        <button key={i} disabled={done} onClick={() => applyDay(scene, i)}>
+                          <strong>{c.text}</strong><small>{c.preview} · {c.quality === "positive" ? "主动靠近" : c.quality === "steady" ? "稳妥回应" : "保持距离"}</small>
+                        </button>
+                      ))}
+                    </div>
+                    {done && <div className="v4-done">✓ 本段剧情已完成</div>}
+                  </article>
+                );
+              })
+            ) : lateScenes.length > 0 ? (
+              <>
+                <p className="v4-hint">Day21–30 路线场景共 {lateScenes.length} 段，此处呈现当前第一段；完整路线试玩台见 <a href="/?mode=v3">/?mode=v3</a>。</p>
+                {(() => {
+                  const scene = lateScenes[0];
+                  return (
+                    <article className="v4-scene">
+                      <div className="v4-scene-meta">{scene.location} · {scene.period} · {scene.speaker} · Day {scene.day}</div>
+                      <p className="v4-scene-text">{scene.text}</p>
+                      <div className="v4-choices">{scene.choices.map((c) => (
+                        <button key={c.id} onClick={() => applyLate(scene, c.id)}><strong>{c.text}</strong><small>{c.preview}</small></button>
+                      ))}</div>
+                    </article>
+                  );
+                })()}
+                {data.rel.endingLocked && <div className="v4-effects">结局：{ending.name} — {ending.description}（{ending.reason}）</div>}
+              </>
+            ) : <p className="v4-hint">该章节暂无路线场景数据，未使用占位内容。</p>}
+            <div className="v4-actions">
+              <button className="primary" onClick={advanceDay}>推进到下一天</button>
+              <span className="v4-hint">当日主线完成：{areDayScenesDone(data.unlock.currentDay, data.unlock) ? "是" : "否"}</span>
+            </div>
+          </div>
+        );
+
+      case "interact":
+        return (
+          <div className="v4-panel">
+            <h2>人物互动与纽约自由探索 <SourceTag tag="new-design" show={settings.showSource} /></h2>
+            <p className="v4-hint">当前：{venueLabel(data.free)} · {timeLabel(data.free.timeOfDay)} · 精力 {data.free.energy} · 今日探索 {data.free.exploreCountByDay[data.free.day] ?? 0} / 2 次</p>
+            <div className="v4-actions">
+              <button onClick={() => applyFree(advanceTime(data.free))}>推进时段</button>
+              <button onClick={() => applyFree(restAtVenue(data.free))}>休息 +3 精力</button>
+              <button onClick={() => applyFree(triggerRandomEvent(data.free))}>随机事件</button>
+              <button onClick={() => applyFree(takePhoto(data.free, venueLabel(data.free)))}>拍照打卡</button>
+            </div>
+            <h3 className="v4-sub">可进入场所</h3>
+            <div className="v4-cards">
+              {NEW_YORK_VENUES.map((v) => {
+                const open = venueIsOpen(v, data.free.timeOfDay);
+                const hidden = v.type === "hidden" && !data.free.hiddenPlaces.includes(v.id);
+                return (
+                  <button key={v.id} className={data.free.venueId === v.id ? "active" : ""} disabled={!open || hidden}
+                    onClick={() => applyFree(enterVenue(data.free, v.id))}>
+                    <strong>{v.name}</strong><small>{hidden ? "尚未发现" : open ? `开放 ${v.openHours.join("/")}` : "当前时段不开放"}</small><span>{v.description}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <h3 className="v4-sub">NPC 对话</h3>
+            <div className="v4-chips">
+              {NEW_YORK_NPCS.map((n) => (
+                <button key={n.id} disabled={data.free.venueId !== n.venueId} onClick={() => applyFree(talkToNpc(data.free, n.id))}>
+                  {n.name}<small>{data.free.venueId === n.venueId ? n.line : `需进入 ${NEW_YORK_VENUES.find((v) => v.id === n.venueId)?.name}`}</small>
+                </button>
+              ))}
+            </div>
+            <h3 className="v4-sub">历史探索地点 · {currentExplore.country} · {currentExplore.city} <SourceTag tag="restored" show={settings.showSource} /></h3>
+            {currentExplore.places.map((p, i) => (
+              <article className="v4-place" key={i}>
+                <h3>{p.name} <small>{p.encounterId ? `可偶遇 ${p.encounterId}` : "在地生活"}</small></h3>
+                <p className="v4-hint">{p.opening} 纪念品：{p.keepsake}</p>
+                <div className="v4-chips">{p.choices.map((c) => (
+                  <button key={c.id} onClick={() => {
+                    const r = explorePlace(data.free, i, c.id);
+                    applyFree(r);
+                    if (r.ok && r.choice) setEffects([r.message, r.choice.outcome]);
+                  }}>{c.text}<small>{c.preview}</small></button>
+                ))}</div>
+              </article>
+            ))}
+            <h3 className="v4-sub">支线玩法（{PLAYABLE_COUNT} 项可运行 / {TEMPLATE_COUNT} 项框架）</h3>
+            <div className="v4-cards">
+              {SIDE_ACTIVITIES.map((a) => (
+                <button key={a.kind} className={a.status === "template" ? "tpl" : ""} onClick={() => applySide(a.kind)}>
+                  <strong>{a.title}</strong><small>{a.status === "template" ? "框架 · 内容待扩展" : "可实际运行"}</small><span>{a.description}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+
+      case "map":
+        return (
+          <div className="v4-panel">
+            <h2>世界地图 <SourceTag tag="restored" show={settings.showSource} /></h2>
+            <p className="v4-hint">当前城市 {cityLabel(data.free.cityId)} · 已解锁 {unlockedCityIds.length} / {CITIES.length} 座 · 快速旅行需 ¥15 与目标城市已解锁。</p>
+            <div className="v4-cards">
+              {CITIES.map((c) => (
+                <button key={c.id} className={c.id === data.free.cityId ? "active" : ""}
+                  disabled={c.id === data.free.cityId} onClick={() => applyFree(fastTravel(data.free, c.id, unlockedCityIds))}>
+                  <strong>{c.nameZh}</strong><small>{c.nameEn} · {unlockedCityIds.includes(c.id) ? "已解锁" : "未解锁"}</small>
+                  <span>关联角色：{c.characterIds.map((id) => leadLabel(id)).join("、") || "无"}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+
+      case "phone":
+        return (
+          <div className="v4-panel">
+            <h2>手机 · 人物通讯录 <SourceTag tag="new-design" show={settings.showSource} /></h2>
+            <p className="v4-note">显示九位男主的真实关系数据（好感 / 信任 / 阶段 / 约会 / 记忆 / 旗标）。聊天与联系方式功能属于 P1-5，尚未开发，因此不提供虚假的发送按钮。</p>
+            <div className="v4-rel-grid">
+              {NINE_LEADS.map((l) => {
+                const r = data.rel.leads[l.id];
+                return (
+                  <article className="v4-rel" key={l.id}>
+                    <h3>{l.localizedName} <small>{l.englishName} · {l.city}</small></h3>
+                    <p className="v4-hint">{l.occupation} · 阶段 {r.stage} · 好感 {data.free.affinity[l.id] ?? 0} / 信任 {r.trust} · 约会 {r.dates}</p>
+                    <div className="v4-bars">
+                      <div><span>好感 {r.affinity}</span><i style={{ width: `${Math.min(100, r.affinity)}%` }} /></div>
+                      <div><span>信任 {r.trust}</span><i style={{ width: `${Math.min(100, r.trust)}%` }} /></div>
+                    </div>
+                    <p className="v4-hint">记忆：{r.memories.length ? r.memories.join(" · ") : "尚未建立"}</p>
+                    <p className="v4-hint">正向 {r.positiveFlags.join("/") || "—"} ｜ 负向 {r.negativeFlags.join("/") || "—"}</p>
+                    {getLore(l.id) && <details><summary>语言风格与人物经历</summary><p className="v4-hint">{getLore(l.id)!.speechStyle}<br />{getLore(l.id)!.backstory}</p></details>}
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        );
+
+      case "passport":
+        return (
+          <div className="v4-panel">
+            <h2>护照 · 印章 · 收藏</h2>
+            <div className="v4-stats compact">
+              <Stat label="印章" value={`${stampCount(data)}`} /><Stat label="纪念品" value={`${data.free.souvenirs.length}`} />
+              <Stat label="照片" value={`${data.free.photos.length}`} /><Stat label="成就" value={`${data.free.achievements.length}`} />
+            </div>
+            <Collect title="护照印章" items={Array.from(new Set([...data.free.stamps, ...data.unlock.stamps]))} />
+            <Collect title="旅行纪念品" items={[...data.free.souvenirs]} />
+            <Collect title="拍照打卡" items={[...data.free.photos]} />
+            <Collect title="隐藏成就" items={[...data.free.achievements]} />
+            <Collect title="已发现隐藏地点" items={[...data.free.hiddenPlaces]} />
+            <h3 className="v4-sub">行动日志（引擎真实记录）</h3>
+            <div className="v4-log">{data.free.log.slice(-40).map((l, i) => <div key={i}>{l}</div>)}</div>
+          </div>
+        );
+
+      case "quest":
+        return (
+          <div className="v4-panel">
+            <h2>当前任务与章节解锁</h2>
+            <div className="v4-objective"><b>{objective.title}</b><p>{objective.detail}</p><small>{objective.done ? "已完成" : "进行中"}</small></div>
+            <h3 className="v4-sub">Day {data.unlock.currentDay} 章节条件</h3>
+            <p className={chapterEval.unlocked ? "v4-ok" : "v4-no"}>{chapterEval.reason}</p>
+            <ul className="v4-conds">{chapterEval.results.map((r, i) => (
+              <li key={i} className={r.satisfied ? "ok" : ""}>{r.satisfied ? "✓" : "○"} {r.condition.label} <em>{r.detail}</em></li>
+            ))}</ul>
+            <h3 className="v4-sub">30 天章节地图</h3>
+            <div className="v4-chapters">{CHAPTERS.map((c) => {
+              const ev = evaluateChapter(c.day, data.unlock);
+              return <button key={c.day} className={`${ev.unlocked ? "on" : ""} ${c.day === data.unlock.currentDay ? "cur" : ""}`} title={ev.reason}>D{c.day}<small>{ev.unlocked ? "已解锁" : "未解锁"}</small></button>;
+            })}</div>
+          </div>
+        );
+
+      case "relation":
+        return (
+          <div className="v4-panel">
+            <h2>好感度与结局判定 <SourceTag tag="new-design" show={settings.showSource} /></h2>
+            <p className="v4-hint">锁线对象：{data.rel.lockedLeadId ? leadLabel(data.rel.lockedLeadId) : "独行 / 未锁线"} · 独行进度 {data.rel.soloProgress} · 已结算结局 {data.rel.endingId ?? "无"}</p>
+            <div className="v4-effects">实时判定：{ending.id} · {ending.name} — {ending.description}（依据：{ending.reason}）</div>
+            <div className="v4-rel-grid">{NINE_LEADS.map((l) => {
+              const r = data.rel.leads[l.id];
+              return <article className="v4-rel" key={l.id}><h3>{l.localizedName}</h3>
+                <div className="v4-bars"><div><span>好感 {r.affinity}</span><i style={{ width: `${Math.min(100, r.affinity)}%` }} /></div><div><span>信任 {r.trust}</span><i style={{ width: `${Math.min(100, r.trust)}%` }} /></div></div>
+                <p className="v4-hint">阶段 {r.stage} ｜ 约会 {r.dates} ｜ 越界 {r.boundaryBrokenCount} ｜ 记忆 {r.memories.length}</p>
+              </article>;
+            })}</div>
+          </div>
+        );
+
+      case "menu":
+        return (
+          <div className="v4-panel">
+            <h2>游戏菜单</h2>
+            <h3 className="v4-sub">存档</h3>
+            <div className="v4-slotlist">
+              {SLOT_IDS.map((id) => {
+                const slot = slots.find((s) => s.id === id);
+                return <div className={`v4-slot ${slot ? "filled" : ""}`} key={id}>
+                  <div><strong>{slot?.label ?? (id === "autosave" ? "自动存档" : `存档 ${id.replace("slot-", "")}`)}</strong><p>{slot ? slotSummary(slot) : "空槽"}</p></div>
+                  <div className="v4-slot-actions">
+                    {slot && <button onClick={() => loadSlot(slot)}>读取</button>}
+                    {id !== "autosave" && <button onClick={() => saveTo(id)}>{slot ? "覆盖保存" : "保存"}</button>}
+                    {slot && <button onClick={() => removeSlot(id)}>删除</button>}
+                  </div>
+                </div>;
+              })}
+            </div>
+            <div className="v4-actions"><button onClick={() => { setScreen("settings"); }}>游戏设置</button><button onClick={() => setScreen("devpanel")}>开发者更新面板</button><button onClick={() => setScreen("menu")}>返回主菜单</button></div>
+            <p className="v4-note">返回主菜单不会丢失进度：自动存档与手动槽均写入本机浏览器存储。<a href="/?mode=3d">原 3D 基线 ↗</a> · <a href="/?mode=v3">V3/V4 试玩台 ↗</a></p>
+          </div>
+        );
+    }
+  };
+
+  return (
+    <div className="v4-game">
+      <header className="v4-hud">
+        <div className="v4-hud-brand">
+          <img className="v4-logo small" src="/assets/brand/world-heart-passport-emblem.svg" alt="" />
+          <div><h1>世界心动护照</h1><p>{GAME_VERSION} · {BUILD_CHANNEL === "release" ? "正式版本" : "开发版本"}</p></div>
+        </div>
+        <div className="v4-stats">
+          <Stat label="玩家" value={data.playerName} />
+          <Stat label="Day / 日期" value={`${data.unlock.currentDay} · ${travelDate(data.unlock.currentDay).replace(" 年 ", "/").replace(" 月 ", "/").replace(" 日", "")}`} />
           <Stat label="城市" value={cityLabel(data.free.cityId)} />
           <Stat label="地点" value={venueLabel(data.free)} />
           <Stat label="时段" value={timeLabel(data.free.timeOfDay)} />

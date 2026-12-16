@@ -9,7 +9,7 @@ import {
   TIMES_OF_DAY, DATE_SPOTS, SOURCE_LEGEND, DAY_COUNT,
 } from "./codex/WorldAtlas";
 import {
-  CHAPTERS, advanceChapter, evaluateChapter, initialUnlockState, validateUnlockState,
+  CHAPTERS, advanceChapter, evaluateChapter, initialUnlockState, recordLockChoice, validateUnlockState,
   type UnlockState,
 } from "./systems/ChapterUnlock";
 import {
@@ -23,7 +23,7 @@ import {
 import { applyDayChoice, areDayScenesDone, buildDayScenes, type DayChoiceResult } from "./systems/DayScene";
 import {
   buildLateScenes, routeDetailScene, applyLateChoice, ENDING_SCENE,
-  type LateChoice, type LateScene, type LateResult,
+  type LateChoice, type LateScene,
 } from "./systems/LateCampaign";
 import {
   initialRelationshipState, validateRelationshipState, resolveEnding,
@@ -115,13 +115,17 @@ export default function V3Playtest() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ unlock, free, rel } satisfies SaveBundle)); localStorage.setItem(HAS_SAVE_KEY, "1"); setHasSave(true); } catch { /* 存储不可用时不伪造成功 */ }
   }, [unlock, free, rel, screen, autosave]);
 
-  const applyLate = useCallback((r: LateResult) => {
+  const applyLate = useCallback((scene: LateScene, choice: LateChoice) => {
+    const r = applyLateChoice(scene, choice, rel);
     setRel(r.rel);
+    if (r.ok && scene.day === 21 && (choice.kind === "lock_lead" || choice.kind === "lock_single")) {
+      setUnlock((u) => recordLockChoice(u));
+    }
     if (r.ok) setLastEffects([...r.effectLines]);
     if (r.nextSceneId) setLateSceneId(r.nextSceneId);
     else if (r.ok) setLateSceneId(null);
     notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
-  }, [notify]);
+  }, [notify, rel]);
 
   const chapterEval = useMemo(() => evaluateChapter(selectedChapter, unlock), [selectedChapter, unlock]);
   const currentScenes = useMemo(() => buildDayScenes(unlock.currentDay), [unlock.currentDay]);
@@ -247,7 +251,7 @@ export default function V3Playtest() {
                   <p className="v3-scene-text">{lateScene.text}</p>
                   <div className="v3-choices">
                     {lateScene.choices.map((c) => (
-                      <button key={c.id} onClick={() => applyLate(applyLateChoice(lateScene, c, rel))}>
+                      <button key={c.id} onClick={() => applyLate(lateScene, c)}>
                         <strong>{c.text}</strong><small>{c.preview}</small>
                       </button>
                     ))}

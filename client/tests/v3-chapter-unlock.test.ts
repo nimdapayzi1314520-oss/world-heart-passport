@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  CHAPTERS, advanceChapter, evaluateChapter, initialUnlockState, mainEventId,
+  CHAPTERS, advanceChapter, evaluateChapter, initialUnlockState, mainEventId, LOCK_EVENT_ID,
+  recordLockChoice,
   validateUnlockState, withCompletedMain, type UnlockState,
 } from "../client/src/v3/systems/ChapterUnlock";
 
@@ -46,11 +47,14 @@ describe("30 天多条件章节解锁", () => {
     expect(ev.reason).toContain("关键伏笔未完成");
   });
 
-  it("Day 21 锁线章为 all 模式，必须同时满足主线与印章", () => {
-    const partial = { ...s0, currentDay: 20, completedMain: ["nine_day21_lock"] };
-    expect(evaluateChapter(21, partial).unlocked).toBe(false);
-    const full = { ...partial, stamps: ["1", "2", "3", "4", "5", "6"] };
-    expect(evaluateChapter(21, full).unlocked).toBe(true);
+  it("Day 21 可由入场前条件解锁，锁线选择随后写入锁线伏笔", () => {
+    const readyToEnter = { ...s0, currentDay: 20, stamps: ["1", "2", "3", "4", "5", "6"] };
+    expect(evaluateChapter(21, readyToEnter).unlocked).toBe(true);
+    const beforeChoice = { ...readyToEnter, currentDay: 21, affinity: { davis: 90 } };
+    expect(evaluateChapter(22, beforeChoice).unlocked).toBe(false);
+    const afterChoice = recordLockChoice(beforeChoice);
+    expect(afterChoice.completedMain).toContain(LOCK_EVENT_ID);
+    expect(evaluateChapter(22, afterChoice).unlocked).toBe(true);
   });
 
   it("好感度可解锁锁线后路线日，但需先完成锁线伏笔", () => {

@@ -47,6 +47,9 @@ export interface UnlockState {
   soloChallenges: readonly string[];
 }
 
+/** The lock decision is recorded after entering Day 21, never as its own entry gate. */
+export const LOCK_EVENT_ID = "nine_day21_lock";
+
 export interface ConditionResult {
   condition: UnlockCondition;
   satisfied: boolean;
@@ -119,12 +122,11 @@ export function buildChapters(): readonly ChapterDefinition[] {
       chapters.push({
         day,
         title: "Day 21 · 锁线抉择",
-        // 历史资料未把「锁线前的必要伏笔」列为独立 id；此处不凭空补，
-        // 由 all 模式的主线/印章条件保证锁线前节奏。
+        // 锁线选择发生在 Day 21 场景内，因此不能把它本身作为入场条件；
+        // 否则 Day 21 会形成“先进入才能选择、先选择才能进入”的循环。
         requiredForeshadowing: [],
         mode: "all",
         conditions: [
-          { kind: "main_quest", target: "nine_day21_lock", label: "完成锁线抉择" },
           { kind: "stamps", threshold: 6, label: "至少 6 枚护照印章" },
         ],
       });
@@ -132,7 +134,7 @@ export function buildChapters(): readonly ChapterDefinition[] {
       chapters.push({
         day,
         title: `Day ${day} · 锁线后路线`,
-        requiredForeshadowing: ["nine_day21_lock"],
+        requiredForeshadowing: [LOCK_EVENT_ID],
         mode: "any",
         conditions: [
           { kind: "affinity", target: "active", threshold: 55, label: "攻略对象好感度达到 55" },
@@ -145,7 +147,7 @@ export function buildChapters(): readonly ChapterDefinition[] {
       chapters.push({
         day,
         title: "Day 30 · 最终章",
-        requiredForeshadowing: ["nine_day21_lock"],
+        requiredForeshadowing: [LOCK_EVENT_ID],
         mode: "any",
         conditions: [
           { kind: "main_quest", target: "nine_day30_final", label: "完成最终选择" },
@@ -158,6 +160,11 @@ export function buildChapters(): readonly ChapterDefinition[] {
 }
 
 export const CHAPTERS: readonly ChapterDefinition[] = buildChapters();
+
+/** Record the Day 21 choice without duplicating an existing unlock event. */
+export function recordLockChoice(s: UnlockState): UnlockState {
+  return withCompletedMain(s, LOCK_EVENT_ID);
+}
 
 function evaluateCondition(c: UnlockCondition, s: UnlockState): ConditionResult {
   const aff = (id?: string) => (id === "active" ? Math.max(0, ...Object.values(s.affinity)) : (id ? (s.affinity[id] ?? 0) : Math.max(0, ...Object.values(s.affinity))));

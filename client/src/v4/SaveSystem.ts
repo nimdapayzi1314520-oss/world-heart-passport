@@ -74,6 +74,8 @@ export const SLOT_IDS = ["slot-1", "slot-2", "slot-3", "autosave"] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const SLOT_PREFIX = "whp-v4-save:";
 export const V3_LEGACY_KEY = "whp-v3-playtest-save-v1";
+/** Keeps legacy data for rollback while making its migration idempotent. */
+export const V3_LEGACY_MIGRATED_KEY = "whp-v4-legacy-migrated";
 export const BACKUP_PREFIX = "whp-v4-backup:";
 export const LAST_BACKUP_KEY = "whp-v4-last-backup";
 
@@ -82,6 +84,11 @@ export function slotKey(id: string): string {
 }
 export function slotLabel(id: string): string {
   return id === "autosave" ? "自动存档" : `存档 ${id.replace("slot-", "")}`;
+}
+
+/** Select Continue's source from the current storage snapshot only. */
+export function selectRecentSlot(slots: readonly SaveSlot[]): SaveSlot | null {
+  return slots[0] ?? null;
 }
 
 export function initialGameData(playerName = "旅人"): GameData {
@@ -313,6 +320,7 @@ export interface UpgradeReport {
  */
 export function upgradeSaves(storage: StorageLike, now = Date.now()): UpgradeReport {
   const legacy = storage.getItem(V3_LEGACY_KEY);
+  const legacyPending = legacy !== null && storage.getItem(V3_LEGACY_MIGRATED_KEY) !== legacy;
   const existing = listSlots(storage, now);
   const outOfDate = storageKeys(storage)
     .filter((k) => k.startsWith(SLOT_PREFIX))
@@ -322,7 +330,7 @@ export function upgradeSaves(storage: StorageLike, now = Date.now()): UpgradeRep
         return typeof parsed.schemaVersion === "number" && parsed.schemaVersion < SAVE_SCHEMA_VERSION;
       } catch { return false; }
     });
-  if (!legacy && outOfDate.length === 0) {
+  if (!legacyPending && outOfDate.length === 0) {
     return {
       attempted: false, migrated: 0, backupKey: null,
       recovered: recoverLastValid(storage, now), reason: "没有需要迁移的旧存档",
@@ -345,14 +353,18 @@ export function upgradeSaves(storage: StorageLike, now = Date.now()): UpgradeRep
       try { storage.setItem(k, JSON.stringify(r.slot)); migrated++; } catch { /* 保留原始数据 */ }
     }
   }
-  if (legacy) {
+  if (legacyPending && legacy) {
     const emptyId = SLOT_IDS.find((id) => storage.getItem(slotKey(id)) === null);
     if (emptyId) {
       let parsed: unknown;
       try { parsed = JSON.parse(legacy); } catch { parsed = null; }
       const r = migrateSave(parsed, emptyId, now);
       if (r.ok && r.slot) {
-        try { storage.setItem(slotKey(emptyId), JSON.stringify(r.slot)); migrated++; } catch { /* 保留原始数据 */ }
+        try {
+          storage.setItem(slotKey(emptyId), JSON.stringify(r.slot));
+          storage.setItem(V3_LEGACY_MIGRATED_KEY, legacy);
+          migrated++;
+        } catch { /* 保留原始数据 */ }
       }
     }
   }

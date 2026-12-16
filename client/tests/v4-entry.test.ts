@@ -3,7 +3,7 @@ import { runBootChecks, BOOT_STEP_LABELS } from "../client/src/v4/BootChecks";
 import {
   SLOT_IDS, V3_LEGACY_KEY, deleteSlot, initialGameData, listSlots, migrateSave,
   readSlot, recoverLastValid, restoreLastBackup, slotSummary, upgradeSaves, validateGameData,
-  writeSlot, type StorageLike,
+  selectRecentSlot, writeSlot, type StorageLike,
 } from "../client/src/v4/SaveSystem";
 import {
   CHANGELOG, GAME_VERSION, KNOWN_ISSUES, MODULES, RELEASE_NOTES, SAVE_SCHEMA_VERSION,
@@ -94,6 +94,16 @@ describe("V4.0 入口优先 · 多存档槽", () => {
     expect(rec?.id).toBe("autosave");
     expect(rec?.day).toBe(7);
   });
+
+  it("继续游戏只读取刷新后的槽位，不复活已删除的启动快照", () => {
+    const s = new MemStorage();
+    writeSlot(s, "slot-1", initialGameData("已删除"), 1000);
+    const beforeDelete = listSlots(s);
+    deleteSlot(s, "slot-1");
+    const afterDelete = listSlots(s);
+    expect(selectRecentSlot(beforeDelete)?.playerName).toBe("已删除");
+    expect(selectRecentSlot(afterDelete)).toBeNull();
+  });
 });
 
 describe("V4.0 入口优先 · 版本升级与回退", () => {
@@ -121,6 +131,16 @@ describe("V4.0 入口优先 · 版本升级与回退", () => {
     expect(slot.data.playerName).toBe("旅人");
     expect(slot.data.intro.completed).toBe(false);
     expect(s.getItem(V3_LEGACY_KEY)).toBe(legacy);
+  });
+
+  it("v3 legacy 迁移幂等：启动检查不会重复创建新槽", () => {
+    const s = new MemStorage();
+    s.setItem(V3_LEGACY_KEY, legacy);
+    const first = upgradeSaves(s, 1000);
+    const second = upgradeSaves(s, 2000);
+    expect(first.migrated).toBe(1);
+    expect(second.migrated).toBe(0);
+    expect(second.slots).toHaveLength(1);
   });
 
   it("升级前备份存在，回退后恢复到升级前状态且不残留新槽", () => {
