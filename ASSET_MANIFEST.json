@@ -3,7 +3,7 @@
   "generatedAt": "2026-12-16T01:27:00+08:00",
   "baseline": "world-heart-passport @ f786533 (dev/whp-full-game)",
   "source": {
-    "cloudRecovery": "/Users/danney/WorkBuddy/2026-12-15-22-03-07/whp_cloud_recovery_20261215_2304/restored_site",
+    "cloudRecovery": "../../whp_cloud_recovery_20261215_2304/restored_site",
     "authoritativeHashes": "ASSET_SHA256SUMS.txt",
     "note": "发布站资源基础路径为 /assets/...；所有恢复均为只读 HTTP GET，未修改腾讯云。"
   },
@@ -39,7 +39,7 @@
     ]
   },
   "legacy_data_source": {
-    "archive": "~/Downloads/世界心动护照_30天可玩版.zip",
+    "archive": "世界心动护照_30天可玩版.zip",
     "files": ["js/data/characters/characters.js", "js/data/routes/routes.js", "js/data/world/cities.js", "js/data/world/countries.js", "js/data/world/continents.js", "js/data/endings.js", "js/core/build-config.js", "index.html (NineNationsRuntime / NineExploreData / nineNationsCharacters)"],
     "role": "仅作剧情、人物、玩法数据来源，不作为 V3/V4 技术基线。"
   },

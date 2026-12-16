@@ -209,48 +209,147 @@ export const NINE_LEADS: readonly LeadProfile[] = [
     ],
     timelineDays: [10, 11, 19], profileSource: "restored",
     visual: { status: "missing", note: "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
-      newDesign: newVisual("eastasian", "匀称偏瘦，坐姿笔直", "染过的浅棕短发、刘海齐整", "眼型利落、眉峰清晰、皮肤冷白", "队服外套＋连帽衫＋运动鞋", "理性、好胜，习惯把情绪…8780 tokens truncated…: "high_line", name: "高架公园旧轨道", type: "landmark", cityId: "new_york", description: "历史探索地点，拍照打卡与城市寻宝节点。", openHours: ["morning", "afternoon", "evening"], source: "new-design" },
-  { id: "dumbo_bookstore", name: "DUMBO 独立书店", type: "landmark", cityId: "new_york", description: "Davis 偶遇地点，也是隐藏恋爱剧情入口。", openHours: ["afternoon", "evening"], source: "new-design" },
-  { id: "rooftop_hidden", name: "无标识天台", type: "hidden", cityId: "new_york", description: "满足隐藏条件后才出现的观景地点。", openHours: ["night"], source: "new-design" },
+      newDesign: newVisual("eastasian", "匀称偏瘦，坐姿笔直", "染过的浅棕短发、刘海齐整", "眼型利落、眉峰清晰、皮肤冷白", "队服外套＋连帽衫＋运动鞋", "理性、好胜，习惯把情绪压成数据", "复盘时会用笔尖点屏幕上的时间戳") },
+  },
+  {
+    id: "elian", name: "Élian / 埃利安", englishName: "Élian", localizedName: "埃利安", age: 34,
+    country: "瑞士", city: "日内瓦", cityId: "geneva", occupation: "精密钟表匠",
+    routeTheme: "chaos_accepted",
+    keyFlags: { positive: ["chaos_accepted", "imperfect_shared", "clock_unwound"], negative: ["over_control", "precision_defense", "plan_frozen"] },
+    auxiliaryFlags: { positive: [], negative: [] },
+    defaults: { ...RESTORED_DEFAULTS }, endingThresholds: { ...NINE_NATIONS_HE }, anchorThresholds: { ...ANCHOR_THRESHOLDS }, maxBoundaryBrokenForHE: 0,
+    themes: {
+      M: "Élian的工坊精确到秒，偏偏一枚零件在你面前滑落。",
+      C: "计划被临时打乱，他的控制感也出现裂缝。",
+      B: "他把一只未校准的表留在桌上，允许时间暂时不准确。",
+      D: "控制和信任之间，他决定给共同生活留下误差。",
+    },
+    routeLines: [
+      "让锁线后的生活保留误差", "共同处理一顿延误的晚餐", "工坊事故打乱所有精确安排", "把不可控时间写进共同日历",
+      "交付期限让控制欲再次升高", "确认排他和各自的私人刻度", "一枚错误零件引爆关系危机", "让未校准的钟陪你们走向终点",
+    ],
+    timelineDays: [12, 13, 19], profileSource: "restored",
+    visual: { status: "missing", note: "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
+      newDesign: newVisual("european", "中等偏瘦，仪态端正", "一丝不苟的深灰短发", "眉眼冷峻、颧骨清晰、法令纹浅", "高领毛衣＋剪裁合身的外套＋腕表", "精确、疏离，习惯把事情排进刻度", "听人说话时会不自觉看一眼表") },
+  },
+  {
+    id: "conor", name: "Conor / 康纳", englishName: "Conor", localizedName: "康纳", age: 28,
+    country: "爱尔兰", city: "都柏林", cityId: "dublin", occupation: "民谣歌手／酒吧主理",
+    routeTheme: "home_chosen",
+    keyFlags: { positive: ["home_chosen", "song_for_one", "stayed"], negative: ["drift_forever", "song_as_wall", "leave_again"] },
+    auxiliaryFlags: { positive: [], negative: [] },
+    defaults: { ...RESTORED_DEFAULTS }, endingThresholds: { ...NINE_NATIONS_HE }, anchorThresholds: { ...ANCHOR_THRESHOLDS }, maxBoundaryBrokenForHE: 0,
+    themes: {
+      M: "Conor的歌唱到一半停下，问你是否愿意听没有掌声的版本。",
+      C: "酒吧续约与下一次远行同时到来，归处变得具体。",
+      B: "他写了一首只给一个人听的歌，没有上传到任何平台。",
+      D: "漂泊仍在远方，但他第一次主动说出想回来的地方。",
+    },
+    routeLines: [
+      "决定留下后面对真实日常", "一起整理酒吧开门前的桌椅", "巡演机会再次召唤漂泊", "共同安排远行与回家的周期",
+      "家与自由被误解成彼此束缚", "确认排他但不取消远方", "他差点用一首歌代替解释", "亲口说完没有押韵的承诺",
+    ],
+    timelineDays: [14, 15, 20], profileSource: "restored",
+    visual: { status: "missing", note: "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
+      newDesign: newVisual("european", "精瘦略驼，手指修长", "微卷红棕发、胡茬不整", "眼尾带笑、雀斑明显、鼻梁微钩", "粗针织开衫＋旧衬衫＋皮靴", "随性、念旧，习惯用歌代替寒暄", "想事情时会拨一下吉他拨片") },
+  },
+  {
+    id: "mikkel", name: "Mikkel / 米克尔", englishName: "Mikkel", localizedName: "米克尔", age: 32,
+    country: "丹麦", city: "哥本哈根", cityId: "copenhagen", occupation: "极简建筑设计师",
+    routeTheme: "plan_revised",
+    keyFlags: { positive: ["plan_revised", "mess_accepted", "space_opened"], negative: ["rigid_plan", "emotional_stoic", "blueprint_only"] },
+    auxiliaryFlags: { positive: ["plan_coauthored"], negative: [] },
+    defaults: { ...RESTORED_DEFAULTS }, endingThresholds: { ...NINE_NATIONS_HE }, anchorThresholds: { ...ANCHOR_THRESHOLDS }, maxBoundaryBrokenForHE: 0,
+    themes: {
+      M: "Mikkel摊开一张极简路线图，给你的临时起意留了空白。",
+      C: "完美蓝图遇到现实修改，他必须接受共同决定会留下痕迹。",
+      B: "他把两个人的需求画进同一张可修改的平面图。",
+      D: "计划不再是命令，而成为可以一起修订的承诺。",
+    },
+    routeLines: [
+      "允许锁线后的第一天没有图纸", "共同改变房间里一把椅子的位置", "施工变更触发对失控的恐惧", "把两个人写成共同决策者",
+      "预算压力让他重新变得冷硬", "确认排他与修改计划的权利", "旧蓝图几乎覆盖你的需求", "在空白处画下最终同行路线",
+    ],
+    timelineDays: [16, 17, 20], profileSource: "restored",
+    visual: { status: "missing", note: "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
+      newDesign: newVisual("european", "高挑清瘦，骨架分明", "极短浅金发、发际线整齐", "五官清淡、眼距略宽、下颌平直", "单色高领＋廓形大衣＋细框眼镜", "冷静、留白，习惯先画草图再表态", "谈话时会在纸上无意识画方格") },
+  },
+  {
+    id: "alonso", name: "Alonso / 阿隆索", englishName: "Alonso", localizedName: "阿隆索", age: 30,
+    country: "西班牙", city: "巴塞罗那", cityId: "barcelona", occupation: "弗拉明戈舞者／剧场演员",
+    routeTheme: "mask_off",
+    keyFlags: { positive: ["mask_off", "truth_on_stage", "stayed_visible"], negative: ["stage_forever", "pride_wall", "perform_love"] },
+    auxiliaryFlags: { positive: [], negative: [] },
+    defaults: { ...RESTORED_DEFAULTS }, endingThresholds: { ...NINE_NATIONS_HE }, anchorThresholds: { ...ANCHOR_THRESHOLDS }, maxBoundaryBrokenForHE: 0,
+    themes: {
+      M: "舞台灯熄灭后，Alonso仍没有立刻摘下面具。",
+      C: "谢幕后的沉默迫使他区分表演的爱与真实的靠近。",
+      B: "他在没有观众的排练厅里，允许你看见失误与迟疑。",
+      D: "当掌声不存在，他仍选择留在真实关系里。",
+    },
+    routeLines: [
+      "谢幕后以真实身份开始一天", "一起练习没有观众的早餐", "剧场要求他把关系包装成宣传", "共同决定哪些故事不属于舞台",
+      "新角色让骄傲与不安同时升高", "确认排他而不是表演承诺", "首演失误让他重新戴上面具", "不开灯，也把最终真话说完",
+    ],
+    timelineDays: [14, 15, 20], profileSource: "restored",
+    visual: { status: "missing", note: "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
+      newDesign: newVisual("latinamerican", "舞者体型，腰背有力、线条修长", "后梳黑发、鬓角利落", "眉浓眼深、鼻梁高、唇线清晰", "修身衬衫＋深色长裤＋短靴", "骄傲、戏剧感，习惯用姿态先说话", "紧张时会转一下手上的戒指") },
+  },
 ];
 
-export const NEW_YORK_NPCS: readonly Npc[] = [
-  { id: "caretaker", name: "高架公园养护员", role: "居民", cityId: "new_york", venueId: "high_line", line: "保留旧轨不是怀旧，而是让城市承认自己改过方向。", source: "new-design" },
-  { id: "diner_owner", name: "午夜餐车老板", role: "店主", cityId: "new_york", venueId: "riverside_cafe", line: "我记得每位常客的糖量，却从不追问他们为什么这么晚还不回家。", source: "new-design" },
-  { id: "bookseller", name: "书店店员", role: "店员", cityId: "new_york", venueId: "dumbo_bookstore", line: "今天到了一批没有署名的社区影像集。", source: "new-design" },
-  { id: "trainer", name: "公园健身教练", role: "教练", cityId: "new_york", venueId: "hudson_gym", line: "先热身，再决定今天要练到哪里。", source: "new-design" },
-  { id: "davis_encounter", name: "Davis", role: "九位男主之一", cityId: "new_york", venueId: "dumbo_bookstore", line: "这里最好的部分是没有人逼故事变得完整。", source: "new-design" },
+export const LEAD_IDS: readonly string[] = NINE_LEADS.map((l) => l.id);
+export const LEAD_BY_ID: ReadonlyMap<string, LeadProfile> = new Map(NINE_LEADS.map((l) => [l.id, l]));
+
+export function getLead(id: string): LeadProfile | undefined {
+  return LEAD_BY_ID.get(id);
+}
+
+/** 历史结局优先级：角色 HE → memory_burn → 角色 BE → single_he → 角色 NE → 默认 NE */
+export const ENDING_PRIORITY = ["he", "memory_burn", "be", "single_he", "ne"] as const;
+export const ENDING_IDS = ["he", "ne", "be", "single_he", "memory_burn"] as const;
+export type EndingId = (typeof ENDING_IDS)[number];
+
+/** 独行路线 8 段（历史 singleLines，逐字恢复）。 */
+export const SINGLE_ROUTE_LINES: readonly string[] = [
+  "独自抵达新加坡清晨", "与九位朋友保持不占有的联系", "重新整理自己的旅行计划",
+  "把自由与孤独分别写下", "拒绝用关系证明旅程价值", "确认此刻不进入排他关系",
+  "回看九国里每一次真实选择", "为独自返程准备稳定的自我锚",
 ];
 
-export const TIMES_OF_DAY: readonly TimeOfDay[] = [
-  { id: "morning", label: "清晨", source: "new-design" },
-  { id: "afternoon", label: "午后", source: "new-design" },
-  { id: "evening", label: "傍晚", source: "new-design" },
-  { id: "night", label: "夜晚", source: "new-design" },
+/** 历史资料中的区域概念图（仅登记存在，不冒充逐角色设定）。 */
+export const REGION_CONCEPT_ART: readonly { file: string; region: string; source: SourceTag }[] = [
+  { file: "eastasian_turnaround.png", region: "东亚", source: "restored" },
+  { file: "eastasian_scene.png", region: "东亚", source: "restored" },
+  { file: "european_turnaround.png", region: "欧洲", source: "restored" },
+  { file: "european_scene.png", region: "欧洲", source: "restored" },
+  { file: "middleeastern_turnaround.png", region: "中东", source: "restored" },
+  { file: "middleeastern_scene.png", region: "中东", source: "restored" },
+  { file: "latinamerican_turnaround.png", region: "拉美", source: "restored" },
+  { file: "latinamerican_scene.png", region: "拉美", source: "restored" },
+  { file: "african_turnaround.png", region: "非洲", source: "restored" },
+  { file: "african_scene.png", region: "非洲", source: "restored" },
 ];
 
-export const NEW_YORK_RANDOM_EVENTS: readonly RandomEvent[] = [
-  { id: "street_photo", title: "街头摄影邀约", text: "一位街头摄影师问你愿不愿意被拍进一组关于旅客的系列。", reward: "独立 +1 · 拍照打卡记录", source: "new-design" },
-  { id: "lost_stamp", title: "遗落的印章册", text: "长椅上有一本盖到一半的印章册，旁边留着一张没写完的便条。", reward: "护照印章线索", source: "new-design" },
-  { id: "rain_shelter", title: "突来的雨", text: "雨落下来，你和其他人一起挤进雨棚，短暂地共享了一小段空白。", reward: "精力 +2", source: "new-design" },
-  { id: "busker", title: "地铁口的即兴演出", text: "一段没有预告的演奏让路口慢了下来。", reward: "纪念品线索", source: "new-design" },
-  { id: "night_taxi", title: "夜班司机的建议", text: "司机指给你一条旅游指南上不会写的夜路。", reward: "隐藏地点线索", source: "new-design" },
+/** 已确认缺失、需要后续美术/剧情补齐的项目（明确列出，不假装存在）。 */
+export const MISSING_LEGACY_ASSETS: readonly string[] = [
+  "九位男主逐角色五官 / 身材 / 发型 / 服装文字设定",
+  "九位男主性格行为习惯与专属表情、骨骼动画清单",
+  "九位男主专属约会动画与约会副本剧情文本",
+  "正式 3D 人物模型（当前 3D 基线使用明确标记的 DEV_PROXY 几何代理）",
+  "正式环境 PNG / 音效 / 配音（历史 2D 版 README 亦记录原图片、CG、锁定视频、地图、配音文件已丢失）",
 ];
 
-export const DATE_SPOTS: Readonly<Record<string, readonly string[]>> = {
-  davis: ["DUMBO 独立书店", "高架公园旧轨道"],
-  noah: ["北岸森林栈道", "海堤雨棚"],
-  luca: ["社区排练院落", "圣特雷莎石阶"],
-  minato: ["面具修复小店", "旧式喫茶店"],
-  jaewon: ["地下街机厅", "汉江便利店露台"],
-  elian: ["周末零件市集", "湖畔旧码头"],
-  conor: ["二手唱片店", "大运河长椅"],
-  mikkel: ["城市设计图书馆", "港湾公共台阶"],
-  alonso: ["街区花摊", "蒙锥克侧台阶"],
-};
-
-export const SOURCE_LEGEND: Readonly<Record<SourceTag, string>> = {
-  restored: "从历史 2D 剧情/人物数据逐条恢复",
-  "new-design": "V3.0 新设计（半开放世界与支线扩展），不是历史原有设定",
-  missing: "历史资料缺失，明确标记，不冒充原有设定",
-};
+export const CODEX_SOURCE = {
+  archive: "~/Downloads/世界心动护照_30天可玩版.zip",
+  files: [
+    "js/data/characters/characters.js",
+    "js/data/routes/routes.js",
+    "js/data/world/cities.js",
+    "js/data/world/countries.js",
+    "js/data/world/continents.js",
+    "js/data/endings.js",
+    "js/core/build-config.js",
+    "index.html (内联 NineNationsRuntime / NineExploreData / nineNationsCharacters)",
+  ],
+  note: "旧版 2D 项目仅作为剧情、人物与玩法数据来源，不作为 V3.0 技术基线。",
+} as const;
