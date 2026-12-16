@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-08-30",
+  "assetId": "globe",
+  "contract": "assets/3d/FORMAL_VISUAL_IDENTITY_CONTRACT.json",
+  "identityAuthority": "M3.5B-REV2 canonical Travel Study specification",
+  "evaluatedArtifact": "assets/3d/source/scenes/butler_study/butler_study_candidate.glb#embedded-globe",
+  "evaluatedSha256": "cc37597adfb72bdaa824cdf459c90135365cab665df2908a1546c630d1e16b4f",
+  "checks": {
+    "one_gameplay_globe": "PASS",
+    "one_earth_sphere": "PASS",
+    "stable_stand": "PASS",
+    "earth_only_rotation": "PASS",
+    "aged_brass_dark_wood_muted_earth": "PASS",
+    "no_hero_facing_uv_seam_or_labels": "PASS"
+  },
+  "runtimeObservation": {
+    "globeEntityCount": 1,
+    "earthSphereCount": 1,
+    "activationState": "globeActivated",
+    "sameEarthBeforeAndAfterActivation": true,
+    "standAndTableTransformStable": true,
+    "duplicateActivationSphereCount": 0
+  },
+  "visualEvidence": [
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/03_globe_interaction.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/13_browser_globe_interaction.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/14_browser_globe_earth_rotation.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4C_BUTLER_STUDY/11_formal_globe_prompt_post_fix.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4C_BUTLER_STUDY/12_formal_globe_earth_rotation_post_fix.png"
+  ],
+  "result": "PASS_EMBEDDED_STUDY_PROP_IDENTITY",
+  "standaloneProductionSlot": "MISSING_FORMAL",
+  "note": "Identity and singleton acceptance apply to the globe embedded in the accepted Study artifact. No standalone assets/3d/props/travel_study_globe.glb is claimed."
+}

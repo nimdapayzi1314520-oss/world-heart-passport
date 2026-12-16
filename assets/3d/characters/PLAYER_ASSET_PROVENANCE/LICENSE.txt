@@ -1,0 +1,22 @@
+Stage 2 formal player license record
+
+1. MPFB2 2.0.17 was used as authoring software. Its bundled
+   blender_manifest.toml declares SPDX:GPL-3.0-or-later. MPFB2 program code is not
+   embedded in player_rig.glb.
+
+2. The MakeHuman HM08 base and selected official system assets are CC0. The local
+   .mhclo/.mhmat files for young_asian_male skin, high-poly eyes, brown eyes,
+   eyebrow004, eyelashes01, short04 hair, male_casualsuit05 and shoes05 each carry
+   the official MakeHuman CC0 release header. The generated character may be used
+   commercially under MakeHuman's official exported-model licensing guidance.
+
+3. Quaternius Universal Animation Library[Standard] is CC0 1.0 Universal. The
+   retained local License.txt explicitly states CC0 1.0 Universal / Public Domain
+   Dedication and links to https://creativecommons.org/publicdomain/zero/1.0/.
+
+4. Project-authored phenotype edits, material recoloring, clothing cleanup,
+   cross-body strap mesh, animation retarget/bake and integration code were created
+   for World Heart Passport during Stage 2.
+
+No unknown-license marketplace model, Mixamo download, proxy humanoid or primitive
+stand-in is included in the formal player GLB.

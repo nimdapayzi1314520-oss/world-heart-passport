@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-08-29",
+  "stage": "STAGE_4D_HARBOR_FORMAL_PROMOTION",
+  "assetId": "new_york_harbor_day1",
+  "result": "PASS_FORMAL_HARBOR_ONLY",
+  "sha256": "d366ea480f88d4f22a3d0d4b3bb04ff334bfc7ebc187fa6863431343331098bb",
+  "candidateSha256": "d366ea480f88d4f22a3d0d4b3bb04ff334bfc7ebc187fa6863431343331098bb",
+  "formalSha256": "d366ea480f88d4f22a3d0d4b3bb04ff334bfc7ebc187fa6863431343331098bb",
+  "publicSha256": "d366ea480f88d4f22a3d0d4b3bb04ff334bfc7ebc187fa6863431343331098bb",
+  "assetClass": "FORMAL_ACCEPTED",
+  "formalAssetReady": true,
+  "source": {
+    "blendPath": "assets/3d/source/scenes/new_york_harbor_day1/new_york_harbor_day1_source.blend",
+    "blendSha256": "2fc84e540c5a4d48d6a16390a0d5e01774709a747f80b03e5b3d4ca2951d6bcc",
+    "provenancePath": "assets/3d/source/scenes/new_york_harbor_day1/PROVENANCE.json",
+    "proxyContentIncluded": false
+  },
+  "lockedPanorama": {
+    "path": "assets/environment/new_york_harbor_golden_hour_v1.png",
+    "sha256": "2a47731c75c56fe456ecf3f0fdc350bcd143d9f45698d1653298be10d3596fb5",
+    "modified": false,
+    "result": "UNCHANGED"
+  },
+  "cleanReimport": {
+    "blender": "5.2.0 LTS",
+    "visibleMeshes": 73,
+    "sourceRenderableMeshes": 182,
+    "triangles": 59572,
+    "materials": 19,
+    "textures": 19,
+    "collisionMeshes": 5,
+    "boundingDiagonalMeters": 114.89208219785127,
+    "upDot": 1,
+    "forwardDot": 1,
+    "bytes": 7440500,
+    "errors": [],
+    "result": "PASS"
+  },
+  "candidateRuntime": {
+    "engine": "Babylon.js 9.22.2 / WebGL2",
+    "surface": "local macOS in-app Chromium",
+    "url": "http://127.0.0.1:3004/?demo=harbor&stage4DReview=harbor&formalInspector=1",
+    "environmentMode": "STAGE4D_REVIEW",
+    "roots": {
+      "review": true,
+      "formal": false,
+      "proxy": false
+    },
+    "visibleMeshes": 73,
+    "triangles": 59572,
+    "materials": 19,
+    "activeTextureBindings": 34,
+    "collisionMeshes": 5,
+    "allVisibleMeshesReady": true,
+    "sceneReady": true,
+    "pbrShaderRegistration": "PASS",
+    "runtimeRender": "PASS",
+    "spawnGround": "PASS",
+    "navigation": "PASS",
+    "cameraBounds": "PASS",
+    "interactionAnchors": "PASS"
+  },
+  "interactionAcceptance": {
+    "harborImprint": {
+      "position": [-11.3, 0, 6.2],
+      "radiusMeters": 2.6,
+      "prompt": "记录港口印记",
+      "result": "PASS"
+    },
+    "manhattan": {
+      "position": [-15, 0, 4],
+      "radiusMeters": 2.7,
+      "prompt": "前往曼哈顿",
+      "result": "PASS"
+    },
+    "checkpointBefore": "3/10",
+    "checkpointAfter": "4/10",
+    "harborToMidtown": "PASS",
+    "midtownFormalRoots": {
+      "formal": true,
+      "review": false,
+      "proxy": false
+    }
+  },
+  "performance": {
+    "averageFps": 60,
+    "minimumFps": 59.7,
+    "maximumDrawCalls": 53,
+    "maximumActiveMeshes": 55,
+    "result": "PASS_DESKTOP_CANDIDATE_RUNTIME"
+  },
+  "visualAcceptance": {
+    "spawnFirstFrame": "PASS",
+    "defaultCameraOcclusion": "PASS",
+    "waterfrontDepth": "PASS",
+    "landwardDepth": "PASS",
+    "missingTextures": 0,
+    "proxyVisuals": 0,
+    "result": "PASS_HARBOR_CANDIDATE_ONLY"
+  },
+  "screenshots": [
+    "DAY1_RELEASE_EVIDENCE/STAGE_4D_HARBOR_CANDIDATE/01_spawn_to_waterfront.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4D_HARBOR_CANDIDATE/02_harbor_imprint.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4D_HARBOR_CANDIDATE/03_manhattan_route.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4D_HARBOR_CANDIDATE/04_ferry_berth.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4D_HARBOR_CANDIDATE/05_terminal_arrival.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4D_HARBOR_CANDIDATE/06_waterfront_depth.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4D_HARBOR_CANDIDATE/07_boardwalk_materials.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4D_HARBOR_CANDIDATE/08_high_overview.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4D_HARBOR_CANDIDATE/09_landward_terminal.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4D_HARBOR_CANDIDATE/10_browser_spawn_runtime.jpg",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4D_HARBOR_CANDIDATE/11_browser_harbor_interaction.jpg",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4D_HARBOR_CANDIDATE/12_browser_checkpoint_4_of_10.jpg",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4D_HARBOR_CANDIDATE/13_browser_midtown_transition.jpg",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4C_HARBOR/01_formal_root_spawn.jpg",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4C_HARBOR/02_formal_harbor_interaction.jpg",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4C_HARBOR/03_formal_checkpoint_4_of_10.jpg",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4C_HARBOR/04_formal_midtown_transition.jpg"
+  ],
+  "formalSlotRuntime": {
+    "url": "http://127.0.0.1:3004/?demo=harbor&formalInspector=1",
+    "environmentMode": "FORMAL",
+    "slotReadiness": "READY",
+    "roots": {
+      "formal": true,
+      "review": false,
+      "proxy": false
+    },
+    "spawnFirstFrame": "PASS",
+    "harborImprintPrompt": "PASS",
+    "checkpoint4Of10": "PASS",
+    "manhattanPrompt": "PASS",
+    "formalHarborToFormalMidtown": "PASS",
+    "midtownPlayerDavisEnvironment": "READY",
+    "result": "PASS"
+  },
+  "productionVisualPass": "NOT_CLAIMED",
+  "aggregateDay1ReleaseStatus": "BLOCKED_BY_REMAINING_FORMAL_SCENES_NPC_AUDIO_AND_STAGE_GATES",
+  "note": "The exact runtime-accepted candidate, formal slot and public copy are byte-identical. This accepts New York Harbor only; it does not accept any remaining Day 1 slot or grant aggregate Production Visual PASS."
+}

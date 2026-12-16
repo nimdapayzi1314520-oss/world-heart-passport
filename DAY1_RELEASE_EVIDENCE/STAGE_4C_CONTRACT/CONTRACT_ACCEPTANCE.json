@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-08-29",
+  "result": "PASS_CONTRACT_ONLY_ASSETS_MISSING",
+  "scope": "Stage 4C remaining Day 1 formal scene integration contract",
+  "formalDeliveries": {
+    "butler_study": "MISSING_FORMAL",
+    "new_york_harbor_day1": "MISSING_FORMAL",
+    "heartline_lobby": "MISSING_FORMAL",
+    "heartline_room": "MISSING_FORMAL",
+    "npc_archetypes": "MISSING_FORMAL"
+  },
+  "formalAudio": {
+    "harbor_ambience": "MISSING_FORMAL",
+    "midtown_traffic_crowd": "MISSING_FORMAL",
+    "hotel_lobby_roomtone": "MISSING_FORMAL",
+    "hotel_room_night": "MISSING_FORMAL",
+    "player_footsteps": "MISSING_FORMAL",
+    "interaction_sfx": "MISSING_FORMAL"
+  },
+  "runtimeSafety": {
+    "atomicReplacement": "PASS",
+    "formalAssetReadyPerScene": "PASS",
+    "missingFileFallback": "PASS",
+    "storyStateIsolation": "PASS",
+    "movementPausedDuringSettlement": "PASS"
+  },
+  "browserRegression": {
+    "heartline_lobby": { "formalRoot": false, "proxyRoot": true, "slotState": "MISSING", "errors": 0 },
+    "new_york_harbor_day1": { "formalRoot": false, "proxyRoot": true, "slotState": "MISSING", "errors": 0 },
+    "heartline_room": { "formalRoot": false, "proxyRoot": true, "slotState": "MISSING", "errors": 0 },
+    "times_square_day1": { "formalRoot": true, "proxyRoot": false, "slotState": "READY", "errors": 0 }
+  },
+  "automatedValidation": {
+    "typescript": "PASS",
+    "testFiles": 26,
+    "tests": 66,
+    "failed": 0
+  },
+  "day1ReleaseGate": "BLOCKED_AS_DESIGNED",
+  "productionGateExitCode": 1,
+  "reviewBuild": "PASS",
+  "knownBuildWarning": "Babylon scene chunk remains above the current 500 kB warning threshold; Stage 16 performance hardening remains open.",
+  "productionVisualPass": "NOT_CLAIMED"
+}

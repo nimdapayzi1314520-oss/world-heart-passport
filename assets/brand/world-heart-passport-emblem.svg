@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+  width="256"
+  height="256"
+  viewBox="0 0 256 256"
+  fill="none"
+  role="img"
+  aria-labelledby="world-heart-passport-emblem-title world-heart-passport-emblem-description"
+  data-canonical-id="world-heart-passport-emblem-v1"
+  data-canonical-aspect-ratio="1:1">
+  <title id="world-heart-passport-emblem-title">世界心动护照徽记</title>
+  <desc id="world-heart-passport-emblem-description">古金色圆形印章、对称地球经纬线与护照页角结构。</desc>
+  <g id="world-heart-passport-emblem-geometry"
+    fill="none"
+    stroke="#C8A46B"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    vector-effect="non-scaling-stroke">
+    <circle cx="128" cy="128" r="108" stroke-width="6" />
+    <circle cx="128" cy="114" r="72" stroke-width="5" />
+    <ellipse cx="128" cy="114" rx="31" ry="72" stroke-width="4" />
+    <path d="M56 114H200" stroke-width="4" />
+    <path d="M67 78C84 90 105 96 128 96C151 96 172 90 189 78" stroke-width="4" />
+    <path d="M67 150C84 138 105 132 128 132C151 132 172 138 189 150" stroke-width="4" />
+    <path d="M87 52C103 66 112 88 112 114C112 140 103 162 87 176" stroke-width="3" opacity="0.72" />
+    <path d="M169 52C153 66 144 88 144 114C144 140 153 162 169 176" stroke-width="3" opacity="0.72" />
+    <path d="M78 184V207H155L181 181V169" stroke-width="5" />
+    <path d="M155 207V181H181" stroke-width="5" />
+  </g>
+</svg>

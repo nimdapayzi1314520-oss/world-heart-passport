@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-16T01:27:00+08:00",
+  "baseline": "world-heart-passport @ f786533 (dev/whp-full-game)",
+  "source": {
+    "cloudRecovery": "/Users/danney/WorkBuddy/2026-12-15-22-03-07/whp_cloud_recovery_20261215_2304/restored_site",
+    "authoritativeHashes": "ASSET_SHA256SUMS.txt",
+    "note": "发布站资源基础路径为 /assets/...；所有恢复均为只读 HTTP GET，未修改腾讯云。"
+  },
+  "counts": { "cloudRestoredFiles": 16, "cinematicsPresent": 2, "requiredPngMissing": 7, "devProxyModels": true },
+  "cinematics": [
+    { "path": "assets/cinematics/butler_intro_final.mp4", "status": "present_verified_hash", "source": "cloud_recovery" },
+    { "path": "assets/cinematics/new_york_day1_arrival_final.mp4", "status": "present_verified_hash", "source": "cloud_recovery" }
+  ],
+  "missing_png": [
+    "assets/environment/new_york_harbor_golden_hour_v1.png",
+    "assets/environment/new_york_midtown_street_v1.png",
+    "assets/environment/travel_study_dusk_v1.png",
+    "assets/environment/heartline_hotel_lobby_v1.png",
+    "assets/environment/heartline_hotel_room_v1.png",
+    "assets/ui/butler_bust_passport_icon_v2.png",
+    "assets/ui/first_departure_cover_v1.png"
+  ],
+  "missing_png_reason": "本机与发布站均 404；未用空文件或占位替代，build:review 因此 FAIL。",
+  "character_models": {
+    "status": "dev_proxy_only",
+    "note": "3D 基线使用明确标记的 DEV_PROXY_* 几何代理，不是正式美术成果。",
+    "restoredPlayerGlb": [
+      "assets/3d/dev/players/female/soft_bob/smart_casual.glb",
+      "assets/3d/dev/players/female/soft_bob/street_layer.glb",
+      "assets/3d/dev/players/female/tied_back/smart_casual.glb",
+      "assets/3d/dev/players/female/tied_back/street_layer.glb",
+      "assets/3d/dev/players/female/tied_back/travel_denim.glb",
+      "assets/3d/dev/players/male/short_clean/smart_casual.glb",
+      "assets/3d/dev/players/male/short_clean/street_layer.glb",
+      "assets/3d/dev/players/male/side_part/smart_casual.glb",
+      "assets/3d/dev/players/male/side_part/street_layer.glb",
+      "assets/3d/dev/players/male/side_part/travel_denim.glb"
+    ]
+  },
+  "legacy_data_source": {
+    "archive": "~/Downloads/世界心动护照_30天可玩版.zip",
+    "files": ["js/data/characters/characters.js", "js/data/routes/routes.js", "js/data/world/cities.js", "js/data/world/countries.js", "js/data/world/continents.js", "js/data/endings.js", "js/core/build-config.js", "index.html (NineNationsRuntime / NineExploreData / nineNationsCharacters)"],
+    "role": "仅作剧情、人物、玩法数据来源，不作为 V3/V4 技术基线。"
+  },
+  "known_missing": [
+    "九位男主逐角色五官/身材/发型/服装文字设定（仅存 10 张区域概念图，无逐角色描述）",
+    "九位男主专属表情、骨骼动画、约会动画",
+    "正式 7 张 PNG、BGM、环境音、配音",
+    "九位男主完整经历/语言风格/初遇/冲突/结局文本（需 new-design 并标注）"
+  ]
+}

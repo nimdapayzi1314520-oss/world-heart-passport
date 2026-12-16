@@ -1,0 +1,20 @@
+Stage 3 formal Davis license record
+
+1. MPFB2 2.0.17 was used as authoring software. Its bundled
+   blender_manifest.toml declares SPDX:GPL-3.0-or-later. MPFB2 program code is not
+   embedded in davis_rig.glb.
+
+2. The MakeHuman HM08 base and selected official system assets are CC0. The local
+   source files for young_caucasian_male2 skin, high-poly/brown-light eyes,
+   eyebrow002, eyelashes01, short02 hair, male_casualsuit01 and shoes04 carry the
+   official MakeHuman CC0 release headers.
+
+3. Quaternius Universal Animation Library[Standard] is CC0 1.0 Universal. The
+   retained local License.txt states CC0 1.0 Universal / Public Domain Dedication.
+
+4. The Davis phenotype edits, material recoloring, occlusion cleanup, unbranded
+   camera body/lens/strap geometry, animation retarget/bake and integration code
+   were authored for World Heart Passport during Stage 3.
+
+No unknown-license marketplace model, proxy humanoid, temporary toolchain GLB or
+primitive stand-in character is included in the formal Davis GLB.

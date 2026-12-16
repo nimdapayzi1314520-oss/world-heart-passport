@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "integrityPolicy": "required-before-playback",
+  "assets": [
+    {
+      "canonicalId": "BUTLER_INTRO_FINAL",
+      "sourceFilename": "butler_intro_final.mp4",
+      "durationSeconds": 10,
+      "width": 1280,
+      "height": 720,
+      "codec": "h264",
+      "bytes": 2834817,
+      "sha256": "f1b18c332abd9bd5b8cf6147e5958a956998a021b9022bc22e0f920105854c82",
+      "role": "Butler introduction"
+    },
+    {
+      "canonicalId": "NEW_YORK_DAY1_ARRIVAL_FINAL",
+      "sourceFilename": "new_york_day1_arrival_final.mp4",
+      "durationSeconds": 10,
+      "width": 1280,
+      "height": 720,
+      "codec": "h264",
+      "bytes": 2735971,
+      "sha256": "b215d332ae3862f7a3ba7ca4efe12834201182a5d5264772787698cff255a9f9",
+      "role": "New York Day 1 arrival"
+    }
+  ]
+}
