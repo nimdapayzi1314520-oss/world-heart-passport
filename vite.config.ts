@@ -351,6 +351,57 @@ function vitePluginStage4FLobbyReview(): Plugin {
   };
 }
 
+/** Development-only route for an external R3 player candidate directory.
+ * The directory is supplied by WHP_LOCAL_R3_PLAYER_DIR, so authoring files
+ * stay outside the checkout and are never copied into a build or formal slot.
+ */
+function vitePluginLocalR3PlayerCandidates(): Plugin {
+  const routePrefix = "/assets/3d/dev/players/";
+  const configuredRoot = process.env.WHP_LOCAL_R3_PLAYER_DIR?.trim();
+  const candidateRoot = configuredRoot ? path.resolve(configuredRoot) : null;
+  return {
+    name: "local-r3-player-candidates",
+    configureServer(server) {
+      if (!candidateRoot) return;
+      server.middlewares.use((req, res, next) => {
+        const requestPath = req.url?.split("?", 1)[0] ?? "";
+        if (!requestPath.startsWith(routePrefix)) return next();
+        if (req.method !== "GET" && req.method !== "HEAD") {
+          res.writeHead(405, { Allow: "GET, HEAD" });
+          res.end();
+          return;
+        }
+        let relative = "";
+        try { relative = decodeURIComponent(requestPath.slice(routePrefix.length)); } catch {
+          res.writeHead(400, { "Content-Type": "text/plain", "Cache-Control": "no-store" });
+          res.end("Invalid candidate path");
+          return;
+        }
+        if (!relative || relative.split("/").some((part) => part === ".." || part === "")) return next();
+        const candidatePath = path.resolve(candidateRoot, relative);
+        if (!candidatePath.startsWith(candidateRoot + path.sep) || !fs.existsSync(candidatePath) || !fs.statSync(candidatePath).isFile()) {
+          res.writeHead(404, { "Content-Type": "text/plain", "Cache-Control": "no-store" });
+          res.end("R3 player candidate is missing");
+          return;
+        }
+        const size = fs.statSync(candidatePath).size;
+        res.writeHead(200, {
+          "Content-Type": "model/gltf-binary",
+          "Content-Length": String(size),
+          "Cache-Control": "no-store",
+          "X-WHP-Asset-Class": "DEV_REVIEW_CANDIDATE",
+          "X-WHP-Formal-Asset-Ready": "false",
+        });
+        if (req.method === "HEAD") {
+          res.end();
+          return;
+        }
+        fs.createReadStream(candidatePath).pipe(res);
+      });
+    },
+  };
+}
+
 const playableBuildMetadata: Plugin = {
   name: "whp-playable-build-metadata",
   apply: "build",
@@ -367,7 +418,7 @@ const playableBuildMetadata: Plugin = {
   },
 };
 
-const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), vitePluginStorageProxy(), vitePluginStage5TimesSquareReview(), vitePluginStage4DHarborReview(), vitePluginStage4EStudyReview(), vitePluginStage4FLobbyReview(), playableBuildMetadata];
+const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), vitePluginStorageProxy(), vitePluginStage5TimesSquareReview(), vitePluginStage4DHarborReview(), vitePluginStage4EStudyReview(), vitePluginStage4FLobbyReview(), vitePluginLocalR3PlayerCandidates(), playableBuildMetadata];
 
 export default defineConfig({
   plugins,
