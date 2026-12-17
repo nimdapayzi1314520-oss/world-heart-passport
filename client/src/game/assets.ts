@@ -43,7 +43,11 @@ const previewArt = (asset: AssetRecord, name: string) =>
 
 export const ASSETS = {
   mark: resolve(ASSET_REGISTRY.passportEmblem),
-  firstDepartureCover: hostedPlaytest() ? "./first_departure_cover_v1.png" : previewArt(ASSET_REGISTRY.firstDepartureCover, "departure"),
+  firstDepartureCover: hostedPlaytest()
+    ? import.meta.env.VITE_WHP_LOCAL_NO_COVER === "1" && import.meta.env.VITE_WHP_LOCAL_PREVIEW === "1"
+      ? "data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%201600%20900%27%3E%3Cpath%20fill=%27%23172738%27%20d=%27M0%200h1600v900H0z%27/%3E%3C/svg%3E"
+      : "./first_departure_cover_v1.png"
+    : previewArt(ASSET_REGISTRY.firstDepartureCover, "departure"),
   harborPanorama: previewArt(ASSET_REGISTRY.harborPanorama, "harbor"),
   midtownStreetPanorama: previewArt(ASSET_REGISTRY.midtownStreetPanorama, "midtown"),
   travelStudyPanorama: previewArt(ASSET_REGISTRY.travelStudyPanorama, "study"),

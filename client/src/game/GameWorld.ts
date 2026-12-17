@@ -30,6 +30,10 @@ import { stage4EStudyReviewRequested, stage4EStudyReviewScenario, type Stage4ESt
 import { cameraProfileForStage } from "./CameraProfile";
 import { stage4FLobbyReviewRequested, stage4FLobbyReviewScenario, type Stage4FLobbyReviewScenario } from "./Stage4FLobbyReview";
 import { PlayerAssetTemplateManager } from "./PlayerAssetTemplate";
+import { NYCChapterWorld } from "./NYCChapterWorld";
+import { isNYCPreviewDay } from "./NYCPreviewProgress";
+import { NYC_ENDINGS, NYC_VENUE_VARIANTS, nycEntryLabel } from "./NYCChapterMap";
+import { getCampaignChoice, getCampaignDay } from "./CampaignScript";
 import { CampaignBridge } from "./CampaignBridge";
 import { resolveDay1ArtifactPolicy } from "./Day1ArtifactPolicy";
 import { StageLightingController } from "./StageLighting";
@@ -101,6 +105,8 @@ export class GameWorld {
     }
   };
   private readonly campaign: CampaignBridge;
+  private nycPreview: NYCChapterWorld | null = null;
+  private nycHud: HTMLElement | null = null;
 
   constructor(private readonly scene: Scene, private readonly engine: Engine, private readonly canvas: HTMLCanvasElement) {
     try {
@@ -161,6 +167,8 @@ export class GameWorld {
         onNewGame: () => this.startNewGame(),
         onBeginJourney: () => this.beginJourney(),
         onContinue: () => this.resume(),
+        previewInfo: dayOnePreview() && !this.demo ? () => this.nycPreviewInfo() : undefined,
+        onNYCPreview: () => this.openNYCPreview(),
         onCreate: (name, avatar) => this.createTraveler(name, avatar),
         onDraft: (name, avatar) => {
           if (this.state.progress.stage === "creator") this.state.setPlayer(name, avatar);
@@ -235,6 +243,7 @@ export class GameWorld {
     const now = performance.now();
     const delta = Math.max(0, Math.min(0.05, (now - this.lastFrame) / 1000));
     this.lastFrame = now;
+    if (this.nycPreview) { this.nycPreview.update(delta); return; }
     const progress = this.state.progress;
     const stage = progress.stage;
     if (this.input.consumePause() && this.isPlayableStage(stage) && !this.inDialogue) {
@@ -266,6 +275,7 @@ export class GameWorld {
       this.updateFormalInspector();
       return;
     }
+    const oldX = this.player.root.position.x, oldZ = this.player.root.position.z;
     if (this.demo && this.demoAutoDavis && stage === "times_square" && !progress.day1.met_davis_day1) {
       this.demoElapsed += delta;
       if (this.demoElapsed < 4.1) this.player.update(delta, { x: -0.15, z: -1 }, this.layout.navigation);
@@ -283,6 +293,7 @@ export class GameWorld {
       });
     }
     const position = this.player.root.position;
+    this.audio.updateFootsteps(Math.hypot(position.x - oldX, position.z - oldZ), delta);
     const groundY = this.player.assetMode === "DEV_PROXY" ? this.layout.spawn.y : position.y;
     const virtualCamera = this.input.consumeVirtualCamera();
     if (virtualCamera.yaw || virtualCamera.pitch) {
@@ -308,6 +319,7 @@ export class GameWorld {
     if (this.disposed) return;
     this.disposed = true;
     const cleanups = [
+      () => this.closeNYCPreview(false),
       () => this.controlEvents.abort(),
       () => this.scene.onPrePointerObservable.removeCallback(this.filterCanvasTouch),
       () => this.input.dispose(),
@@ -329,6 +341,7 @@ export class GameWorld {
 
   private async startNewGame(): Promise<void> {
     this.state.reset();
+    this.campaign.progress.reset();
     await this.audio.unlock(this.state.snapshot.settings);
     this.audio.play("passport");
     this.transition("travel_departure");
@@ -336,7 +349,9 @@ export class GameWorld {
 
   private resume(): void {
     this.hasResume = false;
+    void this.audio.unlock(this.state.snapshot.settings).catch(() => undefined);
     const stage = this.state.progress.stage;
+    if (stage === "complete") this.campaign.onDayOneCompleted();
     if (stage === "butler_cg") { void this.playButlerIntro(); return; }
     if (stage === "arrival_cg") { void this.playNewYorkArrival(); return; }
     this.ui.beginTransition(stage);
@@ -940,6 +955,72 @@ export class GameWorld {
       this.ui.toast("Davis 的首次相遇已记录。 ");
       this.refresh();
     });
+  }
+
+  private nycPreviewInfo() {
+    const { day, state } = this.campaign.progress;
+    const ending = state.endingId ? NYC_ENDINGS[state.endingId] : null;
+    const review = state.completedDays.map((d) => {
+      const chapter = getCampaignDay(d);
+      const decision = chapter.choiceIds.map((id) => {
+        if (state.flags.includes("choose_solo_day21") && id === "day27_exclusivity") return "保留独行";
+        const choice = getCampaignChoice(id);
+        return choice.options.find(option => option.id === state.choices[id])?.label;
+      }).filter(Boolean).join(" / ");
+      return `Day ${d} · ${chapter.location}${decision ? ` · ${decision}` : ""}`;
+    });
+    return {
+      next: day <= 30 && !ending ? nycEntryLabel(day) : null,
+      recap: state.stamps.length > 1 ? `纽约旅行护照：${state.stamps.length} / 30 枚印章。` : "",
+      ending,
+      review,
+    };
+  }
+
+  private openNYCPreview(): void {
+    if (this.disposed || this.nycPreview || this.demo || !dayOnePreview() || this.state.progress.stage !== "complete") return;
+    this.campaign.onDayOneCompleted();
+    const progress = this.campaign.progress;
+    if (!isNYCPreviewDay(progress.day)) { this.ui.render(this.state.snapshot); return; }
+    const { settings, avatar } = this.state.snapshot;
+    void this.audio.unlock(settings);
+    this.audio.setNYCVenue(NYC_VENUE_VARIANTS[progress.day], settings);
+    const host = document.createElement("div");
+    host.className = "whp-ui";
+    document.body.append(host);
+    this.nycHud = host;
+    this.ui.setHidden(true);
+    this.player = new PlayerController(this.scene, avatar, undefined, this.playerAssetTemplates);
+    try { this.nycPreview = new NYCChapterWorld({
+      scene: this.scene, camera: this.camera, player: this.player, input: this.input, progress, hudHost: host,
+      onExit: () => this.closeNYCPreview(),
+      onComplete: next => {
+        this.audio.play("completion");
+        this.closeNYCPreview();
+        if (isNYCPreviewDay(next)) this.openNYCPreview();
+      },
+      onFootsteps: (distance, seconds) => this.audio.updateFootsteps(distance, seconds),
+    }); } catch (error) {
+      this.closeNYCPreview();
+      this.ui.toast("当前章节暂时无法载入，已保留现有存档。");
+      console.error("NYC chapter startup failed", error);
+    }
+  }
+
+  private closeNYCPreview(render = true): void {
+    if (!this.nycHud) return;
+    this.nycPreview?.dispose();
+    this.nycPreview = null;
+    this.nycHud.remove();
+    this.nycHud = null;
+    this.player?.dispose();
+    this.player = null;
+    this.input.clearInput();
+    if (render) {
+      this.ui.setHidden(false);
+      this.audio.setStage("complete", this.state.snapshot.settings);
+      this.ui.render(this.state.snapshot);
+    }
   }
 
   private completeDayOne(): void {
