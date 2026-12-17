@@ -1,4 +1,5 @@
 /** M3.0：纽约港真实XZ码头模板；远景图仅辅助天际线，码头与路线均由Babylon网格组成。 */
+import { dayOnePreview } from "../../DayOnePreview";
 import { ASSETS } from "../../assets";
 import type { SceneManifest } from "../SceneManifest";
 import { buildHarborPromenade } from "./HarborPromenade";
@@ -24,7 +25,7 @@ export const harborManifest: SceneManifest = {
   cameraVolumes: [{ id: "harbor_camera", bounds: { minX: -19, maxX: 19, minZ: -6, maxZ: 13 } }], lightingPreset: "harbor_golden_hour", audioZones: [{ id: "harbor_ambient", status: "MISSING_FORMAL" }], transitions: [{ id: "manhattan_route", targetStage: "times_square", requiredStoryFlags: ["arrivalIntroComplete"] }], storyRequirements: ["arrivalIntroComplete"], storyEffects: [],
   performanceBudget: { drawCalls: 140, triangles: 120000, characterCount: 1, lights: 3, shadowCasters: 8, textureMemoryMb: 100, activeNpcCount: 0, sceneLoadTimeMs: 1800, targetFps: 60 },
   buildDevProxy: (ctx) => {
-    if (import.meta.env.DEV && import.meta.env.VITE_LOCAL_DAY1 === "1") return buildHarborPromenade(ctx);
+    if (dayOnePreview()) return buildHarborPromenade(ctx);
     const pier = ctx.material("harbor_pier_mat", "#28343C"); const graphite = ctx.material("harbor_graphite", "#1B222A"); const route = ctx.material("harbor_route", "#C8A46B", "#5A4125"); const wood = ctx.material("harbor_bench_wood", "#5A4538"); const plank = ctx.material("harbor_plank_line", "#3B4950"); const railMetal = ctx.material("harbor_railing_metal", "#A1ADB2", "#29343A");
     ctx.ground("harbor_pier", 44, 30, pier);
     for (let z = -4.5; z <= 13; z += .82) ctx.box(`harbor_plank_${z}`, [0, .015, z], [44, .025, .035], plank);

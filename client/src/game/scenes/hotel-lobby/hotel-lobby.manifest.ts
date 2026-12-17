@@ -1,9 +1,10 @@
 /** Heartline Hotel Lobby：正式候选未晋级时，R2 使用完整低内存建筑代理，不把全景图当作室内墙面。 */
+import { dayOnePreview } from "../../DayOnePreview";
 import { ASSETS } from "../../assets";
 import type { SceneManifest } from "../SceneManifest";
 import { buildHeartlineReception } from "./HeartlineReception";
 
-const localTour = import.meta.env.DEV && import.meta.env.VITE_LOCAL_DAY1 === "1";
+const localTour = dayOnePreview();
 const planters = [[-8.4, 5.6], [8.4, 5.6], [-8.4, -4.5]];
 const obstacles = [
   { id: "front_desk_block", bounds: localTour ? { minX: -3.07, maxX: 3.07, minZ: -2.98, maxZ: -1.62 } : { minX: -3.8, maxX: 3.8, minZ: -3.1, maxZ: -1.45 } },

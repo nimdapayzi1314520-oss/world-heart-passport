@@ -1,8 +1,9 @@
 /** Heartline Hotel Room：正式资产缺失时，R2 使用完整低内存建筑房间代理。 */
+import { dayOnePreview } from "../../DayOnePreview";
 import type { SceneManifest } from "../SceneManifest";
 import { buildHeartlineBedroom } from "./HeartlineBedroom";
 
-const localTour = import.meta.env.DEV && import.meta.env.VITE_LOCAL_DAY1 === "1";
+const localTour = dayOnePreview();
 const obstacles = [
   ...(localTour ? [
     { id: "bathroom", bounds: { minX: -7.7, maxX: -4.89, minZ: -5, maxZ: -3.17 } },

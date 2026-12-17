@@ -1,4 +1,5 @@
 import { ASSETS } from "./assets";
+import { hostedPlaytest } from "./DayOnePreview";
 import { AVATAR_OPTIONS, avatarHairOptions, normalizeAvatar, type AvatarDescriptor } from "./AvatarDescriptor";
 import { AvatarPreview } from "./AvatarPreview";
 import type { GameSave } from "./GameState";
@@ -15,7 +16,7 @@ const values: Record<string, string> = {
   male: "男性", female: "女性", male_face_a: "脸型 A", male_face_b: "脸型 B", female_face_a: "脸型 A", female_face_b: "脸型 B",
   light: "浅色", medium: "中等", deep: "深色", short_clean: "短发", side_part: "侧分", soft_bob: "短波波", tied_back: "束发",
   black: "黑色", brown: "棕色", dark_ash: "灰棕", blonde: "金色", travel_denim: "旅行牛仔", smart_casual: "都会休闲",
-  street_layer: "街头叠穿", travel_boot: "旅行靴", smart_loafer: "休闲皮鞋", street_sneaker: "运动鞋",
+  street_layer: "街头叠穿", travel_boot: "深棕", smart_loafer: "墨黑", street_sneaker: "米白",
 };
 const swatches: Record<string, string> = {
   light: "#e7b89c", medium: "#ae745b", deep: "#774537", black: "#171923", brown: "#653e2c",
@@ -23,15 +24,15 @@ const swatches: Record<string, string> = {
   travel_boot: "#654032", smart_loafer: "#171b20", street_sneaker: "#ede8db",
 };
 
-// One source is excluded by the existing local SHA-256 gate. Never offer that
-// pair, silently swap a previously selected outfit, or promote a candidate here.
+// The hosted set also includes the recovered female bob/denim candidate.
+function missingDenimPair(hair: string): boolean {
+  return hair === "short_clean" || (hair === "soft_bob" && !hostedPlaytest());
+}
+
 export function studioAvatar(raw: AvatarDescriptor): AvatarDescriptor {
   const avatar = normalizeAvatar(raw);
-  if (avatar.gender === "male" && avatar.hairId === "short_clean" && avatar.outfitId === "travel_denim") {
-    avatar.hairId = "side_part";
-  }
-  if (avatar.gender === "female" && avatar.hairId === "soft_bob" && avatar.outfitId === "travel_denim") {
-    avatar.hairId = "tied_back";
+  if (avatar.outfitId === "travel_denim" && missingDenimPair(avatar.hairId)) {
+    avatar.hairId = avatar.gender === "male" ? "side_part" : "tied_back";
   }
   return avatar;
 }
@@ -100,8 +101,8 @@ export function createTravelerStudio(root: HTMLElement, save: GameSave, cb: Stud
   const choices = (key: Selection, caption: string, options: readonly string[]) => {
     const items = options.map(value => {
       const tint = swatches[value];
-      const blocked = avatar.gender === "male" && (value === "short_clean" && avatar.outfitId === "travel_denim" ||
-        value === "travel_denim" && avatar.hairId === "short_clean");
+      const blocked = (key === "hairId" && missingDenimPair(value) && avatar.outfitId === "travel_denim") ||
+        (value === "travel_denim" && missingDenimPair(avatar.hairId));
       return `<button type="button" data-key="${key}" data-value="${value}" aria-pressed="${avatar[key] === value}" ${blocked ? "disabled" : ""}>
         ${tint ? '<i style="--tone:' + tint + '" aria-hidden="true"></i>' : ""}${values[value]}</button>`;
     });
@@ -116,11 +117,12 @@ export function createTravelerStudio(root: HTMLElement, save: GameSave, cb: Stud
     } else if (page === "style") {
       groups.innerHTML = choices("faceId", "脸型", avatar.gender === "female" ? AVATAR_OPTIONS.femaleFaces : AVATAR_OPTIONS.maleFaces) +
         choices("hairId", "发型", avatarHairOptions(avatar.gender)) + choices("hairColor", "发色", AVATAR_OPTIONS.hairColors) +
-        (avatar.gender === "male" && avatar.outfitId === "travel_denim" ? "<p>选择短发前，请先换下旅行牛仔。</p>" : "");
+        (avatar.outfitId === "travel_denim" && avatarHairOptions(avatar.gender).some(missingDenimPair)
+          ? "<p>换下旅行牛仔后可选其他发型。</p>" : "");
     } else {
-      groups.innerHTML = choices("outfitId", "服装", AVATAR_OPTIONS.outfits) + choices("shoeId", "鞋履", AVATAR_OPTIONS.shoes) +
+      groups.innerHTML = choices("outfitId", "服装", AVATAR_OPTIONS.outfits) + choices("shoeId", "鞋色", AVATAR_OPTIONS.shoes) +
         `<label class="whp-studio__strap"><input type="checkbox" name="passport_strap"${avatar.accessories.includes("passport_strap") ? " checked" : ""}/>护照肩带</label>` +
-        (avatar.hairId === "short_clean" ? "<p>旅行牛仔目前只支持侧分。</p>" : "");
+        (missingDenimPair(avatar.hairId) ? "<p>选择旅行牛仔前，请先更换发型。</p>" : "");
     }
   };
   name.addEventListener("input", draft);

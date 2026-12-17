@@ -1,4 +1,6 @@
 /** Development-only R3 player candidate intake. It can be playable without becoming Formal. */
+import { dayOnePreview } from "./DayOnePreview";
+import { fitCandidateBob } from "./CandidateBobFringe";
 import type { Scene } from "@babylonjs/core/scene";
 import type { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import type { AvatarDescriptor } from "./AvatarDescriptor";
@@ -121,6 +123,15 @@ const loadR3PlayerCandidate = async (scene: Scene, parent: TransformNode, avatar
       return { status: "failed", readiness: "INVALID", playerAssetReady: false, assetStatus: "DEV_PROXY_PLAYER", formalAssetReady: false, animationGroups: [], error: `R3 玩家候选验收未通过：${errors.join("；")}`, dispose: () => undefined };
     }
 
+    if (dayOnePreview() && avatar.gender === "female" && avatar.hairId === "soft_bob") {
+      const hair = imported.meshes.find(m => m.name === "PLAYER_HAIR");
+      try {
+        if (hair) fitCandidateBob(hair);
+      } catch (error) {
+        dispose();
+        throw error;
+      }
+    }
     // Detach the semantic root from Babylon's synthetic glTF root. Dispose any
     // now-empty import wrappers so the template owns exactly one player tree.
     const previousTopLevel = importedNodes.filter((node) => !node.parent);
@@ -140,7 +151,7 @@ const loadR3PlayerCandidate = async (scene: Scene, parent: TransformNode, avatar
 
 /** Candidate first only in the explicit review build; every failure falls back to the existing Formal loader. */
 export const loadPlayerAsset = async (scene: Scene, parent: TransformNode, avatar: AvatarDescriptor, signal?: AbortSignal): Promise<FormalPlayerLoadResult> => {
-  if (!r3PlayerCandidateEnabled() && !(import.meta.env.DEV && import.meta.env.VITE_LOCAL_DAY1 === "1")) return loadFormalPlayerAsset(scene, parent);
+  if (!r3PlayerCandidateEnabled() && !dayOnePreview()) return loadFormalPlayerAsset(scene, parent);
   const candidate = await loadR3PlayerCandidate(scene, parent, avatar, signal);
   if (candidate.status === "loaded" && candidate.playerAssetReady) return candidate;
   signal?.throwIfAborted();

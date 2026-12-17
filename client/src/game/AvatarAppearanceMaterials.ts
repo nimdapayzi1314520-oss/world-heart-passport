@@ -63,7 +63,19 @@ export function tintAvatarMeshes(meshes: AbstractMesh[], hex: string, jacketOnly
     // Babylon multiplies albedo by texture.level. Keep the jacket's original
     // 0.38 factor local to the material instead of writing a shared texture.
     const level = jacketOnly && target.albedoTexture?.level;
-    if (target.albedoColor) target.albedoColor = level ? color.scale(.38 / level) : color.clone();
+    if (target.albedoColor) {
+      target.albedoColor = level ? color.scale(.38 / level) : color.clone();
+      // R3 hair and shoe textures are already nearly black. Compensate their
+      // baked tint in linear light, leaving the alpha, UVs and shared textures intact.
+      if (target.albedoTexture && meshes.every(m => m.metadata?.assetStatus === "DEV_REVIEW_CANDIDATE")) {
+        if (target.name === "PLAYER_HAIR_NATURAL_BASE") {
+          target.albedoColor = color.toLinearSpace().multiply(new Color3(44, 88, 140));
+        }
+        if (target.name === "PLAYER_SNEAKERS_PBR") {
+          target.albedoColor = color.toLinearSpace().scale(18);
+        }
+      }
+    }
     else if (target.diffuseColor) target.diffuseColor = color.clone();
     if (jacketOnly && target.emissiveColor) target.emissiveColor = color.scale(.16);
     return target;

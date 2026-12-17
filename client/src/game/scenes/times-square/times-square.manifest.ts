@@ -1,4 +1,5 @@
 /** Day 1 Midtown：可移动的纽约霓虹街道；背景插画已锁定，角色与局部道具仍可替换。 */
+import { dayOnePreview } from "../../DayOnePreview";
 import { buildMidtownStreet } from "./MidtownStreet";
 import { buildMidtownPlaza } from "./MidtownPlaza";
 import { ASSETS } from "../../assets";
@@ -29,7 +30,7 @@ export const timesSquareManifest: SceneManifest = {
   transitions: [{ id: "hotel_route", targetStage: "hotel_lobby", requiredStoryFlags: ["met_davis_day1"] }], storyRequirements: [], storyEffects: ["met_davis_day1"],
   performanceBudget: { drawCalls: 180, triangles: 180000, characterCount: 12, lights: 6, shadowCasters: 10, textureMemoryMb: 160, activeNpcCount: 8, sceneLoadTimeMs: 2500, targetFps: 60 },
   buildDevProxy: (ctx) => {
-    const preview = import.meta.env.DEV && import.meta.env.VITE_LOCAL_DAY1 === "1";
+    const preview = dayOnePreview();
     const sidewalk = ctx.material("square_sidewalk", "#202B33");
     const graphite = ctx.material("square_graphite", "#111A25");
     const roadMark = ctx.material("square_road_mark", "#D0B875", "#756045");

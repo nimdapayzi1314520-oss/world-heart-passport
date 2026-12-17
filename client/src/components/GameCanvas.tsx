@@ -59,5 +59,9 @@ export default function GameCanvas() {
     };
   }, []);
 
-  return <><canvas ref={canvasRef} className="whp-game-canvas" style={{ touchAction: "none" }} aria-label="世界心动护照三维游戏画布" />{loading && !startupError && <div className="whp-loading" role="status">{loadingLabel}</div>}{startupError && <div className="whp-loading" role="alert">运行时需要修复：{startupError}</div>}</>;
+  return <>
+    <div className="whp-orientation-lock" role="status" aria-live="polite">
+      <strong>请横屏游玩</strong><span>旋转手机后继续旅程</span>
+    </div>
+    <canvas ref={canvasRef} className="whp-game-canvas" style={{ touchAction: "none" }} aria-label="世界心动护照三维游戏画布" />{loading && !startupError && <div className="whp-loading" role="status">{loadingLabel}</div>}{startupError && <div className="whp-loading" role="alert">运行时需要修复：{startupError}</div>}</>;
 }

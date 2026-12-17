@@ -1,4 +1,5 @@
 /** 创角页独立实时预览：与实际进入纽约后使用的同一 AvatarDescriptor / PlayerController 保持一致。 */
+import { dayOnePreview } from "./DayOnePreview";
 import { ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
@@ -18,7 +19,7 @@ export class AvatarPreview {
   private readonly engine: Engine;
   private readonly scene: Scene;
   private readonly camera: ArcRotateCamera;
-  private readonly studio = import.meta.env.DEV && import.meta.env.VITE_LOCAL_DAY1 === "1";
+  private readonly studio = dayOnePreview();
   private portrait = false;
   private female = false;
   private readonly canvasResize: BabylonCanvasResizeCoordinator;
@@ -96,7 +97,7 @@ export class AvatarPreview {
     const height = portrait ? (this.female ? 1.536 : 1.618) : (this.female ? .874 : .916);
     cam.setTarget(new Vector3(0, height, 0), false, false, true);
     cam.radius = cam.lowerRadiusLimit = cam.upperRadiusLimit = portrait ? 1.01 : this.female ? 3.79 : 3.98;
-    cam.beta = portrait ? 1.532 : 1.465;
+    cam.beta = portrait ? 1.63 : 1.535;
     if (portrait) cam.alpha = -Math.PI / 2 + .04;
   }
 
@@ -116,10 +117,14 @@ export class AvatarPreview {
     }
     void traveler.whenPlayerAssetSettled().then((result) => {
       if (this.traveler !== traveler) return;
-      traveler.root.setEnabled(true);
-      this.onAssetState?.(result.status === "loaded" && result.playerAssetReady ? "ready" : "fallback");
+      const ready = result.status === "loaded" && result.playerAssetReady;
+      traveler.root.setEnabled(!this.studio || ready);
+      if (this.studio && !ready) this.playerTemplates.invalidate();
+      this.onAssetState?.(ready ? "ready" : "fallback");
     }, () => {
-      if (this.traveler === traveler) this.onAssetState?.("fallback");
+      if (this.traveler !== traveler) return;
+      if (this.studio) this.playerTemplates.invalidate();
+      this.onAssetState?.("fallback");
     });
     // The accepted formal rig contract faces -Z. The creator camera already
     // looks toward the traveler from -Z, so rotating the root by PI showed the

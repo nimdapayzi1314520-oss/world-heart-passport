@@ -171,7 +171,8 @@ export class AvatarAppearanceController {
     const outfitColor = (avatar.gender === "female" ? FEMALE_OUTFIT_COLORS : OUTFIT_COLORS)[avatar.outfitId];
 
     tintAvatarMeshes(skin, SKIN_COLORS[avatar.skinTone]).forEach(touch);
-    tintAvatarMeshes([...hair, ...boundMeshes(meshes, names.brows), ...boundMeshes(meshes, names.eyelashes)],
+    tintAvatarMeshes(hair, HAIR_COLORS[avatar.hairColor]).forEach(touch);
+    tintAvatarMeshes([...boundMeshes(meshes, names.brows), ...boundMeshes(meshes, names.eyelashes)],
       HAIR_COLORS[avatar.hairColor]).forEach(touch);
     tintAvatarMeshes(boundMeshes(meshes, names.outfit), outfitColor, true).forEach(touch);
     tintAvatarMeshes(shoes, SHOE_COLORS[avatar.shoeId]).forEach(touch);
@@ -193,7 +194,12 @@ export class AvatarAppearanceController {
       touch(strap);
     }
     const shoeScale = avatar.shoeId === "travel_boot" ? { x: 1, y: 1.04, z: 1.02 } : avatar.shoeId === "smart_loafer" ? { x: 1, y: .94, z: .96 } : { x: 1.03, y: 1, z: 1.02 };
-    for (const shoe of shoes) { scaleFromBase(shoe, shoeScale); touch(shoe); }
+    for (const shoe of shoes) {
+      // All R3 outfits have one skinned shoe. Its pivot is at ground level,
+      // so scaling the mesh also moves the ankle away from the leg.
+      if (shoe.metadata?.assetStatus !== "DEV_REVIEW_CANDIDATE") scaleFromBase(shoe, shoeScale);
+      touch(shoe);
+    }
     for (const mesh of hair) { mesh.isVisible = true; touch(mesh); }
     const nodes = new Set(root.getChildTransformNodes(false).map(node => node.name));
     const rigBindings = Object.values(FORMAL_PLAYER_APPEARANCE_BINDINGS.bones).filter(name => nodes.has(name));

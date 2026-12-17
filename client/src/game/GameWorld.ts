@@ -1,4 +1,5 @@
 /** 黄昏护照：Day 1 只由真实移动、显式触发体与锁定CG推进，城市生活优先于关系路线。 */
+import { dayOnePreview, hostedPlaytest } from "./DayOnePreview";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera";
 import { Scene } from "@babylonjs/core/scene";
@@ -104,7 +105,7 @@ export class GameWorld {
   constructor(private readonly scene: Scene, private readonly engine: Engine, private readonly canvas: HTMLCanvasElement) {
     try {
       const query = new URLSearchParams(window.location.search);
-      this.demo = query.has("demo");
+      this.demo = !hostedPlaytest() && query.has("demo");
       this.state = new GameStateStore({ persist: !this.demo });
       this.campaign = new CampaignBridge(this.demo ? null : undefined);
       this.developmentRuntime = import.meta.env.DEV;
@@ -151,7 +152,7 @@ export class GameWorld {
       window.addEventListener("orientationchange", this.resetControls, { signal });
       window.screen?.orientation?.addEventListener("change", this.resetControls, { signal });
       document.addEventListener("visibilitychange", this.resetControls, { signal });
-      if (import.meta.env.DEV && import.meta.env.VITE_LOCAL_DAY1 === "1") {
+      if (dayOnePreview()) {
         this.camera.minZ = .12;
         this.camera.maxZ = 250;
       }
@@ -165,8 +166,8 @@ export class GameWorld {
           if (this.state.progress.stage === "creator") this.state.setPlayer(name, avatar);
         },
         onInteract: () => this.performInteraction(),
-        onWalk: import.meta.env.DEV && import.meta.env.VITE_LOCAL_DAY1 === "1" ? () => this.toggleWalk() : undefined,
-        onPassport: import.meta.env.DEV && import.meta.env.VITE_LOCAL_DAY1 === "1" ? () => this.openPassport() : undefined,
+        onWalk: dayOnePreview() ? () => this.toggleWalk() : undefined,
+        onPassport: dayOnePreview() ? () => this.openPassport() : undefined,
         touchInput: this.input,
         onReset: () => this.returnToTitle(),
         onReturnToTitle: () => this.showResumableTitle(),
@@ -461,7 +462,7 @@ export class GameWorld {
     });
     this.layout = layout;
     const nextStage = this.nextPlayableStage(stage);
-    if (nextStage) void this.preloader.verify(nextStage);
+    if (nextStage && !hostedPlaytest()) void this.preloader.verify(nextStage);
     this.player = new PlayerController(this.scene, this.state.snapshot.avatar, undefined, this.playerAssetTemplates);
     this.player.place(layout.spawn);
     if (stage === "times_square") this.timesSquareSpawn = layout.spawn.clone();
@@ -474,7 +475,7 @@ export class GameWorld {
     // interior profile is not silently replaced by the old outdoor orbit.
     this.camera.alpha = stage === "hotel_room" ? 0 : Math.PI / 2;
     this.camera.beta = Math.max(cameraProfile.lowerBetaLimit, Math.min(cameraProfile.upperBetaLimit, this.camera.beta));
-    if (import.meta.env.DEV && import.meta.env.VITE_LOCAL_DAY1 === "1") {
+    if (dayOnePreview()) {
       this.camera.inertialAlphaOffset = this.camera.inertialBetaOffset = this.camera.inertialRadiusOffset = 0;
       if (stage === "harbor") {
         this.camera.alpha = Math.PI / 2 + .026;
@@ -491,7 +492,7 @@ export class GameWorld {
     this.cameraObstruction.reset(this.camera, cameraProfile);
     void layout.environmentSettled.then((settled) => {
       if (this.disposed || this.layout !== layout || !this.player) return;
-      if (import.meta.env.DEV && import.meta.env.VITE_LOCAL_DAY1 === "1" && settled.mode === "DEV_PROXY") {
+      if (dayOnePreview() && settled.mode === "DEV_PROXY") {
         const floor = stage === "times_square" ? .057 : .033;
         layout.levelAssetLease.acquire("traveler-shadow", createTravelerShadow(this.scene, this.player.root, floor));
         this.trail = layout.levelAssetLease.acquire("day1-guidance", new DayOneTrail(this.scene, layout.navigation));

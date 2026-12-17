@@ -1,4 +1,5 @@
 /** M2.1：资产注册表显式区分锁定正式媒体、开发代理与缺失正式资产；不得把代理描述为最终艺术。 */
+import { hostedPlaytest } from "./DayOnePreview";
 import { resolveRuntimeAssetUrl } from "./assets/formalAssetRuntime";
 export type AssetStatus = "FORMAL" | "LOCKED_FORMAL" | "CANONICAL_BRAND" | "DEV_PROXY" | "MISSING_FORMAL" | "LEGACY" | "ARCHIVE";
 export type AssetMode = "development" | "production" | "review";
@@ -42,7 +43,7 @@ const previewArt = (asset: AssetRecord, name: string) =>
 
 export const ASSETS = {
   mark: resolve(ASSET_REGISTRY.passportEmblem),
-  firstDepartureCover: previewArt(ASSET_REGISTRY.firstDepartureCover, "departure"),
+  firstDepartureCover: hostedPlaytest() ? "./first_departure_cover_v1.png" : previewArt(ASSET_REGISTRY.firstDepartureCover, "departure"),
   harborPanorama: previewArt(ASSET_REGISTRY.harborPanorama, "harbor"),
   midtownStreetPanorama: previewArt(ASSET_REGISTRY.midtownStreetPanorama, "midtown"),
   travelStudyPanorama: previewArt(ASSET_REGISTRY.travelStudyPanorama, "study"),

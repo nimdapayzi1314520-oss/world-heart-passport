@@ -1,4 +1,5 @@
 /** 黄昏护照：轻量HUD沿视野边缘出现，城市与真实三维行动保持视觉主导。 */
+import { dayOnePreview } from "./DayOnePreview";
 import { ASSETS } from "./assets";
 import { AVATAR_OPTIONS, avatarHairOptions, defaultAvatar, type AvatarDescriptor, type AvatarGender } from "./AvatarDescriptor";
 import { AvatarPreview } from "./AvatarPreview";
@@ -288,7 +289,7 @@ export class UiLayer {
   }
 
   private renderCreator(save: GameSave): void {
-    const localPreview = import.meta.env.DEV && import.meta.env.VITE_LOCAL_DAY1 === "1";
+    const localPreview = dayOnePreview();
     if (localPreview) {
       this.avatarPreview = createTravelerStudio(this.root, save, this.callbacks);
       return;
@@ -382,7 +383,7 @@ export class UiLayer {
       : meta.task;
     const canOpenBook = !!this.callbacks.onPassport && save.stage !== "study";
     const chip = canOpenBook ? "button" : "div";
-    const touchControls = this.callbacks.touchInput.supportsTouch ? `<div class="whp-orientation-lock" role="status" aria-live="polite"><strong>请横屏游玩</strong><span>旋转手机后继续旅程</span></div><div class="whp-touch" aria-label="触控移动"><button type="button" aria-label="向前移动" data-move="0,-1">↑</button><div><button type="button" aria-label="向左移动" data-move="-1,0">←</button><button type="button" aria-label="向右移动" data-move="1,0">→</button></div><button type="button" aria-label="向后移动" data-move="0,1">↓</button></div><div class="whp-touch-look" aria-label="触控镜头" data-touch-look>拖动镜头</div>` : "";
+    const touchControls = this.callbacks.touchInput.supportsTouch ? `<div class="whp-touch" aria-label="触控移动"><button type="button" aria-label="向前移动" data-move="0,-1">↑</button><div><button type="button" aria-label="向左移动" data-move="-1,0">←</button><button type="button" aria-label="向右移动" data-move="1,0">→</button></div><button type="button" aria-label="向后移动" data-move="0,1">↓</button></div><div class="whp-touch-look" aria-label="触控镜头" data-touch-look>拖动镜头</div>` : "";
     this.root.innerHTML = `<div class="whp-vignette"></div><header class="whp-hud"><div class="whp-place"><p>${meta.kicker}</p><h1>${meta.title}</h1><span data-task="${task}">${task}</span></div><div class="whp-hud__actions"><button type="button" class="whp-pause-chip" aria-label="暂停旅程"><b>Ⅱ</b><span>暂停</span></button><${chip} class="whp-passport-chip" aria-label="护照进度" ${canOpenBook ? 'type="button" aria-haspopup="dialog"' : ""}><img src="${ASSETS.mark}" alt="" /><span><b>护照进度</b><small>${progress} / ${DAY1_TASK_ORDER.length}</small></span></${chip}></div></header>
       <aside class="whp-objective-guidance" hidden>
         <span class="whp-compass" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 21 22 12 17 3 22Z" fill="currentColor"/></svg></span>
