@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defaultAvatar } from "../src/game/AvatarDescriptor";
 import { playerAssetTemplateKey } from "../src/game/PlayerAssetTemplate";
+import { studioAvatar } from "../src/game/TravelerStudio";
 import {
   R3_PLAYER_REQUIRED_ACTIONS,
   R3_PLAYER_REQUIRED_MESHES,
@@ -34,6 +35,11 @@ describe("R3 player development candidate gate", () => {
   it("selects exactly one gender/hair/outfit GLB and normalizes invalid cross-gender hair", () => {
     expect(r3PlayerCandidatePath({ ...defaultAvatar("male"), hairId: "side_part", outfitId: "smart_casual" })).toBe("/assets/3d/dev/players/male/side_part/smart_casual.glb");
     expect(r3PlayerCandidatePath({ ...defaultAvatar("female"), hairId: "side_part", outfitId: "street_layer" })).toBe("/assets/3d/dev/players/female/soft_bob/street_layer.glb");
+  });
+
+  it("keeps the local candidate preview on an available default female variant", () => {
+    expect(studioAvatar(defaultAvatar("female")).hairId).toBe("tied_back");
+    expect(studioAvatar({ ...defaultAvatar("female"), hairId: "soft_bob", outfitId: "smart_casual" }).hairId).toBe("soft_bob");
   });
 
   it("requires the authored root, mesh, skeleton, morph, animation and non-formal metadata contracts", () => {

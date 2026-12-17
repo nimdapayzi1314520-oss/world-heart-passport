@@ -30,6 +30,9 @@ export function studioAvatar(raw: AvatarDescriptor): AvatarDescriptor {
   if (avatar.gender === "male" && avatar.hairId === "short_clean" && avatar.outfitId === "travel_denim") {
     avatar.hairId = "side_part";
   }
+  if (avatar.gender === "female" && avatar.hairId === "soft_bob" && avatar.outfitId === "travel_denim") {
+    avatar.hairId = "tied_back";
+  }
   return avatar;
 }
 
