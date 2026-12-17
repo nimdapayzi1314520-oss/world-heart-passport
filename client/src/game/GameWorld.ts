@@ -3,6 +3,7 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera";
 import { Scene } from "@babylonjs/core/scene";
 import type { Engine } from "@babylonjs/core/Engines/engine";
+import type { PointerInfoPre } from "@babylonjs/core/Events/pointerEvents";
 import { CinematicController } from "./CinematicController";
 import { GameStateStore, type GameStage, type GameProgress } from "./GameState";
 import type { AvatarDescriptor } from "./AvatarDescriptor";
@@ -31,7 +32,7 @@ import { PlayerAssetTemplateManager } from "./PlayerAssetTemplate";
 import { CampaignBridge } from "./CampaignBridge";
 import { resolveDay1ArtifactPolicy } from "./Day1ArtifactPolicy";
 import { StageLightingController } from "./StageLighting";
-import { CameraObstructionController } from "./CameraObstruction";
+import { CameraObstructionController, followCameraTarget } from "./CameraObstruction";
 
 type Prompt = { title: string; detail: string; action: () => void };
 
@@ -79,10 +80,28 @@ export class GameWorld {
   private trail?: DayOneTrail;
   private travelChoice: TravelChoice = "main";
   private followDestination = false;
-  private readonly takeCameraControl = () => { this.followDestination = false; };
+  private readonly controlEvents = new AbortController();
+  private readonly takeCameraControl = () => {
+    if (this.paused || this.inDialogue) return;
+    this.followDestination = false;
+    this.dialogueCameraTargetAlpha = null;
+  };
+  private readonly filterCanvasTouch = (info: PointerInfoPre) => {
+    if ("pointerType" in info.event && info.event.pointerType === "touch") info.skipOnPointerObservable = true;
+  };
+  private readonly resetControls = () => {
+    this.ui.resetTouchControls();
+    this.input.clearInput();
+    // Detaching also drops Babylon's captured drag and pending mouse inertia.
+    this.camera.detachControl();
+    if (this.layout && !this.paused && !this.inDialogue &&
+        this.layout.environmentMode !== "LOADING" && this.layout.environmentMode !== "FORMAL_REQUIRED_BLOCKED") {
+      this.camera.attachControl(this.canvas, true);
+    }
+  };
   private readonly campaign: CampaignBridge;
 
-  constructor(private readonly scene: Scene, private readonly engine: Engine, canvas: HTMLCanvasElement) {
+  constructor(private readonly scene: Scene, private readonly engine: Engine, private readonly canvas: HTMLCanvasElement) {
     try {
       const query = new URLSearchParams(window.location.search);
       this.demo = query.has("demo");
@@ -117,19 +136,24 @@ export class GameWorld {
       this.camera.keysLeft = [];
       this.camera.keysRight = [];
       this.camera.panningSensibility = 0;
-      // Touch devices use the dedicated look pad below. Keeping Babylon's
-      // canvas pointer input attached at the same time causes two orbit
-      // controllers to compete, which is the source of the mobile shake.
-      if (this.input.supportsTouch) {
-        this.camera.inertia = .82;
-        this.camera.detachControl();
-      } else {
-        this.camera.attachControl(canvas, true);
-      }
+      // Only the pad owns touch. A mouse on a touchscreen device still gets
+      // Babylon's normal orbit and wheel controls during gameplay.
+      scene.onPrePointerObservable.add(this.filterCanvasTouch);
+      const { signal } = this.controlEvents;
+      canvas.addEventListener("pointerdown", event => {
+        if (event.pointerType !== "touch") this.takeCameraControl();
+      }, { signal });
+      canvas.addEventListener("wheel", () => {
+        if (!this.paused && !this.inDialogue) this.dialogueCameraTargetRadius = null;
+      }, { signal });
+      canvas.addEventListener("pointercancel", this.resetControls, { signal });
+      window.addEventListener("blur", this.resetControls, { signal });
+      window.addEventListener("orientationchange", this.resetControls, { signal });
+      window.screen?.orientation?.addEventListener("change", this.resetControls, { signal });
+      document.addEventListener("visibilitychange", this.resetControls, { signal });
       if (import.meta.env.DEV && import.meta.env.VITE_LOCAL_DAY1 === "1") {
         this.camera.minZ = .12;
         this.camera.maxZ = 250;
-        canvas.addEventListener("pointerdown", this.takeCameraControl);
       }
 
       this.ui = new UiLayer({
@@ -143,10 +167,7 @@ export class GameWorld {
         onInteract: () => this.performInteraction(),
         onWalk: import.meta.env.DEV && import.meta.env.VITE_LOCAL_DAY1 === "1" ? () => this.toggleWalk() : undefined,
         onPassport: import.meta.env.DEV && import.meta.env.VITE_LOCAL_DAY1 === "1" ? () => this.openPassport() : undefined,
-        onMove: (x, z) => this.input.setVirtualMove({ x, z }),
-        onPauseMove: () => this.input.setVirtualMove({ x: 0, z: 0 }),
-        onCamera: (yaw, pitch) => this.input.setVirtualCamera({ yaw, pitch }),
-        isTouchDevice: () => this.input.supportsTouch,
+        touchInput: this.input,
         onReset: () => this.returnToTitle(),
         onReturnToTitle: () => this.showResumableTitle(),
         onPause: () => this.pauseGame(),
@@ -211,30 +232,25 @@ export class GameWorld {
   update(): void {
     if (this.disposed) return;
     const now = performance.now();
-    const delta = Math.min(0.05, (now - this.lastFrame) / 1000);
+    const delta = Math.max(0, Math.min(0.05, (now - this.lastFrame) / 1000));
     this.lastFrame = now;
-    if (this.dialogueCameraTargetAlpha !== null) {
-      this.camera.alpha += (this.dialogueCameraTargetAlpha - this.camera.alpha) * Math.min(1, delta * 6);
-      if (Math.abs(this.dialogueCameraTargetAlpha - this.camera.alpha) < 0.002) {
-        this.camera.alpha = this.dialogueCameraTargetAlpha;
-        this.dialogueCameraTargetAlpha = null;
-      }
-    }
-    if (this.dialogueCameraTargetRadius !== null) {
-      this.camera.radius += (this.dialogueCameraTargetRadius - this.camera.radius) * Math.min(1, delta * 5);
-      if (Math.abs(this.dialogueCameraTargetRadius - this.camera.radius) < 0.01) {
-        this.camera.radius = this.dialogueCameraTargetRadius;
-        this.dialogueCameraTargetRadius = null;
-      }
-    }
     const progress = this.state.progress;
     const stage = progress.stage;
     if (this.input.consumePause() && this.isPlayableStage(stage) && !this.inDialogue) {
       if (this.paused) this.resumeGame();
       else this.pauseGame();
     }
-    if (this.paused) return;
-    if (!this.player || !this.layout || !this.isPlayableStage(stage)) return;
+    if (this.paused || !this.player || !this.layout || !this.isPlayableStage(stage)) return;
+    if (this.dialogueCameraTargetAlpha !== null) {
+      this.camera.alpha += (this.dialogueCameraTargetAlpha - this.camera.alpha) * (1 - Math.exp(-6 * delta));
+      if (Math.abs(this.dialogueCameraTargetAlpha - this.camera.alpha) < 0.002) {
+        this.camera.alpha = this.dialogueCameraTargetAlpha;
+        this.dialogueCameraTargetAlpha = null;
+      }
+    }
+    if (this.dialogueCameraTargetRadius !== null && this.cameraObstruction.approachRadius(this.dialogueCameraTargetRadius, delta)) {
+      this.dialogueCameraTargetRadius = null;
+    }
     this.layout.davisActor?.update(delta);
     if (this.inDialogue) {
       this.player.updateAnimation(delta);
@@ -265,7 +281,8 @@ export class GameWorld {
         distanceFromSpawn: Vector3.Distance(this.player.root.position, this.timesSquareSpawn),
       });
     }
-    const target = this.player.root.position.add(new Vector3(0, 1.25, 0));
+    const position = this.player.root.position;
+    const groundY = this.player.assetMode === "DEV_PROXY" ? this.layout.spawn.y : position.y;
     const virtualCamera = this.input.consumeVirtualCamera();
     if (virtualCamera.yaw || virtualCamera.pitch) {
       this.takeCameraControl();
@@ -277,7 +294,7 @@ export class GameWorld {
       const point = destination && this.layout.anchors[destination.anchorId];
       if (point) this.camera.alpha = approachRouteHeading(this.camera.alpha, this.player.root.position, point, delta);
     }
-    this.updateCameraObstruction(Vector3.Lerp(this.camera.target, target, Math.min(1, delta * 4.5)), delta);
+    this.updateCameraObstruction(followCameraTarget(this.camera.target, position, groundY, delta), delta);
     this.layout.npcPool.update(this.player.root.position);
     this.performance.update(delta, this.engine, this.scene);
     this.checkTriggers(progress);
@@ -290,7 +307,8 @@ export class GameWorld {
     if (this.disposed) return;
     this.disposed = true;
     const cleanups = [
-      () => this.engine.getRenderingCanvas()?.removeEventListener("pointerdown", this.takeCameraControl),
+      () => this.controlEvents.abort(),
+      () => this.scene.onPrePointerObservable.removeCallback(this.filterCanvasTouch),
       () => this.input.dispose(),
       () => this.cinematic.dispose(),
       () => this.ui?.dispose(),
@@ -367,7 +385,6 @@ export class GameWorld {
   }
 
   private showResumableTitle(): void {
-    this.input.clearInput();
     this.route = [];
     this.paused = false;
     this.inDialogue = false;
@@ -379,6 +396,7 @@ export class GameWorld {
     this.player = null;
     this.sceneLoader.unload(this.layout);
     this.layout = null;
+    this.resetControls();
     this.stageLighting.apply("start");
     this.ui.showTitle(this.state.snapshot, true);
   }
@@ -404,7 +422,6 @@ export class GameWorld {
 
   private applyStage(stage: GameStage): void {
     this.travelChoice = "main";
-    this.input.clearInput();
     this.dialogueCameraTargetAlpha = this.dialogueCameraTargetRadius = null;
     this.route = [];
     this.paused = false;
@@ -417,6 +434,7 @@ export class GameWorld {
     this.player = null;
     this.sceneLoader.unload(this.layout);
     this.layout = null;
+    this.resetControls();
     this.stageLighting.apply(stage);
     this.audio.setStage(stage, this.state.snapshot.settings);
     const cameraProfile = cameraProfileForStage(stage);
@@ -515,7 +533,10 @@ export class GameWorld {
       this.updateGuidance();
       this.updateFormalInspector();
     }).finally(() => {
-      if (!this.disposed && this.layout === layout) this.ui.endTransition();
+      if (!this.disposed && this.layout === layout) {
+        this.resetControls();
+        this.ui.endTransition();
+      }
     });
     this.ui.render(this.state.snapshot);
     this.updateGuidance();
@@ -548,7 +569,7 @@ export class GameWorld {
     this.paused = true;
     this.route = [];
     this.player.stopWalking();
-    this.input.clearInput();
+    this.resetControls();
     this.ui.showPassport(this.state.snapshot, (choice) => {
       if (!this.paused || this.disposed || !this.player || !this.layout) return;
       this.travelChoice = choice;
@@ -562,7 +583,7 @@ export class GameWorld {
     this.route = [];
     if (this.paused || this.inDialogue || !this.isPlayableStage(this.state.progress.stage)) return;
     this.paused = true;
-    this.input.clearInput();
+    this.resetControls();
     this.player?.stopWalking();
     this.ui.showPause(this.state.snapshot, this.preloader.snapshot());
   }
@@ -570,7 +591,7 @@ export class GameWorld {
   private resumeGame(): void {
     if (!this.paused) return;
     this.paused = false;
-    this.input.clearInput();
+    this.resetControls();
     this.ui.render(this.state.snapshot, this.activePrompt);
     this.updateGuidance();
   }
@@ -627,7 +648,7 @@ export class GameWorld {
   private performInteraction(): void {
     const prompt = this.activePrompt;
     if (!prompt || this.paused || this.inDialogue) return;
-    this.input.clearInput();
+    this.resetControls();
     this.route = [];
     this.player?.stopWalking();
     this.player?.playInteraction();
@@ -898,18 +919,20 @@ export class GameWorld {
     if (!davis || !this.player || !davis.beginDialogue(this.player.root.getAbsolutePosition())) return;
     this.activePrompt = undefined;
     this.inDialogue = true;
+    this.resetControls();
     this.player.setAnimation("Dialogue");
     const returnAlpha = this.camera.alpha;
-    const returnRadius = this.camera.radius;
+    const returnRadius = this.cameraObstruction.requestedRadius;
     this.dialogueCameraTargetAlpha = returnAlpha - 0.28;
-    this.dialogueCameraTargetRadius = Math.max(this.camera.lowerRadiusLimit ?? 7, returnRadius - 2.8);
-    this.camera.setTarget(Vector3.Lerp(this.player.root.position, davis.root.getAbsolutePosition(), .45).add(new Vector3(0, 1.2, 0)));
+    this.dialogueCameraTargetRadius = Math.max(cameraProfileForStage("times_square").lowerRadiusLimit, returnRadius - 2.8);
+    const target = Vector3.Lerp(this.player.root.position, davis.root.getAbsolutePosition(), .45).add(new Vector3(0, 1.2, 0));
+    this.updateCameraObstruction(target, 0);
     this.ui.render(this.state.snapshot);
     this.ui.say("Davis", DAVIS_CANONICAL_OPENING, () => {
       this.layout?.davisActor?.concludeDialogue();
       this.state.meetDavis();
-      this.input.clearInput();
       this.inDialogue = false;
+      this.resetControls();
       this.player?.setAnimation("Idle");
       this.dialogueCameraTargetAlpha = returnAlpha;
       this.dialogueCameraTargetRadius = returnRadius;

@@ -260,6 +260,10 @@ export default function GameEntry() {
           <button onClick={() => setScreen("changelog")}>版本信息与更新记录<small>{GAME_VERSION} · {CHANNEL_LABEL[BUILD_CHANNEL]}</small></button>
           <button onClick={() => setScreen("devpanel")}>开发者更新面板<small>已完成 / 待开发模块、已知问题</small></button>
         </div>
+        <a className="v4-3d-launch" href="/?mode=3d">
+          <span><b>进入 3D Day 1 旅程</b><small>横屏体验 · 纽约港 → 时代广场 → Davis → Heartline Hotel</small></span>
+          <strong aria-hidden="true">↗</strong>
+        </a>
         <div className="v4-menu-meta">
           <span>存档槽：{slots.length} / {SLOT_IDS.length}</span>
           <span>存档数据版本：v{SAVE_SCHEMA_VERSION}</span>

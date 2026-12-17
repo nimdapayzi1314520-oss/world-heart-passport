@@ -2,6 +2,7 @@
 import { ASSETS } from "./assets";
 import { AVATAR_OPTIONS, avatarHairOptions, defaultAvatar, type AvatarDescriptor, type AvatarGender } from "./AvatarDescriptor";
 import { AvatarPreview } from "./AvatarPreview";
+import { bindTouchControls, type TouchInput } from "./CameraInput";
 import { createTravelerStudio } from "./TravelerStudio";
 import { showDayOnePassport } from "./PassportPanel";
 import { passportEntries, type TravelChoice } from "./DayOnePassport";
@@ -22,10 +23,7 @@ type UiCallbacks = {
   onCreate: (name: string, avatar: AvatarDescriptor) => void;
   onDraft?: (name: string, avatar: AvatarDescriptor) => void;
   onInteract: () => void;
-  onMove: (x: number, z: number) => void;
-  onPauseMove: () => void;
-  onCamera: (yaw: number, pitch: number) => void;
-  isTouchDevice: () => boolean;
+  touchInput: TouchInput;
   onReset: () => void;
   onReturnToTitle: () => void;
   onPause: () => void;
@@ -43,6 +41,7 @@ const stageMeta: Record<Exclude<GameStage, "start" | "travel_departure" | "creat
 
 export class UiLayer {
   private root: HTMLDivElement;
+  private touchControls?: ReturnType<typeof bindTouchControls>;
   private avatarPreview: AvatarPreview | null = null;
   private transitionOverlay: HTMLDivElement | null = null;
   private transitionStartedAt = 0;
@@ -55,7 +54,7 @@ export class UiLayer {
   }
 
   render(save: GameSave, prompt?: { title: string; detail: string; action: () => void }): void {
-    this.clearAvatarPreview();
+    this.clearControls();
     if (save.stage === "start") return this.renderStart(save);
     if (save.stage === "travel_departure") return this.renderDeparture();
     if (save.stage === "creator") return this.renderCreator(save);
@@ -133,7 +132,7 @@ export class UiLayer {
   }
 
   showTitle(save: GameSave, canContinue: boolean): void {
-    this.clearAvatarPreview();
+    this.clearControls();
     this.renderStart(save, canContinue);
   }
 
@@ -181,10 +180,12 @@ export class UiLayer {
   }
 
   showPassport(save: GameSave, travel: (choice: TravelChoice) => void): void {
+    this.clearControls();
     showDayOnePassport(this.root, save, this.callbacks.onResume, travel);
   }
 
   showPause(save: GameSave, preload?: PreloadState): void {
+    this.clearControls();
     this.root.querySelector(".whp-pause")?.remove();
     const settings = save.settings;
     const resourceState = preload?.status === "blocked" ? "场景清单需要修复" : preload?.status === "loading" || preload?.status === "declared" ? "正在准备下一场景" : preload?.status === "ready" && preload.fallbackAssets.length ? "下一场景可玩 · 正式资源缺失时启用代理" : preload?.status === "ready" ? "下一场景关键资源已就绪" : "按旅程进度准备资源";
@@ -216,6 +217,7 @@ export class UiLayer {
   }
 
   say(speaker: string, text: string, next: (() => void) | null): void {
+    this.clearControls();
     const prior = this.root.querySelector(".whp-dialogue");
     prior?.remove();
     const panel = document.createElement("section");
@@ -264,7 +266,7 @@ export class UiLayer {
   }
 
   dispose(): void {
-    this.clearAvatarPreview();
+    this.clearControls();
     this.removeTransitionOverlay();
     this.root.remove();
   }
@@ -380,7 +382,7 @@ export class UiLayer {
       : meta.task;
     const canOpenBook = !!this.callbacks.onPassport && save.stage !== "study";
     const chip = canOpenBook ? "button" : "div";
-    const touchControls = this.callbacks.isTouchDevice() ? `<div class="whp-orientation-lock" role="status" aria-live="polite"><strong>请横屏游玩</strong><span>旋转手机后继续旅程</span></div><div class="whp-touch" aria-label="触控移动"><button type="button" aria-label="向前移动" data-move="0,-1">↑</button><div><button type="button" aria-label="向左移动" data-move="-1,0">←</button><button type="button" aria-label="向右移动" data-move="1,0">→</button></div><button type="button" aria-label="向后移动" data-move="0,1">↓</button></div><div class="whp-touch-look" aria-label="触控镜头" data-touch-look>拖动镜头</div>` : "";
+    const touchControls = this.callbacks.touchInput.supportsTouch ? `<div class="whp-orientation-lock" role="status" aria-live="polite"><strong>请横屏游玩</strong><span>旋转手机后继续旅程</span></div><div class="whp-touch" aria-label="触控移动"><button type="button" aria-label="向前移动" data-move="0,-1">↑</button><div><button type="button" aria-label="向左移动" data-move="-1,0">←</button><button type="button" aria-label="向右移动" data-move="1,0">→</button></div><button type="button" aria-label="向后移动" data-move="0,1">↓</button></div><div class="whp-touch-look" aria-label="触控镜头" data-touch-look>拖动镜头</div>` : "";
     this.root.innerHTML = `<div class="whp-vignette"></div><header class="whp-hud"><div class="whp-place"><p>${meta.kicker}</p><h1>${meta.title}</h1><span data-task="${task}">${task}</span></div><div class="whp-hud__actions"><button type="button" class="whp-pause-chip" aria-label="暂停旅程"><b>Ⅱ</b><span>暂停</span></button><${chip} class="whp-passport-chip" aria-label="护照进度" ${canOpenBook ? 'type="button" aria-haspopup="dialog"' : ""}><img src="${ASSETS.mark}" alt="" /><span><b>护照进度</b><small>${progress} / ${DAY1_TASK_ORDER.length}</small></span></${chip}></div></header>
       <aside class="whp-objective-guidance" hidden>
         <span class="whp-compass" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 21 22 12 17 3 22Z" fill="currentColor"/></svg></span>
@@ -401,7 +403,7 @@ export class UiLayer {
     if (canOpenBook) this.root.querySelector(".whp-passport-chip")?.addEventListener("click", this.callbacks.onPassport!);
     this.root.querySelector(".whp-pause-chip")?.addEventListener("click", this.callbacks.onPause);
     this.root.querySelector(".whp-reset")?.addEventListener("click", this.callbacks.onReset);
-    this.bindTouchControls();
+    if (touchControls) this.touchControls = bindTouchControls(this.root, this.callbacks.touchInput);
   }
 
   private renderComplete(save: GameSave): void {
@@ -413,42 +415,17 @@ export class UiLayer {
     this.root.querySelector(".whp-primary")?.addEventListener("click", this.callbacks.onReturnToTitle);
   }
 
-  private bindTouchControls(): void {
-    const buttons = this.root.querySelectorAll<HTMLButtonElement>("[data-move]");
-    let movingPointer: number | null = null;
-    buttons.forEach((button) => {
-      const [x, z] = (button.dataset.move || "0,0").split(",").map(Number);
-      button.addEventListener("pointerdown", (event) => {
-        event.preventDefault();
-        button.setPointerCapture(event.pointerId);
-        movingPointer = event.pointerId;
-        this.callbacks.onMove(x, z);
-      });
-      const stop = (event: PointerEvent) => {
-        if (movingPointer !== event.pointerId) return;
-        movingPointer = null;
-        this.callbacks.onPauseMove();
-      };
-      button.addEventListener("pointerup", stop);
-      button.addEventListener("pointercancel", stop);
-      button.addEventListener("lostpointercapture", stop);
-    });
-    const look = this.root.querySelector<HTMLElement>("[data-touch-look]");
-    if (look) {
-      let last: { x: number; y: number } | null = null;
-      look.addEventListener("pointerdown", (event) => { event.preventDefault(); last = { x: event.clientX, y: event.clientY }; look.setPointerCapture(event.pointerId); });
-      look.addEventListener("pointermove", (event) => { if (!last) return; event.preventDefault(); this.callbacks.onCamera(event.clientX - last.x, event.clientY - last.y); last = { x: event.clientX, y: event.clientY }; });
-      const clear = () => { last = null; this.callbacks.onCamera(0, 0); };
-      look.addEventListener("pointerup", clear);
-      look.addEventListener("pointercancel", clear);
-    }
+  resetTouchControls(): void {
+    this.touchControls?.reset();
   }
 
   private avatarLabel(value: string): string {
     return ({ male: "男性", female: "女性", male_face_a: "男性脸型 A", male_face_b: "男性脸型 B", female_face_a: "女性脸型 A", female_face_b: "女性脸型 B", light: "浅色", medium: "中等", deep: "深色", almond: "杏仁眼", round: "圆眼", soft: "柔和眼型", short_clean: "短发", side_part: "侧分", soft_bob: "柔和短波波", tied_back: "束发", black: "黑色", brown: "棕色", dark_ash: "深灰棕", blonde: "金色", travel_denim: "Travel Denim", smart_casual: "Smart Casual", street_layer: "Street Layer", travel_boot: "旅行靴", smart_loafer: "休闲皮鞋", street_sneaker: "街头运动鞋" }[value] || value);
   }
 
-  private clearAvatarPreview(): void {
+  private clearControls(): void {
+    this.touchControls?.dispose();
+    this.touchControls = undefined;
     this.avatarPreview?.dispose();
     this.avatarPreview = null;
   }

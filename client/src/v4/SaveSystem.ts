@@ -186,7 +186,10 @@ export interface MigrationResult {
 export function migrateSave(raw: unknown, id: string, now: number): MigrationResult {
   if (!raw || typeof raw !== "object") return { ok: false, reason: "存档不是对象" };
   const v = raw as Record<string, unknown>;
-  const version = typeof v.schemaVersion === "number" ? v.schemaVersion : 0;
+  const version = v.schemaVersion === undefined ? 0 : v.schemaVersion;
+  if (typeof version !== "number" || !Number.isInteger(version) || version < 0) {
+    return { ok: false, reason: "存档版本无效" };
+  }
   if (version > SAVE_SCHEMA_VERSION) {
     return { ok: false, reason: `存档版本 ${version} 高于当前程序 ${SAVE_SCHEMA_VERSION}，拒绝加载以免破坏数据` };
   }
@@ -201,7 +204,7 @@ export function migrateSave(raw: unknown, id: string, now: number): MigrationRes
   };
   const checked = validateGameData(dataInput);
   if (!checked.ok) return { ok: false, reason: checked.reason };
-  const previous = version === SAVE_SCHEMA_VERSION ? (v as unknown as SaveSlot) : undefined;
+  const previous = version > 0 && typeof v.createdAt === "number" ? (v as unknown as SaveSlot) : undefined;
   const slot = buildSlot(id, checked.data, now, previous);
   // 读取/列举存档不得改写存档时间：只有显式写入才更新 updatedAt。
   const preserved = previous && typeof previous.updatedAt === "number" && typeof previous.createdAt === "number"
@@ -256,51 +259,110 @@ export function recoverLastValid(storage: StorageLike, now = Date.now()): SaveSl
   return listSlots(storage, now)[0] ?? null;
 }
 
-interface BackupBundle { createdAt: number; reason: string; entries: readonly (readonly [string, string])[] }
-
-function storageKeys(storage: StorageLike): string[] {
-  const keys: string[] = [];
-  for (let i = 0; i < storage.length; i++) {
-    const k = storage.key(i);
-    if (k) keys.push(k);
-  }
-  return keys;
+const SLOT_KEYS = SLOT_IDS.map(slotKey);
+const SAVE_KEYS = [...SLOT_KEYS, V3_LEGACY_KEY];
+interface BackupBundle {
+  createdAt: number;
+  reason: string;
+  entries: [string, string][];
+  legacyMarker?: string | null; // 旧备份没有该字段，按尚未导入处理
 }
 
-/** 升级前备份全部存档（含 v3 legacy 原始键），并记住最后一个备份键。 */
-export function backupAll(storage: StorageLike, reason: string, now = Date.now()): { ok: boolean; key: string; count: number; message: string } {
+function parseRecord(raw: string | null): Record<string, unknown> | null {
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw);
+    return value && typeof value === "object" && !Array.isArray(value) ? value : null;
+  } catch { return null; }
+}
+
+type Change = [string, string | null];
+
+/** Storage 只保证单键写入。按相反顺序撤销已完成的写入，恢复原始字符串。 */
+function applyChanges(storage: StorageLike, changes: Change[]): string | null {
+  const undo: Change[] = [];
+  function write(key: string, value: string | null) {
+    if (value === null) storage.removeItem(key);
+    else storage.setItem(key, value);
+  }
+  try {
+    for (const [key, value] of changes) {
+      const prior = storage.getItem(key);
+      if (prior === value) continue;
+      write(key, value);
+      undo.push([key, prior]);
+    }
+    return null;
+  } catch {
+    let failed = false;
+    for (const [key, prior] of undo.reverse()) {
+      try { write(key, prior); } catch { failed = true; }
+    }
+    return failed ? "存储不可用，未能完整撤销写入，请检查存档" : "存储写入失败，原存档保持不变";
+  }
+}
+
+function saveWithBackup(storage: StorageLike, reason: string, now: number, changes: Change[]) {
   const key = `${BACKUP_PREFIX}${now}`;
   const entries: [string, string][] = [];
-  for (const k of storageKeys(storage)) {
-    if (!k.startsWith(SLOT_PREFIX) && k !== V3_LEGACY_KEY) continue;
+  for (const k of SAVE_KEYS) {
     const value = storage.getItem(k);
     if (value !== null) entries.push([k, value]);
   }
-  const bundle: BackupBundle = { createdAt: now, reason, entries };
-  try {
-    storage.setItem(key, JSON.stringify(bundle));
-    storage.setItem(LAST_BACKUP_KEY, key);
-    return { ok: true, key, count: entries.length, message: `已备份 ${entries.length} 份存档` };
-  } catch {
-    return { ok: false, key, count: 0, message: "备份失败（存储不可用），已中止升级以免丢失数据" };
-  }
+  const bundle: BackupBundle = { createdAt: now, reason, entries, legacyMarker: storage.getItem(V3_LEGACY_MIGRATED_KEY) };
+  const error = applyChanges(storage, [[key, JSON.stringify(bundle)], [LAST_BACKUP_KEY, key], ...changes]);
+  return error
+    ? { ok: false, key, count: 0, message: error }
+    : { ok: true, key, count: entries.length, message: `已备份 ${entries.length} 份存档` };
 }
 
-/** 回退到最近一次备份：先清空现有槽，再逐条写回。 */
+export function backupAll(storage: StorageLike, reason: string, now = Date.now()) {
+  return saveWithBackup(storage, reason, now, []);
+}
+
+/** 校验整份快照后再写入。保留不属于本版本的键，最后才清理多余的槽。 */
 export function restoreLastBackup(storage: StorageLike): { ok: boolean; restored: number; reason: string } {
+  const fail = (reason: string) => ({ ok: false, restored: 0, reason });
   const key = storage.getItem(LAST_BACKUP_KEY);
-  if (!key) return { ok: false, restored: 0, reason: "没有可用的升级前备份" };
-  const raw = storage.getItem(key);
-  if (!raw) return { ok: false, restored: 0, reason: "备份内容丢失，无法回退" };
-  let bundle: BackupBundle;
-  try { bundle = JSON.parse(raw) as BackupBundle; } catch { return { ok: false, restored: 0, reason: "备份内容损坏，无法回退" }; }
-  if (!bundle || !Array.isArray(bundle.entries)) return { ok: false, restored: 0, reason: "备份结构无效" };
-  for (const k of storageKeys(storage)) if (k.startsWith(SLOT_PREFIX)) storage.removeItem(k);
-  let restored = 0;
-  for (const [k, value] of bundle.entries) {
-    try { storage.setItem(k, value); restored++; } catch { /* 单条失败不影响其余恢复 */ }
+  if (!key?.startsWith(BACKUP_PREFIX)) return fail("没有可用的升级前备份");
+  const bundle = parseRecord(storage.getItem(key));
+  if (!bundle || typeof bundle.createdAt !== "number" || !Number.isFinite(bundle.createdAt) ||
+      key !== BACKUP_PREFIX + bundle.createdAt || typeof bundle.reason !== "string" ||
+      !Array.isArray(bundle.entries) || !bundle.entries.length || bundle.entries.length > SAVE_KEYS.length) {
+    return fail("备份结构无效");
   }
-  return { ok: restored > 0, restored, reason: restored > 0 ? `已回退 ${restored} 份存档到升级前状态` : "备份内没有可恢复的存档" };
+  const marker = bundle.legacyMarker ?? null;
+  if (marker !== null && (typeof marker !== "string" || !migrateSave(parseRecord(marker), "slot-1", bundle.createdAt).ok)) {
+    return fail("备份迁移标记无效");
+  }
+  const saved = new Map<string, string>();
+  for (const entry of bundle.entries) {
+    if (!Array.isArray(entry) || entry.length !== 2) return fail("备份条目无效");
+    const [k, value] = entry;
+    if (!SAVE_KEYS.includes(k) || saved.has(k) || typeof value !== "string") return fail("备份键或内容无效");
+    const parsed = parseRecord(value);
+    const current = storage.getItem(k);
+    if (k === V3_LEGACY_KEY && current !== null && current !== value) return fail("V3 原存档已更改，已中止回退");
+    const id = k === V3_LEGACY_KEY ? "slot-1" : k.slice(SLOT_PREFIX.length);
+    if (k !== V3_LEGACY_KEY && parsed?.id !== undefined && parsed.id !== id) return fail("备份槽位不匹配");
+    const newer = typeof parsed?.schemaVersion === "number" && parsed.schemaVersion > SAVE_SCHEMA_VERSION;
+    if (newer ? current !== value : !migrateSave(parsed, id, bundle.createdAt).ok) {
+      return fail("备份存档损坏或版本不兼容");
+    }
+    saved.set(k, value);
+  }
+  const changes: Change[] = Array.from(saved);
+  changes.push([V3_LEGACY_MIGRATED_KEY, marker]);
+  for (const k of SLOT_KEYS) {
+    const current = storage.getItem(k);
+    const version = parseRecord(current)?.schemaVersion;
+    if (typeof version === "number" && version > SAVE_SCHEMA_VERSION && current !== saved.get(k)) {
+      return fail("回退会覆盖新版存档，已中止");
+    }
+    if (!saved.has(k)) changes.push([k, null]);
+  }
+  const error = applyChanges(storage, changes);
+  return error ? fail(error) : { ok: true, restored: saved.size, reason: `已回退 ${saved.size} 份存档到升级前状态` };
 }
 
 export interface UpgradeReport {
@@ -320,62 +382,44 @@ export interface UpgradeReport {
  */
 export function upgradeSaves(storage: StorageLike, now = Date.now()): UpgradeReport {
   const legacy = storage.getItem(V3_LEGACY_KEY);
-  const legacyPending = legacy !== null && storage.getItem(V3_LEGACY_MIGRATED_KEY) !== legacy;
-  const existing = listSlots(storage, now);
-  const outOfDate = storageKeys(storage)
-    .filter((k) => k.startsWith(SLOT_PREFIX))
-    .filter((k) => {
-      try {
-        const parsed = JSON.parse(storage.getItem(k) ?? "{}") as { schemaVersion?: number };
-        return typeof parsed.schemaVersion === "number" && parsed.schemaVersion < SAVE_SCHEMA_VERSION;
-      } catch { return false; }
-    });
-  if (!legacyPending && outOfDate.length === 0) {
-    return {
-      attempted: false, migrated: 0, backupKey: null,
-      recovered: recoverLastValid(storage, now), reason: "没有需要迁移的旧存档",
-      slots: existing,
-    };
-  }
-  const backup = backupAll(storage, `升级到 ${GAME_VERSION} / 存档 v${SAVE_SCHEMA_VERSION}`, now);
-  if (!backup.ok) {
-    return {
-      attempted: true, migrated: 0, backupKey: null,
-      recovered: recoverLastValid(storage, now), reason: backup.message,
-      slots: existing,
-    };
-  }
+  const changes: Change[] = [];
   let migrated = 0;
-  for (const k of outOfDate) {
-    const id = k.slice(SLOT_PREFIX.length);
-    const r = readSlot(storage, id, now);
-    if (r.ok && r.slot) {
-      try { storage.setItem(k, JSON.stringify(r.slot)); migrated++; } catch { /* 保留原始数据 */ }
+  let reason = "没有需要迁移的旧存档";
+  if (legacy !== null && storage.getItem(V3_LEGACY_MIGRATED_KEY) !== legacy) {
+    const empty = SLOT_IDS.find(id => storage.getItem(slotKey(id)) === null);
+    const result = empty && migrateSave(parseRecord(legacy), empty, now);
+    if (empty && result?.slot) {
+      changes.push([slotKey(empty), JSON.stringify(result.slot)], [V3_LEGACY_MIGRATED_KEY, legacy]);
+      migrated++;
+    } else {
+      reason = empty ? "旧存档无效，保留原文" : "没有空槽，暂不导入旧存档";
     }
   }
-  if (legacyPending && legacy) {
-    const emptyId = SLOT_IDS.find((id) => storage.getItem(slotKey(id)) === null);
-    if (emptyId) {
-      let parsed: unknown;
-      try { parsed = JSON.parse(legacy); } catch { parsed = null; }
-      const r = migrateSave(parsed, emptyId, now);
-      if (r.ok && r.slot) {
-        try {
-          storage.setItem(slotKey(emptyId), JSON.stringify(r.slot));
-          storage.setItem(V3_LEGACY_MIGRATED_KEY, legacy);
-          migrated++;
-        } catch { /* 保留原始数据 */ }
-      }
+  for (const id of SLOT_IDS) {
+    const key = slotKey(id);
+    const parsed = parseRecord(storage.getItem(key));
+    if (typeof parsed?.schemaVersion !== "number" || parsed.schemaVersion >= SAVE_SCHEMA_VERSION) continue;
+    const result = migrateSave(parsed, id, now);
+    if (result.slot) {
+      changes.push([key, JSON.stringify(result.slot)]);
+      migrated++;
     }
   }
-  return {
-    attempted: true, migrated, backupKey: backup.key,
-    recovered: recoverLastValid(storage, now),
-    reason: migrated > 0
-      ? `升级前已备份 ${backup.count} 份存档；成功迁移 ${migrated} 份，原有剧情选择、角色数据与护照未改动`
-      : `升级前已备份 ${backup.count} 份存档；没有可写入的空槽或旧存档无效，原数据保持不变`,
-    slots: listSlots(storage, now),
-  };
+
+  const attempted = changes.length > 0;
+  let backupKey: string | null = null;
+  if (attempted) {
+    const backup = saveWithBackup(storage, `升级到 ${GAME_VERSION} / 存档 v${SAVE_SCHEMA_VERSION}`, now, changes);
+    if (backup.ok) {
+      backupKey = backup.key;
+      reason = `升级前已备份 ${backup.count} 份存档；成功迁移 ${migrated} 份，原有剧情选择、角色数据与护照未改动`;
+    } else {
+      migrated = 0;
+      reason = backup.message;
+    }
+  }
+  const slots = listSlots(storage, now);
+  return { attempted, migrated, backupKey, recovered: selectRecentSlot(slots), reason, slots };
 }
 
 export function formatSlotTime(ts: number): string {
