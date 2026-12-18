@@ -5,9 +5,10 @@ import {
 } from "./codex/NineLeads";
 import { getLore } from "./codex/CharacterLore";
 import {
-  CITIES, EARLY_END_DAY, EXPLORE_DATA, HUB_PLACES, LOCK_DAY, NEW_YORK_NPCS, NEW_YORK_VENUES, ROUTE_DAYS, ROUTE_START_DAY,
+  CITIES, EARLY_END_DAY, EXPLORE_DATA, HUB_PLACES, LOCK_DAY, ROUTE_DAYS, ROUTE_START_DAY,
   TIMES_OF_DAY, DATE_SPOTS, SOURCE_LEGEND, DAY_COUNT,
 } from "./codex/WorldAtlas";
+import { npcsForCity, venueById, venuesForCity } from "./codex/CityDepth";
 import {
   CHAPTERS, advanceChapter, evaluateChapter, initialUnlockState, recordLockChoice, validateUnlockState,
   type UnlockState,
@@ -156,7 +157,7 @@ export default function V3Playtest() {
     return buildLateScenes(unlock.currentDay, rel)[0] ?? null;
   }, [unlock.currentDay, rel, lateSceneId]);
   const currentData = EXPLORE_DATA[free.activeLeadId ?? "davis"] ?? EXPLORE_DATA.davis;
-  const currentVenue = NEW_YORK_VENUES.find((v) => v.id === free.venueId);
+  const currentVenue = free.venueId ? venueById(free.venueId) : undefined;
   const unlockedCityIds = useMemo(() => Array.from(new Set([...free.visitedVenues.map(() => "new_york"), ...CITIES.filter((c) => free.stamps.some((s) => s.includes(c.nameZh))).map((c) => c.id), "new_york"])), [free.stamps, free.visitedVenues]);
 
   useEffect(() => { document.body.classList.toggle("v3-hide-source", !showSource); }, [showSource]);
@@ -363,7 +364,7 @@ export default function V3Playtest() {
         {tab === "explore" && (
           <section className="v3-grid">
             <div className="v3-panel">
-              <h2>纽约自由探索 <Tag tag="new-design" /></h2>
+              <h2>城市自由探索 <Tag tag="new-design" /></h2>
               <p className="v3-hint">可进入场所、NPC、日夜、快速旅行、隐藏地点、随机事件、拍照打卡、纪念品与印章。当前：{currentVenue?.name ?? "街头"} · {TIMES_OF_DAY.find((t) => t.id === free.timeOfDay)?.label}</p>
               <div className="v3-actions">
                 <button onClick={() => applyFree(advanceTime(free))}>推进时段</button>
@@ -373,7 +374,7 @@ export default function V3Playtest() {
               </div>
               <h3>可进入场所</h3>
               <div className="v3-venues">
-                {NEW_YORK_VENUES.map((v) => {
+                {venuesForCity(free.cityId).map((v) => {
                   const open = venueIsOpen(v, free.timeOfDay);
                   const hidden = v.type === "hidden" && !free.hiddenPlaces.includes(v.id);
                   return (
@@ -388,9 +389,9 @@ export default function V3Playtest() {
               </div>
               <h3>NPC 互动</h3>
               <div className="v3-chips">
-                {NEW_YORK_NPCS.map((n) => (
+                {npcsForCity(free.cityId).map((n) => (
                   <button key={n.id} disabled={free.venueId !== n.venueId} onClick={() => applyFree(talkToNpc(free, n.id))}>
-                    {n.name}<small>{free.venueId === n.venueId ? n.line : `需进入 ${NEW_YORK_VENUES.find((v) => v.id === n.venueId)?.name}`}</small>
+                    {n.name}<small>{free.venueId === n.venueId ? n.line : `需进入 ${venueById(n.venueId)?.name}`}</small>
                   </button>
                 ))}
               </div>

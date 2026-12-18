@@ -155,10 +155,14 @@ export interface Venue {
 }
 export interface Npc {
   id: string; name: string; role: string; cityId: string; venueId: string; line: string; source: "new-design";
+  /** 本城男主偶遇 NPC 标记 leadId：初遇后首次对话发一次好感并发现本城隐藏场所。 */
+  leadId?: string;
 }
 export interface TimeOfDay { id: string; label: string; source: "new-design" }
 export interface RandomEvent {
-  id: string; title: string; text: string; reward: string; source: "new-design";
+  id: string; cityId: string; title: string; text: string; reward: string; source: "new-design";
+  /** 真实结算效果：恢复精力 / 纪念品 / 印章 / 发现本城隐藏场所。 */
+  effect: "energy" | "souvenir" | "stamp" | "hidden";
 }
 
 export const CONTINENTS: readonly Continent[] = [
@@ -360,8 +364,8 @@ export const NEW_YORK_NPCS: readonly Npc[] = [
   { id: "diner_owner", name: "午夜餐车老板", role: "店主", cityId: "new_york", venueId: "riverside_cafe", line: "我记得每位常客的糖量，却从不追问他们为什么这么晚还不回家。", source: "new-design" },
   { id: "bookseller", name: "书店店员", role: "店员", cityId: "new_york", venueId: "dumbo_bookstore", line: "今天到了一批没有署名的社区影像集。", source: "new-design" },
   { id: "trainer", name: "公园健身教练", role: "教练", cityId: "new_york", venueId: "hudson_gym", line: "先热身，再决定今天要练到哪里。", source: "new-design" },
-  { id: "davis_encounter", name: "Davis", role: "九位男主之一", cityId: "new_york", venueId: "dumbo_bookstore", line: "这里最好的部分是没有人逼故事变得完整。", source: "new-design" },
-  { id: "davis_times_square", name: "Davis", role: "九位男主之一", cityId: "new_york", venueId: "times_square", line: "先问一句：你愿意被记录吗？不愿意的话，我就把镜头转向自己。", source: "new-design" },
+  { id: "davis_encounter", name: "Davis", role: "九位男主之一", cityId: "new_york", venueId: "dumbo_bookstore", line: "这里最好的部分是没有人逼故事变得完整。", source: "new-design", leadId: "davis" },
+  { id: "davis_times_square", name: "Davis", role: "九位男主之一", cityId: "new_york", venueId: "times_square", line: "先问一句：你愿意被记录吗？不愿意的话，我就把镜头转向自己。", source: "new-design", leadId: "davis" },
 ];
 
 export function exploreDataForCity(cityId: string): CityExploreData | undefined {
@@ -394,11 +398,11 @@ export const TIMES_OF_DAY: readonly TimeOfDay[] = [
 ];
 
 export const NEW_YORK_RANDOM_EVENTS: readonly RandomEvent[] = [
-  { id: "street_photo", title: "街头摄影邀约", text: "一位街头摄影师问你愿不愿意被拍进一组关于旅客的系列。", reward: "一段街头见闻", source: "new-design" },
-  { id: "lost_stamp", title: "遗落的印章册", text: "长椅上有一本盖到一半的印章册，旁边留着一张没写完的便条。", reward: "护照印章线索", source: "new-design" },
-  { id: "rain_shelter", title: "突来的雨", text: "雨落下来，你和其他人一起挤进雨棚，短暂地共享了一小段空白。", reward: "精力 +2", source: "new-design" },
-  { id: "busker", title: "地铁口的即兴演出", text: "一段没有预告的演奏让路口慢了下来。", reward: "纪念品线索", source: "new-design" },
-  { id: "night_taxi", title: "夜班司机的建议", text: "司机指给你一条旅游指南上不会写的夜路。", reward: "隐藏地点线索", source: "new-design" },
+  { id: "street_photo", cityId: "new_york", effect: "souvenir", title: "街头摄影邀约", text: "一位街头摄影师问你愿不愿意被拍进一组关于旅客的系列。", reward: "一段街头见闻", source: "new-design" },
+  { id: "lost_stamp", cityId: "new_york", effect: "stamp", title: "遗落的印章册", text: "长椅上有一本盖到一半的印章册，旁边留着一张没写完的便条。", reward: "护照印章线索", source: "new-design" },
+  { id: "rain_shelter", cityId: "new_york", effect: "energy", title: "突来的雨", text: "雨落下来，你和其他人一起挤进雨棚，短暂地共享了一小段空白。", reward: "精力 +2", source: "new-design" },
+  { id: "busker", cityId: "new_york", effect: "souvenir", title: "地铁口的即兴演出", text: "一段没有预告的演奏让路口慢了下来。", reward: "纪念品线索", source: "new-design" },
+  { id: "night_taxi", cityId: "new_york", effect: "hidden", title: "夜班司机的建议", text: "司机指给你一条旅游指南上不会写的夜路。", reward: "隐藏地点线索", source: "new-design" },
 ];
 
 export const DATE_SPOTS: Readonly<Record<string, readonly string[]>> = {

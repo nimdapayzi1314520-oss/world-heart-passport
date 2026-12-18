@@ -5,14 +5,15 @@
  * 隐藏地点、随机事件（确定性）、拍照打卡、旅行纪念品、护照印章、每日探索次数上限。
  * 历史规则：每日自由探索最多 2 次（index.html NineNationsRuntime.explore）。
  *
- * 这是「样板」引擎：城市数据目前只有纽约展开为可进入场所，其余城市在
- * WorldAtlas 中保留完整历史地点数据，等待后续按同一结构扩展。
+ * 第 4 批十城深度：十城均已按纽约同一结构展开可进入场所/NPC/随机事件
+ * （数据在 codex/CityDepth.ts，全部 new-design）；历史探索地点仍在 WorldAtlas。
  */
 
 import {
-  exploreDataForCity, NEW_YORK_NPCS, NEW_YORK_RANDOM_EVENTS, NEW_YORK_VENUES,
-  TIMES_OF_DAY, type ExploreChoice, type ExplorePlace, type TimeOfDay, type Venue,
+  exploreDataForCity, TIMES_OF_DAY,
+  type ExploreChoice, type ExplorePlace, type RandomEvent, type TimeOfDay, type Venue,
 } from "../codex/WorldAtlas";
+import { eventsForCity, hiddenVenueForCity, npcById, venueById } from "../codex/CityDepth";
 import { hasMetLead, type UnlockState } from "./ChapterUnlock";
 
 export const MAX_EXPLORE_PER_DAY = 2;
@@ -83,7 +84,7 @@ export function venueIsOpen(venue: Venue, time: TimeOfDay["id"]): boolean {
 }
 
 export function enterVenue(s: FreeRoamState, venueId: string): ActionResult {
-  const venue = NEW_YORK_VENUES.find((v) => v.id === venueId);
+  const venue = venueById(venueId);
   if (!venue) return fail(s, `场所 ${venueId} 不存在`);
   if (venue.cityId !== s.cityId) return fail(s, `${venue.name} 不在当前城市`);
   if (venue.type === "hidden" && !s.hiddenPlaces.includes(venue.id)) return fail(s, `${venue.name} 尚未发现`);
@@ -92,8 +93,9 @@ export function enterVenue(s: FreeRoamState, venueId: string): ActionResult {
   const visited = s.visitedVenues.includes(venueId) ? s.visitedVenues : [...s.visitedVenues, venueId];
   let next: FreeRoamState = { ...s, venueId, energy: Math.max(0, s.energy - 1), visitedVenues: visited };
   const delta: NonNullable<ActionResult["unlockDelta"]> = {};
-  if (venue.type === "hidden" && !s.achievements.includes("hidden_rooftop")) {
-    next = { ...next, achievements: [...next.achievements, "hidden_rooftop"] };
+  const hiddenAchievement = venue.id === "rooftop_hidden" ? "hidden_rooftop" : `hidden_${venue.id}`;
+  if (venue.type === "hidden" && !s.achievements.includes(hiddenAchievement)) {
+    next = { ...next, achievements: [...next.achievements, hiddenAchievement] };
     delta.hiddenEvents = [`hidden_${venueId}`];
   }
   return ok(next, `进入 ${venue.name}（${venue.description}）`, delta);
@@ -117,27 +119,42 @@ export function restAtVenue(s: FreeRoamState): ActionResult {
   return ok({ ...s, energy: Math.min(MAX_ENERGY, s.energy + 3) }, "休息，精力 +3");
 }
 
-/** NPC 互动：真实记录对话，偶遇男主时增加好感度。 */
-export function talkToNpc(s: FreeRoamState, npcId: string): ActionResult {
-  const npc = NEW_YORK_NPCS.find((n) => n.id === npcId);
+/**
+ * NPC 互动：真实记录对话。本城男主偶遇（npc.leadId）首次对话发一次
+ * 好感 +2、切换同行者并发现本城隐藏场所，重复对话不刷数值。
+ * 传入 unlock 时，未完成主线初遇的男主只作普通对话（不提前召唤）；
+ * Davis 时代广场初遇由开场流程调用（不传 unlock），与书店偶遇共用一次。
+ */
+export function talkToNpc(s: FreeRoamState, npcId: string, unlock?: UnlockState): ActionResult {
+  const npc = npcById(npcId);
   if (!npc) return fail(s, `NPC ${npcId} 不存在`);
   if (npc.cityId !== s.cityId) return fail(s, `${npc.name} 不在当前城市`);
-  if (s.venueId !== npc.venueId) return fail(s, `需要先进入 ${NEW_YORK_VENUES.find((v) => v.id === npc.venueId)?.name ?? npc.venueId} 才能遇到 ${npc.name}`);
+  if (s.venueId !== npc.venueId) return fail(s, `需要先进入 ${venueById(npc.venueId)?.name ?? npc.venueId} 才能遇到 ${npc.name}`);
   const delta: NonNullable<ActionResult["unlockDelta"]> = {};
   const alreadyTalked = s.npcTalks.includes(npcId);
   let next: FreeRoamState = { ...s, npcTalks: alreadyTalked ? s.npcTalks : [...s.npcTalks, npcId] };
   let suffix = alreadyTalked ? "（已经聊过）" : "";
-  // Davis 初遇/偶遇的好感/隐藏地点只发一次（时代广场与书店共用一次），
-  // 重复对话不再刷数值或切换同行者。
-  const davisAlreadyMet = s.npcTalks.includes("davis_encounter") || s.npcTalks.includes("davis_times_square");
-  if ((npc.id === "davis_encounter" || npc.id === "davis_times_square") && !davisAlreadyMet) {
-    const value = (next.affinity.davis ?? 0) + 2;
-    next = { ...next, activeLeadId: "davis", affinity: { ...next.affinity, davis: value } };
-    delta.affinity = { davis: value };
-    suffix = ` · Davis 好感度 ${value}`;
-    if (!next.hiddenPlaces.includes("rooftop_hidden")) {
-      next = { ...next, hiddenPlaces: [...next.hiddenPlaces, "rooftop_hidden"] };
-      suffix += " · 发现隐藏地点「无标识天台」";
+  if (npc.leadId) {
+    const leadId = npc.leadId;
+    const met = !unlock || hasMetLead(unlock, leadId);
+    // 同一男主的多个偶遇 NPC（如 Davis 时代广场/书店）共用一次奖励。
+    // 奖励标记独立于 npcTalks：初遇前先聊过，初遇后仍可领这一次。
+    // 旧存档只有 Davis 偶遇 NPC，用 npcTalks 兼容其已领状态。
+    const rewardGiven = s.achievements.includes(`lead_encounter_${leadId}`)
+      || (leadId === "davis" && s.npcTalks.some((id) => npcById(id)?.leadId === "davis"));
+    if (met && !rewardGiven) {
+      const value = (next.affinity[leadId] ?? 0) + 2;
+      next = { ...next, activeLeadId: leadId, affinity: { ...next.affinity, [leadId]: value },
+        achievements: [...next.achievements, `lead_encounter_${leadId}`] };
+      delta.affinity = { [leadId]: value };
+      suffix = ` · ${npc.name} 好感度 ${value}`;
+      const hidden = hiddenVenueForCity(s.cityId);
+      if (hidden && !next.hiddenPlaces.includes(hidden.id)) {
+        next = { ...next, hiddenPlaces: [...next.hiddenPlaces, hidden.id] };
+        suffix += ` · 发现隐藏地点「${hidden.name}」`;
+      }
+    } else if (!met) {
+      suffix = "（你们还没有正式认识，先完成他的初遇剧情）";
     }
   }
   return ok(next, `${npc.name}：「${npc.line}」${suffix}`, delta);
@@ -161,33 +178,38 @@ export function fastTravel(s: FreeRoamState, cityId: string, unlockedCityIds: re
   return ok({ ...s, cityId, venueId: null, funds: s.funds - 15, energy: Math.max(0, s.energy - 2) }, `快速旅行前往 ${cityId}，花费 15`);
 }
 
-/** 确定性随机事件：同一 (day, venue, cursor) 一定得到同一事件，便于测试与复现。 */
-export function deterministicEvent(s: FreeRoamState): typeof NEW_YORK_RANDOM_EVENTS[number] {
-  const seed = `${s.day}|${s.venueId ?? "street"}|${s.eventCursor}`;
+/** 确定性随机事件：同一 (city, day, venue, cursor) 一定得到同一事件，便于测试与复现。 */
+export function deterministicEvent(s: FreeRoamState): RandomEvent {
+  const pool = eventsForCity(s.cityId);
+  const seed = `${s.cityId}|${s.day}|${s.venueId ?? "street"}|${s.eventCursor}`;
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return NEW_YORK_RANDOM_EVENTS[(h >>> 0) % NEW_YORK_RANDOM_EVENTS.length];
+  return pool[(h >>> 0) % pool.length];
 }
 
 export function triggerRandomEvent(s: FreeRoamState): ActionResult {
-  // 事件池是纽约专属内容（印章册/夜班司机等），不能在其他城市触发。
-  if (s.cityId !== "new_york") return fail(s, "当前城市没有可触发的随机事件");
+  // 事件池按当前城市取数（十城各有自己的池），不在异国触发别城事件。
+  if (eventsForCity(s.cityId).length === 0) return fail(s, "当前城市没有可触发的随机事件");
   const ev = deterministicEvent(s);
   if (s.seenEvents.includes(ev.id)) {
-    return fail({ ...s, eventCursor: s.eventCursor + 1 }, `随机事件「${ev.title}」今天已经触发过，继续寻找下一段空白`);
+    return fail({ ...s, eventCursor: s.eventCursor + 1 }, `随机事件「${ev.title}」已经触发过，继续寻找下一段空白`);
   }
-  let next: FreeRoamState = { ...s, eventCursor: s.eventCursor + 1, seenEvents: [...s.seenEvents, ev.id], energy: Math.min(MAX_ENERGY, s.energy + (ev.id === "rain_shelter" ? 2 : 0)) };
+  let next: FreeRoamState = { ...s, eventCursor: s.eventCursor + 1, seenEvents: [...s.seenEvents, ev.id] };
   const delta: NonNullable<ActionResult["unlockDelta"]> = {};
-  if (ev.id === "lost_stamp" && !next.stamps.includes("遗落的印章册")) {
-    next = { ...next, stamps: [...next.stamps, "遗落的印章册"] };
-    delta.stamps = ["遗落的印章册"];
-  }
-  if (ev.id === "busker" && !next.souvenirs.includes("一段即兴演奏录音")) {
-    next = { ...next, souvenirs: [...next.souvenirs, "一段即兴演奏录音"] };
-  }
-  if (ev.id === "night_taxi" && !next.hiddenPlaces.includes("rooftop_hidden")) {
-    next = { ...next, hiddenPlaces: [...next.hiddenPlaces, "rooftop_hidden"] };
-    delta.hiddenEvents = ["hidden_rooftop"];
+  if (ev.effect === "energy") {
+    next = { ...next, energy: Math.min(MAX_ENERGY, next.energy + 2) };
+  } else if (ev.effect === "stamp") {
+    const stamp = ev.id === "lost_stamp" ? "遗落的印章册" : ev.reward;
+    if (!next.stamps.includes(stamp)) { next = { ...next, stamps: [...next.stamps, stamp] }; delta.stamps = [stamp]; }
+  } else if (ev.effect === "souvenir") {
+    const keepsake = ev.id === "busker" ? "一段即兴演奏录音" : ev.reward;
+    if (!next.souvenirs.includes(keepsake)) next = { ...next, souvenirs: [...next.souvenirs, keepsake] };
+  } else if (ev.effect === "hidden") {
+    const hidden = hiddenVenueForCity(s.cityId);
+    if (hidden && !next.hiddenPlaces.includes(hidden.id)) {
+      next = { ...next, hiddenPlaces: [...next.hiddenPlaces, hidden.id] };
+      delta.hiddenEvents = [hidden.id === "rooftop_hidden" ? "hidden_rooftop" : `hidden_${hidden.id}`];
+    }
   }
   return ok(next, `随机事件：${ev.title} — ${ev.text} 奖励：${ev.reward}`, delta);
 }

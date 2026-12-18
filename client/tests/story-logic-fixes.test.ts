@@ -56,9 +56,13 @@ describe("P-05 支线/偶遇的城市与初遇校验", () => {
     expect(abroad.ok).toBe(false);
   });
 
-  it("纽约随机事件不能在其他城市触发", () => {
-    expect(triggerRandomEvent({ ...initialFreeRoamState(), cityId: "tokyo" }).ok).toBe(false);
-    expect(triggerRandomEvent(initialFreeRoamState()).ok).toBe(true);
+  it("随机事件按当前城市取池，不串城（第4批十城各有事件池）", () => {
+    const tokyo = triggerRandomEvent({ ...initialFreeRoamState(), cityId: "tokyo" });
+    expect(tokyo.ok).toBe(true);
+    expect(tokyo.state.seenEvents[0]).toMatch(/^tokyo_/);
+    const ny = triggerRandomEvent(initialFreeRoamState());
+    expect(ny.ok).toBe(true);
+    expect(ny.state.seenEvents[0]).not.toMatch(/^tokyo_/);
   });
 
   it("约会副本：未初遇/异国/同日重复都被拒绝", () => {

@@ -111,7 +111,7 @@ describe("32 天排期落地", () => {
   });
 
   it("节日新表、旅行解锁阈值、纽约新场所、288 格与 32 条目录", () => {
-    expect(Object.keys(FESTIVALS).map(Number)).toEqual([2, 6, 10, 16, 22, 32]);
+    expect(Object.keys(FESTIVALS).map(Number)).toEqual([2, 5, 6, 9, 10, 13, 15, 16, 19, 22, 32]); // 第4批十城各至少一场
     expect(FESTIVALS[2]).toMatchObject({ name: "纽约冬夜市集", cityId: "new_york" });
     expect(FESTIVALS[22].cityId).toBe("singapore_city");
     expect(FESTIVALS[32]).toMatchObject({ name: "护照终章夜", cityId: "singapore_city" });

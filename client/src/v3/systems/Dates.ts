@@ -17,7 +17,16 @@ export interface DateSession {
 type DateWorld = { free: FreeRoamState; unlock: UnlockState; rel: RelationshipState };
 export type DateChoice = "invite" | "leave" | "share" | "listen";
 export type DateResult = DateWorld & { ok: boolean; session: DateSession | null; message: string };
-const token = (day: number, id: string) => `date_day${day}_${id}`;
+/**
+ * 正式约会与约会副本共用同一同日 token：同一天同一人只能约一次，
+ * 不能正式约会 + 副本各刷一次。旧存档的 date_dungeon_day* 一并认账。
+ */
+export const dateDayToken = (day: number, id: string) => `date_day${day}_${id}`;
+export function hasDatedToday(completedSides: readonly string[], day: number, id: string): boolean {
+  return completedSides.includes(dateDayToken(day, id))
+    || completedSides.includes(`date_dungeon_day${day}_${id}`);
+}
+const token = dateDayToken;
 
 /**
  * lore 约会文本发生的地点。Noah 的文本写在海堤雨棚（第二地点），
@@ -48,7 +57,7 @@ function unavailable(w: DateWorld, leadId: string, spot: string): string | null 
   if (w.rel.endingLocked || w.rel.flags.includes("single_route") || (w.rel.lockedLeadId && w.rel.lockedLeadId !== leadId)) return "当前路线不接受这场约会";
   if (!CITIES.some(c => c.id === w.free.cityId && c.characterIds.includes(leadId))) return "先前往对方所在的城市";
   if (!hasMetLead(w.unlock, leadId)) return "先完成与他的初遇剧情";
-  if (w.unlock.completedSides.includes(token(w.unlock.currentDay, leadId))) return "今天已经和他约过会了";
+  if (hasDatedToday(w.unlock.completedSides, w.unlock.currentDay, leadId)) return "今天已经和他约过会了";
   if (w.free.energy < 2) return "至少需要 2 点精力";
   if (w.free.timeOfDay === "night") return "时间太晚，明天再约吧";
   return null;

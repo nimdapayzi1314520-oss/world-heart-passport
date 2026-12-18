@@ -22,8 +22,9 @@ import {
 import { NINE_LEADS } from "../v3/codex/NineLeads";
 import { getLore } from "../v3/codex/CharacterLore";
 import {
-  CITIES, DAY_COUNT, EARLY_END_DAY, EXPLORE_DATA, exploreDataForCity, unlockTravelCities, NEW_YORK_NPCS, NEW_YORK_VENUES, TIMES_OF_DAY,
+  CITIES, DAY_COUNT, EARLY_END_DAY, EXPLORE_DATA, exploreDataForCity, unlockTravelCities, TIMES_OF_DAY,
 } from "../v3/codex/WorldAtlas";
+import { npcsForCity, venueById, venuesForCity } from "../v3/codex/CityDepth";
 import { CHAPTERS, evaluateChapter } from "../v3/systems/ChapterUnlock";
 import {
   advanceTime, enterVenue, explorePlace, fastTravel, restAtVenue, syncUnlock, takePhoto,
@@ -547,7 +548,7 @@ export default function GameEntry() {
             </div>
             <h3 className="v4-sub">可进入场所</h3>
             <div className="v4-cards">
-              {NEW_YORK_VENUES.map((v) => {
+              {venuesForCity(data.free.cityId).map((v) => {
                 const open = venueIsOpen(v, data.free.timeOfDay);
                 const hidden = v.type === "hidden" && !data.free.hiddenPlaces.includes(v.id);
                 const dayLocked = (v.id === "brooklyn_studio" && data.unlock.currentDay < 2) || (v.id === "screening_room" && data.unlock.currentDay < 3);
@@ -561,9 +562,9 @@ export default function GameEntry() {
             </div>
             <h3 className="v4-sub">NPC 对话</h3>
             <div className="v4-chips">
-              {NEW_YORK_NPCS.map((n) => (
-                <button key={n.id} disabled={data.free.venueId !== n.venueId} onClick={() => applyFree(talkToNpc(data.free, n.id))}>
-                  {n.name}<small>{data.free.venueId === n.venueId ? n.line : `需进入 ${NEW_YORK_VENUES.find((v) => v.id === n.venueId)?.name}`}</small>
+              {npcsForCity(data.free.cityId).map((n) => (
+                <button key={n.id} disabled={data.free.venueId !== n.venueId} onClick={() => applyFree(talkToNpc(data.free, n.id, data.unlock))}>
+                  {n.name}<small>{data.free.venueId === n.venueId ? n.line : `需进入 ${venueById(n.venueId)?.name}`}</small>
                 </button>
               ))}
             </div>

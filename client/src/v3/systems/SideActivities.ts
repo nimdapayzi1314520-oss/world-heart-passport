@@ -12,6 +12,7 @@ import type { FreeRoamState } from "./FreeRoam";
 import { syncUnlock, type ActionResult } from "./FreeRoam";
 import { hasMetLead, type UnlockState } from "./ChapterUnlock";
 import { adjustRelation, initialRelationshipState, type RelationshipState } from "./Relationship";
+import { dateDayToken, hasDatedToday } from "./Dates";
 
 export type SideActivityKind =
   | "date_dungeon" | "fitness" | "city_treasure" | "part_time_job" | "food_exploration"
@@ -80,8 +81,9 @@ function runSideActivityCore(kind: SideActivityKind, freeRoam: FreeRoamState, un
       if (rel && (rel.endingLocked || rel.flags.includes("single_route") || (rel.lockedLeadId && rel.lockedLeadId !== leadId))) {
         return { ok: false, freeRoam, unlock, message: "当前路线不接受这场约会" };
       }
-      const dayToken = `date_dungeon_day${unlock.currentDay}_${leadId}`;
-      if (unlock.completedSides.includes(dayToken)) return { ok: false, freeRoam, unlock, message: "今天已经和他约过会了" };
+      // 与正式约会共用同日 token：同一天同一人只能约一次（旧副本 token 一并认账）。
+      const dayToken = dateDayToken(unlock.currentDay, leadId);
+      if (hasDatedToday(unlock.completedSides, unlock.currentDay, leadId)) return { ok: false, freeRoam, unlock, message: "今天已经和他约过会了" };
       const spots = DATE_SPOTS[leadId] ?? [];
       const index = typeof payload.placeIndex === "number" ? (payload.placeIndex as number) : 0;
       const spot = spots[index];
@@ -167,15 +169,21 @@ function runSideActivityCore(kind: SideActivityKind, freeRoam: FreeRoamState, un
 // ---------------------------------------------------------------------------
 
 /**
- * 节日日程：V4.0 新设计，按 32 天排期开放（城市校验保持）：
- * 纽约冬夜市集 Day2（纽约段）、里约 Day6、首尔 Day10、巴塞罗那 Day16、
- * 新加坡夜灯 Day22、护照终章夜 Day32（新加坡）。
+ * 节日日程：V4.0 新设计，按 32 天排期开放（城市校验保持），十城各至少一场：
+ * 纽约 Day2、温哥华 Day5、里约 Day6、东京 Day9、首尔 Day10、日内瓦 Day13、
+ * 都柏林 Day15、巴塞罗那 Day16、哥本哈根 Day19、新加坡 Day22 与终章 Day32。
+ * 均落在玩家身在该城的日子（第 4 批补齐温哥华/东京/日内瓦/都柏林/哥本哈根）。
  */
 export const FESTIVALS: Readonly<Record<number, { name: string; city: string; cityId: string; note: string }>> = {
   2: { name: "纽约冬夜市集", city: "纽约", cityId: "new_york", note: "热饮摊在街角冒着白气，陌生人共用一张长桌。" },
+  5: { name: "温哥华海堤灯会", city: "温哥华", cityId: "vancouver", note: "雨棚下挂起一串暖灯，骑行者放慢速度穿过光晕。" },
   6: { name: "里约街头色彩节", city: "里约热内卢", cityId: "rio", note: "彩色石阶被雨水洗亮，鼓点从坡道另一侧传来。" },
+  9: { name: "东京河岸夜市", city: "东京", cityId: "tokyo", note: "隅田川边的摊位亮起纸灯，错音和笑声一起被晚风带远。" },
   10: { name: "首尔汉江灯光节", city: "首尔", cityId: "seoul", note: "河岸灯串沿着步道亮起，便利店露台上有人分食夜宵。" },
+  13: { name: "日内瓦湖畔钟声节", city: "日内瓦", cityId: "geneva", note: "整点钟声里湖面亮起小灯，船主们把缆绳系成结。" },
+  15: { name: "都柏林运河音乐夜", city: "都柏林", cityId: "dublin", note: "运河长椅边有人弹起没唱过的歌，窄船放慢了速度。" },
   16: { name: "巴塞罗那秋夜剧场节", city: "巴塞罗那", cityId: "barcelona", note: "旧城广场的露天舞台没有检票口，谁都可以停下。" },
+  19: { name: "哥本哈根港湾公共夜", city: "哥本哈根", cityId: "copenhagen", note: "港湾台阶被不同年龄的人占满，没有规定哪里是座位。" },
   22: { name: "新加坡夜灯转运节", city: "新加坡", cityId: "singapore_city", note: "终点与起点在同一座城市相遇，灯把每个人的影子拉长。" },
   32: { name: "护照终章夜", city: "新加坡", cityId: "singapore_city", note: "所有印章汇成最后一页，节日为你一个人亮灯。" },
 };
@@ -233,8 +241,11 @@ function runSpecialEncounter(free: FreeRoamState, unlock: UnlockState, rel: Rela
   const dayFlag = `encounter_day${free.day}`;
   if (unlock.hiddenEvents.includes(dayFlag)) return { ok: false, freeRoam: free, unlock, rel, message: "今天的特殊相遇已经发生" };
   // 只偶遇已完成初遇、且人在当前城市的角色；未登场者不能提前出现。
+  // 新加坡汇合段（Day20 起）九人都在同一座城市，已初遇者均可偶遇；
   // 确定性挑选：按 day + 探索数取模，避开已锁线对象。
-  const pool = NINE_LEADS.filter((l) => l.id !== rel.lockedLeadId && l.cityId === free.cityId && hasMetLead(unlock, l.id));
+  const inConvergence = free.cityId === "singapore_city" && free.day >= 20;
+  const pool = NINE_LEADS.filter((l) => l.id !== rel.lockedLeadId && hasMetLead(unlock, l.id)
+    && (l.cityId === free.cityId || inConvergence));
   if (pool.length === 0) return { ok: false, freeRoam: free, unlock, rel, message: "当前城市还没有可以偶遇的已认识角色" };
   const idx = (free.day + explored) % pool.length;
   const lead = pool[idx];

@@ -6,7 +6,8 @@
  */
 
 import { NINE_LEADS } from "../v3/codex/NineLeads";
-import { CITIES, DAY_COUNT, EARLY_END_DAY, NEW_YORK_VENUES, TIMES_OF_DAY } from "../v3/codex/WorldAtlas";
+import { CITIES, DAY_COUNT, EARLY_END_DAY, TIMES_OF_DAY } from "../v3/codex/WorldAtlas";
+import { venueById } from "../v3/codex/CityDepth";
 import { areDayScenesDone, buildDayScenes } from "../v3/systems/DayScene";
 import { CHAPTERS } from "../v3/systems/ChapterUnlock";
 import type { GameData } from "./SaveSystem";
@@ -43,7 +44,7 @@ export function cityLabel(cityId: string): string {
 
 export function venueLabel(free: GameData["free"]): string {
   if (!free.venueId) return "街头 · 未进入场所";
-  return NEW_YORK_VENUES.find((v) => v.id === free.venueId)?.name ?? free.venueId;
+  return venueById(free.venueId)?.name ?? free.venueId;
 }
 
 export function timeLabel(timeOfDay: string): string {
