@@ -1,3 +1,4 @@
+import { recordEarlyRelationship } from "./StoryFlow";
 /**
  * 新游戏流程 / Day 1 开场（任务 3）
  *
@@ -146,7 +147,7 @@ export function applyIntroChoice(data: GameData, choiceIndex: number): IntroResu
   const intro = { ...data.intro, step: 4, firstChoice: r.message, firstStamp: stamp };
   return {
     ok: true,
-    data: { ...data, free: r.freeRoam, unlock, intro },
+    data: { ...data, free: r.freeRoam, unlock, rel: recordEarlyRelationship(data.rel, scene, choiceIndex), intro },
     lines: r.effectLines,
     message: r.message,
     stamp,

@@ -267,6 +267,28 @@ export const NEW_YORK_NPCS: readonly Npc[] = [
   { id: "davis_encounter", name: "Davis", role: "九位男主之一", cityId: "new_york", venueId: "dumbo_bookstore", line: "这里最好的部分是没有人逼故事变得完整。", source: "new-design" },
 ];
 
+export function exploreDataForCity(cityId: string): CityExploreData | undefined {
+  const city = CITIES.find((c) => c.id === cityId);
+  if (!city) return undefined;
+  const key = city.characterIds[0] ?? (cityId === "singapore_city" ? "singapore" : "");
+  return EXPLORE_DATA[key];
+}
+
+/** 首访由真实剧情日解锁，之后也兼容旧存档中的印章和已探索城市。 */
+export function unlockTravelCities(chapterDay: number, stamps: readonly string[] = [], exploredCityIds: readonly string[] = []): string[] {
+  const available = new Set(["new_york"]);
+  for (let day = 1; day <= Math.min(chapterDay, 20); day++) {
+    for (const [leadId, type] of TIMELINE_PAIRS[day] ?? []) {
+      if (type !== "M") continue;
+      const city = CITIES.find((entry) => entry.characterIds.includes(leadId));
+      if (city) available.add(city.id);
+    }
+  }
+  if (chapterDay >= 18) available.add("singapore_city");
+  return CITIES.filter((city) => available.has(city.id) || exploredCityIds.includes(city.id) ||
+    stamps.some((stamp) => stamp.startsWith(city.nameZh + " ·"))).map((city) => city.id);
+}
+
 export const TIMES_OF_DAY: readonly TimeOfDay[] = [
   { id: "morning", label: "清晨", source: "new-design" },
   { id: "afternoon", label: "午后", source: "new-design" },

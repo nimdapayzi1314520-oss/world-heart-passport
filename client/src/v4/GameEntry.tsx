@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import "./v4.css";
 import {
   AUTOSAVE_KEY, BOOT_STEP_LABELS, SHOW_SOURCE_KEY, runBootChecks,
@@ -22,19 +22,26 @@ import {
 import { NINE_LEADS } from "../v3/codex/NineLeads";
 import { getLore } from "../v3/codex/CharacterLore";
 import {
-  CITIES, DAY_COUNT, EXPLORE_DATA, NEW_YORK_NPCS, NEW_YORK_VENUES, TIMES_OF_DAY,
+  CITIES, DAY_COUNT, EXPLORE_DATA, exploreDataForCity, unlockTravelCities, NEW_YORK_NPCS, NEW_YORK_VENUES, TIMES_OF_DAY,
 } from "../v3/codex/WorldAtlas";
-import { CHAPTERS, advanceChapter, evaluateChapter, recordLockChoice } from "../v3/systems/ChapterUnlock";
+import { CHAPTERS, evaluateChapter } from "../v3/systems/ChapterUnlock";
 import {
   advanceTime, enterVenue, explorePlace, fastTravel, restAtVenue, syncUnlock, takePhoto,
   talkToNpc, triggerRandomEvent, venueIsOpen, type ActionResult,
 } from "../v3/systems/FreeRoam";
-import { applyDayChoice, areDayScenesDone, buildDayScenes } from "../v3/systems/DayScene";
+import { areDayScenesDone, buildDayScenes } from "../v3/systems/DayScene";
 import { PLAYABLE_COUNT, SIDE_ACTIVITIES, TEMPLATE_COUNT, runSideActivity, type SideActivityKind } from "../v3/systems/SideActivities";
-import { buildLateScenes, applyLateChoice } from "../v3/systems/LateCampaign";
+import { type LateScene } from "../v3/systems/LateCampaign";
+import { advanceStory, currentLateScene, lateDayDone } from "./StoryFlow";
+import { chooseItineraryScene, nextStoryDestination, travelToNextStory } from "./CampaignItinerary";
+import { beginDate, chooseDate, dateView, type DateSession } from "../v3/systems/Dates";
+import { phoneContact, replyToContact } from "./PhoneChat";
+import { exploreWorldPoint, worldVenueKey } from "./WorldExploreBridge";
 import { resolveEnding } from "../v3/systems/Relationship";
 
-type Screen = "boot" | "menu" | "profile" | "game" | "slots" | "passport" | "settings" | "help" | "changelog" | "devpanel";
+const NineWorldTour = lazy(() => import("./NineWorldTour"));
+
+type Screen = "world" | "boot" | "menu" | "profile" | "game" | "slots" | "passport" | "settings" | "help" | "changelog" | "devpanel";
 type Panel = "story" | "interact" | "map" | "phone" | "passport" | "quest" | "relation" | "menu";
 
 const STORAGE: StorageLike | null = typeof window !== "undefined" ? window.localStorage : null;
@@ -55,6 +62,7 @@ export default function GameEntry() {
   const [panel, setPanel] = useState<Panel>("story");
   const [toast, setToast] = useState("");
   const [effects, setEffects] = useState<readonly string[]>([]);
+  const [dateSession, setDateSession] = useState<DateSession | null>(null);
   const [profileName, setProfileName] = useState("");
   const [rollbackInfo, setRollbackInfo] = useState("");
 
@@ -87,7 +95,7 @@ export default function GameEntry() {
 
   // 任务 5 / 6：自动存档在每次真实状态变化后写入
   useEffect(() => {
-    if (screen !== "game" || !settings.autosave || !STORAGE) return;
+    if ((screen !== "game" && screen !== "world") || !settings.autosave || !STORAGE) return;
     const r = writeSlot(STORAGE, "autosave", data);
     if (r.ok) setSlots(listSlots(STORAGE));
   }, [data, screen, settings.autosave]);
@@ -150,33 +158,27 @@ export default function GameEntry() {
     notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
   }, [notify]);
 
-  const applyDay = useCallback((sceneIndexDay: ReturnType<typeof buildDayScenes>[number], choiceIndex: number) => {
-    const r = applyDayChoice(sceneIndexDay, choiceIndex, data.unlock, data.free);
-    if (!r.ok) { notify(`✗ ${r.message}`); return; }
-    const unlock = syncUnlock(r.unlock, { stamps: [...r.freeRoam.stamps], affinity: { ...r.freeRoam.affinity } });
-    setData({ ...data, free: r.freeRoam, unlock });
-    setEffects(r.effectLines);
-    notify(`✓ ${r.message}（${r.effectLines.join(" · ")}）`);
+  const applyDay = useCallback((scene: ReturnType<typeof buildDayScenes>[number], choiceIndex: number) => {
+    const r = chooseItineraryScene(data, scene.id, choiceIndex);
+    if (r.ok) { setData(r.data); setEffects(r.lines); }
+    notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
   }, [data, notify]);
 
-  const applyLate = useCallback((scene: ReturnType<typeof buildLateScenes>[number], choiceId: string) => {
-    const choice = scene.choices.find((c) => c.id === choiceId);
-    if (!choice) return;
-    const r = applyLateChoice(scene, choice, data.rel);
-    setData({
-      ...data,
-      rel: r.rel,
-      unlock: r.ok && scene.day === 21 && (choice.kind === "lock_lead" || choice.kind === "lock_single")
-        ? recordLockChoice(data.unlock)
-        : data.unlock,
-    });
-    if (r.ok) setEffects(r.effectLines);
+  const applyLate = useCallback((scene: LateScene, choiceId: string) => {
+    const r = chooseItineraryScene(data, scene.id, choiceId);
+    if (r.ok) { setData(r.data); setEffects(r.lines); }
+    notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
+  }, [data, notify]);
+
+  const goToStory = useCallback(() => {
+    const r = travelToNextStory(data);
+    if (r.ok) setData(r.data);
     notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
   }, [data, notify]);
 
   const advanceDay = useCallback(() => {
-    const r = advanceChapter(data.unlock);
-    setData({ ...data, unlock: r.state, free: r.ok ? { ...data.free, day: r.state.currentDay } : data.free });
+    const r = advanceStory(data);
+    setData({ ...data, unlock: r.state, free: r.ok ? { ...data.free, day: r.state.currentDay, energy: Math.min(20, data.free.energy + 6), timeOfDay: "morning" } : data.free });
     notify(`${r.ok ? "✓" : "✗"} ${r.reason}`);
   }, [data, notify]);
 
@@ -204,11 +206,26 @@ export default function GameEntry() {
     notify("✓ 开场完成，已进入游戏主界面；进度已自动存档");
   }, [data, notify]);
 
-  const unlockedCityIds = useMemo(() => Array.from(new Set([
-    "new_york",
-    ...CITIES.filter((c) => [...data.free.stamps, ...data.unlock.stamps].some((s) => s.includes(c.nameZh))).map((c) => c.id),
-    ...data.unlock.exploredCities,
-  ])), [data.free.stamps, data.unlock.stamps, data.unlock.exploredCities]);
+  const unlockedCityIds = useMemo(() =>
+    unlockTravelCities(data.unlock.currentDay, [...data.free.stamps, ...data.unlock.stamps], data.unlock.exploredCities),
+    [data.unlock.currentDay, data.free.stamps, data.unlock.stamps, data.unlock.exploredCities]);
+  const beginLeadDate = (leadId: string) => {
+    const spot = EXPLORE_DATA[leadId]?.places.find(p => p.encounterId === leadId)?.name;
+    if (!spot) { notify("该地点尚未开放约会"); return; }
+    const r = beginDate(data, leadId, spot);
+    setDateSession(r.session); notify(r.message);
+  };
+  const applyDate = (choice: "invite" | "leave" | "share" | "listen") => {
+    if (!dateSession) return;
+    const r = chooseDate(data, dateSession, choice);
+    if (r.ok) setData({ ...data, free: r.free, unlock: r.unlock, rel: r.rel });
+    setDateSession(r.session); notify(r.message);
+  };
+  const replyToLead = (leadId: string, choiceId: string) => {
+    const r = replyToContact(data, leadId, choiceId);
+    if (r.ok) setData(r.data);
+    notify(r.message);
+  };
 
   // ============================ 启动页 ============================
   if (screen === "boot") {
@@ -260,6 +277,10 @@ export default function GameEntry() {
           <button onClick={() => setScreen("changelog")}>版本信息与更新记录<small>{GAME_VERSION} · {CHANNEL_LABEL[BUILD_CHANNEL]}</small></button>
           <button onClick={() => setScreen("devpanel")}>开发者更新面板<small>已完成 / 待开发模块、已知问题</small></button>
         </div>
+        <a className="v4-3d-launch" href="?mode=world">
+          <span><b>探索九座城市</b><small>横屏 3D 开发预览 · 可步行查看城市缩景</small></span>
+          <strong aria-hidden="true">↗</strong>
+        </a>
         <a className="v4-3d-launch" href="/?mode=3d">
           <span><b>进入 3D Day 1 旅程</b><small>横屏体验 · 纽约港 → 时代广场 → Davis → Heartline Hotel</small></span>
           <strong aria-hidden="true">↗</strong>
@@ -413,13 +434,28 @@ export default function GameEntry() {
     );
   }
 
+  if (screen === "world") {
+    const venueKey = worldVenueKey(data.free.cityId);
+    if (!venueKey) return <ScreenShell title="城市探索" subtitle="当前城市的三维场景尚在制作" onBack={() => setScreen("game")}><p>你可以先在地图返回已经开放的城市。</p></ScreenShell>;
+    return <Suspense fallback={<div>正在加载城市…</div>}>
+      <NineWorldTour initialCity={venueKey} onExit={() => setScreen("game")}
+        onExplore={(key, index, choice) => {
+          const result = exploreWorldPoint(data, key, index, choice);
+          if (result.ok) { setData(result.data); setEffects([result.message, result.outcome]); }
+          return result.ok ? result.outcome : result.message;
+        }} />
+    </Suspense>;
+  }
+
   // ============================ 游戏主界面 ============================
   const objective = currentObjective(data);
   const weather = weatherFor(data.unlock.currentDay, data.free.cityId, data.free.timeOfDay);
   const chapterEval = evaluateChapter(data.unlock.currentDay, data.unlock);
   const scenes = buildDayScenes(data.unlock.currentDay);
-  const lateScenes = buildLateScenes(data.unlock.currentDay, data.rel);
-  const currentExplore = EXPLORE_DATA[data.free.activeLeadId ?? "davis"] ?? EXPLORE_DATA.davis;
+  const destination = nextStoryDestination(data);
+  const activeLateScene = currentLateScene(data);
+  const lateScenes = activeLateScene ? [activeLateScene] : [];
+  const currentExplore = exploreDataForCity(data.free.cityId) ?? EXPLORE_DATA.davis;
   const ending = resolveEnding(data.rel);
   const intro = introStepContent(Math.min(data.intro.step, INTRO_STEP_COUNT - 1), data);
 
@@ -430,16 +466,21 @@ export default function GameEntry() {
           <div className="v4-panel">
             <h2>Day {data.unlock.currentDay} 剧情与对话 <SourceTag tag={data.unlock.currentDay <= 20 ? "restored" : "new-design"} show={settings.showSource} /></h2>
             <p className="v4-hint">{travelDate(data.unlock.currentDay)} · {CHAPTERS[data.unlock.currentDay - 1]?.title ?? ""} · 选项会真实写入好感度、旗标、印章与主线完成状态。</p>
+            {!data.intro.completed && <p className="v4-hint">请先完成上方的开场步骤。</p>}
+            {destination && destination.cityId !== data.free.cityId && <div className="v4-actions">
+              <button className="primary" onClick={goToStory}>前往主线地点 · {destination.cityName}</button>
+              <span>本次主线行程已包含在旅程中，不消耗旅行资金。</span>
+            </div>}
             {data.unlock.currentDay <= 20 ? (
               scenes.length === 0 ? <p className="v4-hint">当日没有历史核心场景数据。</p> : scenes.map((scene) => {
                 const done = data.unlock.completedMain.includes(scene.id);
                 return (
                   <article className={`v4-scene ${done ? "done" : ""}`} key={scene.id}>
                     <div className="v4-scene-meta">{scene.location} · {scene.period} · {scene.speaker} · {scene.type} 事件</div>
-                    <p className="v4-scene-text">{scene.text}</p>
+                    <p className="v4-scene-text">{done || (destination?.sceneId === scene.id && destination.cityId === data.free.cityId) ? scene.text : "抵达本段剧情地点后开启。"}</p>
                     <div className="v4-choices">
                       {scene.choices.map((c, i) => (
-                        <button key={i} disabled={done} onClick={() => applyDay(scene, i)}>
+                        <button key={i} disabled={done || destination?.sceneId !== scene.id || destination.cityId !== data.free.cityId} onClick={() => applyDay(scene, i)}>
                           <strong>{c.text}</strong><small>{c.preview} · {c.quality === "positive" ? "主动靠近" : c.quality === "steady" ? "稳妥回应" : "保持距离"}</small>
                         </button>
                       ))}
@@ -450,15 +491,15 @@ export default function GameEntry() {
               })
             ) : lateScenes.length > 0 ? (
               <>
-                <p className="v4-hint">Day21–30 路线场景共 {lateScenes.length} 段，此处呈现当前第一段；完整路线试玩台见 <a href="/?mode=v3">/?mode=v3</a>。</p>
+                <p className="v4-hint">你的选择会记录在旅程中。</p>
                 {(() => {
                   const scene = lateScenes[0];
                   return (
                     <article className="v4-scene">
                       <div className="v4-scene-meta">{scene.location} · {scene.period} · {scene.speaker} · Day {scene.day}</div>
-                      <p className="v4-scene-text">{scene.text}</p>
+                      <p className="v4-scene-text">{data.rel.endingLocked || (destination?.sceneId === scene.id && destination.cityId === data.free.cityId) ? scene.text : "抵达本段剧情地点后开启。"}</p>
                       <div className="v4-choices">{scene.choices.map((c) => (
-                        <button key={c.id} onClick={() => applyLate(scene, c.id)}><strong>{c.text}</strong><small>{c.preview}</small></button>
+                        <button key={c.id} disabled={destination?.sceneId !== scene.id || destination.cityId !== data.free.cityId} onClick={() => applyLate(scene, c.id)}><strong>{c.text}</strong><small>{c.preview}</small></button>
                       ))}</div>
                     </article>
                   );
@@ -467,8 +508,8 @@ export default function GameEntry() {
               </>
             ) : <p className="v4-hint">该章节暂无路线场景数据，未使用占位内容。</p>}
             <div className="v4-actions">
-              <button className="primary" onClick={advanceDay}>推进到下一天</button>
-              <span className="v4-hint">当日主线完成：{areDayScenesDone(data.unlock.currentDay, data.unlock) ? "是" : "否"}</span>
+              <button className="primary" disabled={!data.intro.completed || data.unlock.currentDay === 30 || (data.unlock.currentDay <= 20 ? !areDayScenesDone(data.unlock.currentDay, data.unlock) : !lateDayDone(data.unlock))} onClick={advanceDay}>推进到下一天</button>
+              <span className="v4-hint">当日主线完成：{(data.unlock.currentDay <= 20 ? areDayScenesDone(data.unlock.currentDay, data.unlock) : lateDayDone(data.unlock) || data.rel.endingLocked) ? "是" : "否"}</span>
             </div>
           </div>
         );
@@ -476,10 +517,10 @@ export default function GameEntry() {
       case "interact":
         return (
           <div className="v4-panel">
-            <h2>人物互动与纽约自由探索 <SourceTag tag="new-design" show={settings.showSource} /></h2>
+            <h2>人物互动与城市探索 <SourceTag tag="new-design" show={settings.showSource} /></h2>
             <p className="v4-hint">当前：{venueLabel(data.free)} · {timeLabel(data.free.timeOfDay)} · 精力 {data.free.energy} · 今日探索 {data.free.exploreCountByDay[data.free.day] ?? 0} / 2 次</p>
             <div className="v4-actions">
-              <button onClick={() => applyFree(advanceTime(data.free))}>推进时段</button>
+              <button disabled={data.free.timeOfDay === "night"} onClick={() => applyFree(advanceTime(data.free))}>推进时段</button>{data.free.timeOfDay === "night" && <span>请完成当天剧情后推进到下一天</span>}
               <button onClick={() => applyFree(restAtVenue(data.free))}>休息 +3 精力</button>
               <button onClick={() => applyFree(triggerRandomEvent(data.free))}>随机事件</button>
               <button onClick={() => applyFree(takePhoto(data.free, venueLabel(data.free)))}>拍照打卡</button>
@@ -505,6 +546,8 @@ export default function GameEntry() {
                 </button>
               ))}
             </div>
+            {worldVenueKey(data.free.cityId) && <div className="v4-actions"><button className="primary" onClick={() => setScreen("world")}>进入当前城市的 3D 探索</button></div>}
+            {!worldVenueKey(data.free.cityId) && <p className="v4-hint">当前城市的三维探索场景还在制作，可先使用下方地点互动。</p>}
             <h3 className="v4-sub">历史探索地点 · {currentExplore.country} · {currentExplore.city} <SourceTag tag="restored" show={settings.showSource} /></h3>
             {currentExplore.places.map((p, i) => (
               <article className="v4-place" key={i}>
@@ -551,18 +594,33 @@ export default function GameEntry() {
         return (
           <div className="v4-panel">
             <h2>手机 · 人物通讯录 <SourceTag tag="new-design" show={settings.showSource} /></h2>
-            <p className="v4-note">显示九位男主的真实关系数据（好感 / 信任 / 阶段 / 约会 / 记忆 / 旗标）。聊天与联系方式功能属于 P1-5，尚未开发，因此不提供虚假的发送按钮。</p>
+            <p className="v4-note">显示九位男主的真实关系数据（好感 / 信任 / 阶段 / 约会 / 记忆 / 旗标）。相遇后可回复一段旅途消息，也可以在对方城市发出约会邀请。</p>
+            {dateSession && (() => {
+              const view = dateView(dateSession);
+              return <article className="v4-scene"><h3>{view.title}</h3><p>{view.text}</p>
+                <div className="v4-choices">{view.choices.map(c => <button key={c.id} onClick={() => applyDate(c.id)}>{c.text}</button>)}</div>
+              </article>;
+            })()}
             <div className="v4-rel-grid">
               {NINE_LEADS.map((l) => {
                 const r = data.rel.leads[l.id];
                 return (
                   <article className="v4-rel" key={l.id}>
                     <h3>{l.localizedName} <small>{l.englishName} · {l.city}</small></h3>
-                    <p className="v4-hint">{l.occupation} · 阶段 {r.stage} · 好感 {data.free.affinity[l.id] ?? 0} / 信任 {r.trust} · 约会 {r.dates}</p>
+                    <p className="v4-hint">{l.occupation} · 阶段 {r.stage} · 好感 {r.affinity} / 信任 {r.trust} · 约会 {r.dates}</p>
                     <div className="v4-bars">
                       <div><span>好感 {r.affinity}</span><i style={{ width: `${Math.min(100, r.affinity)}%` }} /></div>
                       <div><span>信任 {r.trust}</span><i style={{ width: `${Math.min(100, r.trust)}%` }} /></div>
                     </div>
+                    {(() => {
+                      const contact = phoneContact(data, l.id);
+                      if (!contact?.available) return <p className="v4-hint">旅途中认识后可联系</p>;
+                      return <div>
+                        {contact.history.map((m, i) => <p key={i}>{m.sender === "lead" ? l.localizedName : "我"} · {m.text}</p>)}
+                        {contact.choices.map(c => <button key={c.id} onClick={() => replyToLead(l.id, c.id)}>{c.text}</button>)}
+                        <button onClick={() => beginLeadDate(l.id)}>在当地邀请约会</button>
+                      </div>;
+                    })()}
                     <p className="v4-hint">记忆：{r.memories.length ? r.memories.join(" · ") : "尚未建立"}</p>
                     <p className="v4-hint">正向 {r.positiveFlags.join("/") || "—"} ｜ 负向 {r.negativeFlags.join("/") || "—"}</p>
                     {getLore(l.id) && <details><summary>语言风格与人物经历</summary><p className="v4-hint">{getLore(l.id)!.speechStyle}<br />{getLore(l.id)!.backstory}</p></details>}
@@ -705,7 +763,7 @@ export default function GameEntry() {
         <aside className="v4-side">
           <div className="v4-sidecard"><h3>当前任务</h3><b>{objective.title}</b><p>{objective.detail}</p></div>
           <div className="v4-sidecard"><h3>当前剧情</h3>
-            <p>{data.unlock.currentDay <= 20 && scenes[0] ? scenes[0].text : lateScenes[0]?.text ?? "暂无剧情数据"}</p>
+            <p>{!data.intro.completed ? "请先完成开场。" : destination && destination.cityId !== data.free.cityId ? `下一站 · ${destination.cityName}` : data.unlock.currentDay <= 20 ? scenes.find(scene => scene.id === destination?.sceneId)?.text ?? "今日剧情已完成" : lateScenes[0]?.text ?? "今日剧情已完成"}</p>
             <small>{data.unlock.currentDay <= 20 && scenes[0] ? `${scenes[0].speaker} · ${scenes[0].location}` : "Day21–30 路线"}</small>
           </div>
           <div className="v4-sidecard"><h3>好感度变化</h3>

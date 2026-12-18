@@ -10,6 +10,8 @@ import { CITIES, NEW_YORK_VENUES, TIMES_OF_DAY } from "../v3/codex/WorldAtlas";
 import { areDayScenesDone, buildDayScenes } from "../v3/systems/DayScene";
 import { CHAPTERS } from "../v3/systems/ChapterUnlock";
 import type { GameData } from "./SaveSystem";
+import { nextStoryDestination } from "./CampaignItinerary";
+import { currentLateScene, lateDayDone } from "./StoryFlow";
 
 /** 旅程起始日：V4.0 新设计，Day N 对应起始日 + N-1 天（确定性，不依赖本地时区）。 */
 const TRIP_START_UTC = Date.UTC(2026, 3, 1);
@@ -65,6 +67,19 @@ export function currentObjective(data: GameData): Objective {
       done: false,
     };
   }
+  if (data.rel.endingLocked) return { title: "三十天旅程已完成", detail: "你的最终选择已记录在存档中。", done: true };
+  const destination = nextStoryDestination(data);
+  if (destination && destination.cityId !== free.cityId) return {
+    title: `前往${destination.cityName}`,
+    detail: "打开「剧情 · 对话」，选择前往主线地点。", done: false,
+  };
+  if (unlock.currentDay > 20) {
+    const scene = currentLateScene(data);
+    if (scene && scene.choices.length) return { title: `Day ${unlock.currentDay} · 继续当前剧情`,
+      detail: `${scene.location} · 请在「剧情 · 对话」做出选择。`, done: false };
+    if (lateDayDone(unlock)) return { title: "推进到下一天", detail: "当日路线剧情已完成。", done: false };
+    return { title: "继续旅程", detail: "请检查当前路线剧情。", done: false };
+  }
   const scenes = buildDayScenes(unlock.currentDay);
   const unfinished = scenes.filter((s) => !unlock.completedMain.includes(s.id));
   if (unfinished.length > 0) {
@@ -82,8 +97,8 @@ export function currentObjective(data: GameData): Objective {
     };
   }
   return {
-    title: unlock.currentDay >= 30 ? "三十天旅程已完成" : "自由探索",
+    title: "自由探索",
     detail: `已收集 ${new Set([...free.stamps, ...unlock.stamps]).size} 枚印章 · 精力 ${free.energy} · 资金 ¥${free.funds}`,
-    done: unlock.currentDay >= 30,
+    done: false,
   };
 }
