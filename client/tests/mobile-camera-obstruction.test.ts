@@ -29,7 +29,7 @@ function orbit() {
     mesh.computeWorldMatrix(true);
     return mesh;
   };
-  const frame = (dt = 1 / 60) => controller.update(scene, camera, target, [root], dt);
+  const frame = (dt = 1 / 60, outerRadiusLimit = Number.POSITIVE_INFINITY) => controller.update(scene, camera, target, [root], dt, outerRadiusLimit);
   return { camera, controller, profile, box, frame, target };
 }
 
@@ -65,6 +65,19 @@ describe("mobile third-person obstruction", () => {
       frame(1 / 30);
     }
     expect(camera.radius).toBeCloseTo(9.5, 2);
+  });
+
+  it("keeps the orbit inside an authored camera-volume radius without losing the requested zoom", () => {
+    const { camera, controller, frame } = orbit();
+    camera.radius = 9.2;
+    const first = frame(1 / 60, 2);
+    expect(first.boundaryClamped).toBe(true);
+    expect(first.appliedRadius).toBe(2);
+    expect(controller.requestedRadius).toBeCloseTo(9.2, 5);
+
+    const next = frame(1 / 60, 2);
+    expect(next.appliedRadius).toBe(2);
+    expect(controller.requestedRadius).toBeCloseTo(9.2, 5);
   });
 
   it("keeps the harbor orbit across thin posts, rails and small props, but still finds a thin wall behind them", () => {

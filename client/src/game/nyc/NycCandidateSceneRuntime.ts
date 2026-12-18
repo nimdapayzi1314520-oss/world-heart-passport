@@ -109,8 +109,25 @@ export const inspectNycCandidateSceneRuntime = (
 };
 
 /** Clamps the follow target to the authored camera volume before obstruction ray tests. */
-export const clampNycCandidateCameraTarget = (target: Vector3, range: NycCameraSafeRange): Vector3 => new Vector3(
-  Math.min(range.maxX, Math.max(range.minX, target.x)),
-  Math.min(range.maxY, Math.max(range.minY, target.y)),
-  Math.min(range.maxZ, Math.max(range.minZ, target.z)),
+export const clampNycCandidateCameraTarget = (target: Vector3, range: NycCameraSafeRange, margin = .12): Vector3 => new Vector3(
+  Math.min(range.maxX - margin, Math.max(range.minX + margin, target.x)),
+  Math.min(range.maxY - margin, Math.max(range.minY + margin, target.y)),
+  Math.min(range.maxZ - margin, Math.max(range.minZ + margin, target.z)),
 );
+
+/** Maximum orbit radius that keeps the camera position inside the authored 3D safe volume. */
+export const maxNycCandidateCameraRadius = (target: Vector3, alpha: number, beta: number, range: NycCameraSafeRange, margin = .12): number => {
+  const direction = new Vector3(Math.cos(alpha) * Math.sin(beta), Math.cos(beta), Math.sin(alpha) * Math.sin(beta)).normalize();
+  const axes: Array<[number, number, number, number]> = [
+    [target.x, direction.x, range.minX + margin, range.maxX - margin],
+    [target.y, direction.y, range.minY + margin, range.maxY - margin],
+    [target.z, direction.z, range.minZ + margin, range.maxZ - margin],
+  ];
+  let radius = Number.POSITIVE_INFINITY;
+  for (const [position, heading, minimum, maximum] of axes) {
+    if (position < minimum || position > maximum) return 0;
+    if (heading > 1e-6) radius = Math.min(radius, (maximum - position) / heading);
+    else if (heading < -1e-6) radius = Math.min(radius, (minimum - position) / heading);
+  }
+  return Number.isFinite(radius) ? Math.max(0, radius) : Number.POSITIVE_INFINITY;
+};

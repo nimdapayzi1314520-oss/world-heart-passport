@@ -20,7 +20,7 @@ import { clampWalkable } from "../NavigationSystem";
 import { createBabylonCanvasResizeCoordinator } from "../BabylonCanvasResize";
 import { walkingRoute } from "../DayOneWalk";
 import { PerformanceSampler } from "../PerformanceSampler";
-import { clampNycCandidateCameraTarget, inspectNycCandidateSceneRuntime, type NycCandidateSceneId, type NycCandidateSceneRuntime } from "./NycCandidateSceneRuntime";
+import { clampNycCandidateCameraTarget, inspectNycCandidateSceneRuntime, maxNycCandidateCameraRadius, type NycCandidateSceneId, type NycCandidateSceneRuntime } from "./NycCandidateSceneRuntime";
 
 const EXPECTED: Record<NycCandidateSceneId, { filePart: string; sha256: string; bytes: number }> = {
   day2: { filePart: "nyc_day2_brooklyn_studio_lh", sha256: "d8cdaa2434f253c65e9e369504dbaf842c035bfff5d51d4d95d8ad464f8f4f93", bytes: 1902236 },
@@ -37,7 +37,6 @@ type ActiveScene = {
   anchorMarkers: TransformNode[];
   obstruction: CameraObstructionController;
   sampler: PerformanceSampler;
-  lastCameraState: { obstructed: boolean; appliedRadius: number };
   frame: number;
   interactions: number;
   loadMs: number;
@@ -64,7 +63,7 @@ export default function NycCandidateReview() {
   const [activeId, setActiveId] = useState<NycCandidateSceneId | null>(null);
   const [message, setMessage] = useState("选择 Muse 候选包中的 _lh.glb 文件开始验收。场景只在本机浏览器解析，不接入剧情或正式资产槽。");
   const [busy, setBusy] = useState(false);
-  const [hud, setHud] = useState({ fps: 0, draws: 0, meshes: 0, nearest: "暂无互动点", obstruction: false, radius: 0, interactions: 0 });
+  const [hud, setHud] = useState({ fps: 0, draws: 0, meshes: 0, nearest: "暂无互动点", obstruction: false, boundary: false, radius: 0, interactions: 0 });
   const [isPortrait, setIsPortrait] = useState(false);
 
   const triggerInteraction = () => {
@@ -120,8 +119,8 @@ export default function NycCandidateReview() {
 
       const desired = followCameraTarget(active.camera.target.clone(), active.playerPosition, 0, delta);
       const safeTarget = clampNycCandidateCameraTarget(desired, active.runtime.cameraSafeRange);
-      const cameraState = active.obstruction.update(active.scene, active.camera, safeTarget, [active.environmentRoot], delta);
-      active.lastCameraState = { obstructed: cameraState.obstructed, appliedRadius: cameraState.appliedRadius };
+      const safeOrbitRadius = maxNycCandidateCameraRadius(safeTarget, active.camera.alpha, active.camera.beta, active.runtime.cameraSafeRange);
+      const cameraState = active.obstruction.update(active.scene, active.camera, safeTarget, [active.environmentRoot], delta, safeOrbitRadius);
       active.scene.render();
       active.sampler.update(delta, engine, active.scene);
 
@@ -137,6 +136,7 @@ export default function NycCandidateReview() {
           meshes: active.scene.meshes.filter((mesh) => mesh.getTotalVertices() > 0 && mesh.isEnabled()).length,
           nearest: nearest && nearest.distance <= nearest.anchor.interactionRadius ? `E · ${nearest.anchor.title}` : nearest?.anchor.title ?? "暂无互动点",
           obstruction: cameraState.obstructed,
+          boundary: cameraState.boundaryClamped,
           radius: Math.round(cameraState.appliedRadius * 100) / 100,
           interactions: active.interactions,
         });
@@ -260,12 +260,12 @@ export default function NycCandidateReview() {
       const sampler = new PerformanceSampler();
       activeRef.current = {
         scene: loadedScene, environmentRoot, camera, runtime, playerPosition: runtime.spawn.clone(), marker, anchorMarkers,
-        obstruction, sampler, lastCameraState: { obstructed: false, appliedRadius: camera.radius }, frame: 0, interactions: 0, loadMs: performance.now() - started,
+        obstruction, sampler, frame: 0, interactions: 0, loadMs: performance.now() - started,
       };
       setActiveId(id);
       const routeChecks = runtime.anchors.map((anchor) => walkingRoute(runtime.navigation, { x: runtime.spawn.x, z: runtime.spawn.z }, { x: anchor.position.x, z: anchor.position.z }, anchor.interactionRadius).length > 0);
       setMessage(`${formatDay(id)} 已加载；SHA-256 匹配。交互路线 ${routeChecks.filter(Boolean).length}/${routeChecks.length} 可达。场景与玩家标记均为候选验收视图。`);
-      setHud({ fps: 0, draws: 0, meshes: loadedScene.meshes.filter((mesh) => mesh.getTotalVertices() > 0 && mesh.isEnabled()).length, nearest: "靠近锚点后按 E", obstruction: false, radius: camera.radius, interactions: 0 });
+      setHud({ fps: 0, draws: 0, meshes: loadedScene.meshes.filter((mesh) => mesh.getTotalVertices() > 0 && mesh.isEnabled()).length, nearest: "靠近锚点后按 E", obstruction: false, boundary: false, radius: camera.radius, interactions: 0 });
     } catch (error) {
       if (scene && scene !== activeRef.current?.scene) scene.dispose();
       if (generationRef.current === requestGeneration) setMessage(error instanceof Error ? error.message : String(error));
@@ -348,7 +348,7 @@ export default function NycCandidateReview() {
       <div>FPS：{hud.fps || "—"}　Draw calls：{hud.draws || "—"}</div>
       <div>网格：{hud.meshes || "—"}</div>
       <div>最近交互：{hud.nearest}</div>
-      <div>镜头：{hud.obstruction ? `受遮挡 · ${hud.radius}m` : activeId ? `${hud.radius}m` : "—"}</div>
+      <div>镜头：{hud.boundary ? `安全边界限制 · ${hud.radius}m` : hud.obstruction ? `场景遮挡 · ${hud.radius}m` : activeId ? `${hud.radius}m` : "—"}</div>
       <div>交互触发：{hud.interactions}</div>
     </aside>
 
