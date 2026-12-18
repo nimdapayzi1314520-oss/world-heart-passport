@@ -174,15 +174,16 @@ describe("V4.0 入口优先 · 新游戏流程与试玩闭环", () => {
   it("五步开场：互动真实提升好感度，选择真实写入主线与印章，结束后进入主界面", () => {
     let d = initialGameData("阿岚");
     expect(introStepContent(0, d).source).toBe("new-design");
-    expect(introStepContent(1, d).paragraphs.join("")).toContain("纪录片导演");
+    expect(introStepContent(1, d).paragraphs.join("")).toContain("Heartline");
+    expect(introStepContent(2, d).title).toContain("时代广场");
     d = { ...d, intro: { ...d.intro, step: 2 } };
 
     const interact = applyIntroInteraction(d);
     expect(interact.ok).toBe(true);
     d = interact.data;
-    expect(d.free.timeOfDay).toBe("afternoon");
-    expect(d.free.venueId).toBe("dumbo_bookstore");
-    expect(d.free.npcTalks).toContain("davis_encounter");
+    expect(d.free.timeOfDay).toBe("evening");
+    expect(d.free.venueId).toBe("times_square");
+    expect(d.free.npcTalks).toContain("davis_times_square");
     expect(d.free.affinity.davis).toBe(2);
     expect(d.free.hiddenPlaces).toContain("rooftop_hidden");
     expect(d.intro.metLeadId).toBe("davis");

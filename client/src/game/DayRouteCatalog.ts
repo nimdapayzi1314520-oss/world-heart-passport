@@ -1,7 +1,7 @@
 /**
  * 32 日世界旅行的场景生产合同。
- * 这是“先搭底层”而非伪装成已经完成的 31 个关卡：每一天都明确了城市、3D 模板、
- * 可替换场景槽和美术交付项，运行时只开放 Day 1，后续日程仍保持锁定。
+ * 每一天明确城市、3D 模板、可替换场景槽和美术交付项；统一运行时已可玩
+ * Day1–32（文本/探索层），3D 场景槽仍为开发缩景，不得标为正式完成。
  * 排期：纽约 1–3、温哥华 4–5、里约 6–7（Day7 晚 Davis 远程通话）、东京 8–9、
  * 首尔 10–11、日内瓦 12–13、都柏林 14–15、巴塞罗那 16–17、哥本哈根 18–19、
  * 新加坡汇合 20–22、锁线 23、路线 24–31 回锁线角色城市（目录以新加坡转运
@@ -47,24 +47,40 @@ export const DAY_ROUTE_CATALOG: readonly DayRouteContract[] = [
   day(17, "barcelona", "巴塞罗那", "barcelona_day17", "Street", "evening", "旧城广场与海边夜路。"),
   day(18, "copenhagen", "哥本哈根", "copenhagen_day18", "Street", "afternoon", "施工现场、运河与极简居所之间。"),
   day(19, "copenhagen", "哥本哈根", "copenhagen_day19", "Harbor", "evening", "港口浴场与海面反光。"),
-  day(20, "singapore", "新加坡", "singapore_day20", "Park", "golden_hour", "汇合首日：滨海花园、熟食中心与海边夜间栈道。"),
-  day(21, "singapore", "新加坡", "singapore_day21", "Transit", "night", "汇合次日：艺术中心、交流馆与旧工坊。"),
-  day(22, "singapore", "新加坡", "singapore_day22", "Market", "night", "汇合末日：河畔小酒馆、设计展览馆与社区排练室。"),
-  day(23, "singapore", "新加坡", "singapore_day23", "Transit", "evening", "汇合门站与锁线选择空间。"),
-  day(24, "singapore", "新加坡", "route_day24", "Market", "night", "路线首日抵达锁线角色城市（独行留新加坡转运）。"),
-  day(25, "singapore", "新加坡", "route_day25", "Interior", "evening", "日常亲密：锁线城市的日常空间。"),
-  day(26, "singapore", "新加坡", "route_day26", "Studio", "afternoon", "现实冲突：工作与关系的交界。"),
-  day(27, "singapore", "新加坡", "route_day27", "Rooftop", "golden_hour", "共同计划：把未来写进日历。"),
-  day(28, "singapore", "新加坡", "route_day28", "Street", "afternoon", "关系压力：外部目光与内部节奏。"),
-  day(29, "singapore", "新加坡", "route_day29", "Harbor", "golden_hour", "排他确认：把边界说清楚。"),
-  day(30, "singapore", "新加坡", "route_day30", "Hotel", "night", "关系危机：无镜头的私密空间与可退出边界。"),
-  day(31, "singapore", "新加坡", "route_day31", "Interior", "afternoon", "最终准备与排他补确认。"),
-  day(32, "singapore", "新加坡", "singapore_day32", "Transit", "night", "最终门站与返程出口。"),
+  day(20, "singapore_city", "新加坡", "singapore_day20", "Park", "golden_hour", "汇合首日：滨海花园、熟食中心与海边夜间栈道。"),
+  day(21, "singapore_city", "新加坡", "singapore_day21", "Transit", "night", "汇合次日：艺术中心、交流馆与旧工坊。"),
+  day(22, "singapore_city", "新加坡", "singapore_day22", "Market", "night", "汇合末日：河畔小酒馆、设计展览馆与社区排练室。"),
+  day(23, "singapore_city", "新加坡", "singapore_day23", "Transit", "evening", "汇合门站与锁线选择空间。"),
+  day(24, "singapore_city", "新加坡", "route_day24", "Market", "night", "路线首日抵达锁线角色城市（独行留新加坡转运）。"),
+  day(25, "singapore_city", "新加坡", "route_day25", "Interior", "evening", "日常亲密：锁线城市的日常空间。"),
+  day(26, "singapore_city", "新加坡", "route_day26", "Studio", "afternoon", "现实冲突：工作与关系的交界。"),
+  day(27, "singapore_city", "新加坡", "route_day27", "Rooftop", "golden_hour", "共同计划：把未来写进日历。"),
+  day(28, "singapore_city", "新加坡", "route_day28", "Street", "afternoon", "关系压力：外部目光与内部节奏。"),
+  day(29, "singapore_city", "新加坡", "route_day29", "Harbor", "golden_hour", "排他确认：把边界说清楚。"),
+  day(30, "singapore_city", "新加坡", "route_day30", "Hotel", "night", "关系危机：无镜头的私密空间与可退出边界。"),
+  day(31, "singapore_city", "新加坡", "route_day31", "Interior", "afternoon", "最终准备与排他补确认。"),
+  day(32, "singapore_city", "新加坡", "singapore_day32", "Transit", "night", "最终门站与返程出口。"),
 ] as const;
 
 export const getDayRoute = (dayId: number): DayRouteContract => {
   const route = DAY_ROUTE_CATALOG.find((item) => item.dayId === dayId);
   if (!route) throw new Error(`Missing Day ${dayId} route contract.`);
+  return route;
+};
+
+/**
+ * 路线段（Day24–31）目录城市是占位：实际城市随锁线角色动态解析，
+ * 与运行时 CampaignItinerary.nextStoryDestination 同一口径。
+ * lockedCity 为锁线角色城市（独行/未锁线传 null，留新加坡转运）。
+ */
+export const resolveDayRoute = (
+  dayId: number,
+  lockedCity: { cityId: string; cityName: string } | null,
+): DayRouteContract => {
+  const route = getDayRoute(dayId);
+  if (dayId >= 24 && dayId <= 31 && lockedCity) {
+    return { ...route, cityId: lockedCity.cityId, cityName: lockedCity.cityName };
+  }
   return route;
 };
 

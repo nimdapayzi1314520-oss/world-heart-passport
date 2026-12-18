@@ -38,6 +38,9 @@ import { beginDate, chooseDate, dateSpotFor, dateView, type DateSession } from "
 import { phoneContact, replyToContact } from "./PhoneChat";
 import { exploreWorldPoint, worldVenueKey } from "./WorldExploreBridge";
 import { resolveEnding } from "../v3/systems/Relationship";
+import { showDevLinks } from "./EntryPolicy";
+
+const DEV_LINKS = typeof window !== "undefined" && showDevLinks(window.location.search);
 
 const NineWorldTour = lazy(() => import("./NineWorldTour"));
 
@@ -262,7 +265,7 @@ export default function GameEntry() {
           </div>
           <div className="v4-boot-actions">
             {boot && !boot.ok && <button className="primary" onClick={() => { setBoot(null); setBootAttempt((a) => a + 1); }}>重试启动</button>}
-            <a href="/?mode=3d">原 3D Day 1 基线（安全回退）↗</a>
+            {DEV_LINKS && <a href="/?mode=3d">开发试玩台 · 原 3D Day 1 基线 ↗</a>}
           </div>
           <p className="v4-footnote">{GAME_VERSION} · {CHANNEL_LABEL[BUILD_CHANNEL]} · 存档 v{SAVE_SCHEMA_VERSION}</p>
         </div>
@@ -282,16 +285,12 @@ export default function GameEntry() {
           <button onClick={() => setScreen("settings")}>游戏设置<small>自动存档、来源标注、版本迁移回退</small></button>
           <button onClick={() => setScreen("help")}>游戏说明<small>操作方式、真实功能与当前实现范围</small></button>
           <button onClick={() => setScreen("changelog")}>版本信息与更新记录<small>{GAME_VERSION} · {CHANNEL_LABEL[BUILD_CHANNEL]}</small></button>
-          <button onClick={() => setScreen("devpanel")}>开发者更新面板<small>已完成 / 待开发模块、已知问题</small></button>
+          {DEV_LINKS && <button onClick={() => setScreen("devpanel")}>开发者更新面板<small>已完成 / 待开发模块、已知问题</small></button>}
         </div>
-        <a className="v4-3d-launch" href="?mode=world">
-          <span><b>探索九座城市</b><small>横屏 3D 开发预览 · 可步行查看城市缩景</small></span>
+        <button className="v4-3d-launch" disabled={!recent} onClick={() => { if (recent) { loadSlot(recent); setScreen("world"); } }}>
+          <span><b>继续旅程 · 当前城市 3D 探索</b><small>{recent ? "读最近存档进入当前城市缩景，探索结果写回同一存档" : "开始新旅程后解锁，探索与主线共用一份存档"}</small></span>
           <strong aria-hidden="true">↗</strong>
-        </a>
-        <a className="v4-3d-launch" href="/?mode=3d">
-          <span><b>进入 3D Day 1 旅程</b><small>横屏体验 · 纽约港 → 时代广场 → Davis → Heartline Hotel</small></span>
-          <strong aria-hidden="true">↗</strong>
-        </a>
+        </button>
         <div className="v4-menu-meta">
           <span>存档槽：{slots.length} / {SLOT_IDS.length}</span>
           <span>存档数据版本：v{SAVE_SCHEMA_VERSION}</span>
@@ -299,7 +298,7 @@ export default function GameEntry() {
         </div>
         {boot?.upgrade && <p className="v4-note">升级检查：{boot.upgrade.reason}</p>}
         <p className="v4-toast">{toast}</p>
-        <div className="v4-links"><a href="/?mode=v3">V3/V4 试玩台 ↗</a><a href="/?mode=3d">原 3D Day 1 基线 ↗</a></div>
+        {DEV_LINKS && <div className="v4-links"><a href="/?mode=v3">开发试玩台 · V3 ↗</a><a href="/?mode=3d">开发试玩台 · 原 3D 基线 ↗</a><a href="/?mode=world">开发试玩台 · 城市缩景 ↗</a></div>}
       </ScreenShell>
     );
   }
@@ -333,14 +332,13 @@ export default function GameEntry() {
                 </div>
                 <div className="v4-slot-actions">
                   {slot && <button onClick={() => loadSlot(slot)}>读取</button>}
-                  {id !== "autosave" && <button onClick={() => saveTo(id)}>{slot ? "覆盖保存" : "保存到该槽"}</button>}
                   {slot && <button onClick={() => removeSlot(id)}>删除</button>}
                 </div>
               </div>
             );
           })}
         </div>
-        <p className="v4-note">自动存档槽由游戏状态自动写入；关闭页面后从主菜单「继续游戏」或此处「读取」恢复。</p>
+        <p className="v4-note">自动存档槽由游戏状态自动写入；手动保存请在游戏内「游戏菜单」进行，避免误覆盖。关闭页面后从主菜单「继续游戏」或此处「读取」恢复。</p>
       </ScreenShell>
     );
   }
@@ -394,7 +392,7 @@ export default function GameEntry() {
         </ul>
         <h3 className="v4-sub">数据来源与边界</h3>
         <p className="v4-note">角色、城市、剧情选项、数值与结局阈值来自历史 30 天可玩版恢复；开场叙述、天气、日期、场所与 HUD 为 V4.0 新设计，界面中已逐处标注。正式 3D 人物模型、动画与音效尚未交付，不使用占位内容冒充。</p>
-        <p className="v4-note">原 3D Day 1 基线保留为安全回退：<a href="/?mode=3d">/?mode=3d</a>；V3/V4 试玩台：<a href="/?mode=v3">/?mode=v3</a>。</p>
+        {DEV_LINKS && <p className="v4-note">开发试玩台（进度不与正式旅程互通）：<a href="/?mode=3d">/?mode=3d</a> · <a href="/?mode=v3">/?mode=v3</a> · <a href="/?mode=world">/?mode=world</a>。</p>}
       </ScreenShell>
     );
   }
@@ -411,7 +409,7 @@ export default function GameEntry() {
         ))}
         <h3 className="v4-sub">本次更新内容</h3>
         <ul className="v4-list">{RELEASE_NOTES.map((l, i) => <li key={i}>{l}</li>)}</ul>
-        <div className="v4-actions"><button onClick={() => setScreen("devpanel")}>打开开发者更新面板</button></div>
+        {DEV_LINKS && <div className="v4-actions"><button onClick={() => setScreen("devpanel")}>打开开发者更新面板</button></div>}
       </ScreenShell>
     );
   }
@@ -537,10 +535,11 @@ export default function GameEntry() {
               {NEW_YORK_VENUES.map((v) => {
                 const open = venueIsOpen(v, data.free.timeOfDay);
                 const hidden = v.type === "hidden" && !data.free.hiddenPlaces.includes(v.id);
+                const dayLocked = (v.id === "brooklyn_studio" && data.unlock.currentDay < 2) || (v.id === "screening_room" && data.unlock.currentDay < 3);
                 return (
-                  <button key={v.id} className={data.free.venueId === v.id ? "active" : ""} disabled={!open || hidden}
+                  <button key={v.id} className={data.free.venueId === v.id ? "active" : ""} disabled={!open || hidden || dayLocked}
                     onClick={() => applyFree(enterVenue(data.free, v.id))}>
-                    <strong>{v.name}</strong><small>{hidden ? "尚未发现" : open ? `开放 ${v.openHours.join("/")}` : "当前时段不开放"}</small><span>{v.description}</span>
+                    <strong>{v.name}</strong><small>{hidden ? "尚未发现" : dayLocked ? "剧情推进后开放" : open ? `开放 ${v.openHours.join("/")}` : "当前时段不开放"}</small><span>{v.description}</span>
                   </button>
                 );
               })}
@@ -708,8 +707,8 @@ export default function GameEntry() {
                 </div>;
               })}
             </div>
-            <div className="v4-actions"><button onClick={() => { setScreen("settings"); }}>游戏设置</button><button onClick={() => setScreen("devpanel")}>开发者更新面板</button><button onClick={() => setScreen("menu")}>返回主菜单</button></div>
-            <p className="v4-note">返回主菜单不会丢失进度：自动存档与手动槽均写入本机浏览器存储。<a href="/?mode=3d">原 3D 基线 ↗</a> · <a href="/?mode=v3">V3/V4 试玩台 ↗</a></p>
+            <div className="v4-actions"><button onClick={() => { setScreen("settings"); }}>游戏设置</button>{DEV_LINKS && <button onClick={() => setScreen("devpanel")}>开发者更新面板</button>}<button onClick={() => setScreen("menu")}>返回主菜单</button></div>
+            <p className="v4-note">返回主菜单不会丢失进度：自动存档与手动槽均写入本机浏览器存储。{DEV_LINKS && <>开发试玩台：<a href="/?mode=3d">原 3D 基线 ↗</a> · <a href="/?mode=v3">V3 ↗</a></>}</p>
           </div>
         );
     }
@@ -749,9 +748,9 @@ export default function GameEntry() {
             <p className="v4-hint">{intro.note}</p>
             {effects.length > 0 && <div className="v4-effects">本次效果：{effects.join(" · ")}</div>}
             <div className="v4-actions">
-              {data.intro.step === 0 && <button className="primary" onClick={() => setData({ ...data, intro: { ...data.intro, step: 1, metLeadId: "davis" } })}>继续 · 认识第一位角色</button>}
-              {data.intro.step === 1 && <button className="primary" onClick={() => setData({ ...data, intro: { ...data.intro, step: 2 } })}>继续 · 前往 DUMBO 独立书店</button>}
-              {data.intro.step === 2 && <button className="primary" onClick={doIntroInteract}>进入书店并打招呼（真实互动）</button>}
+              {data.intro.step === 0 && <button className="primary" onClick={() => setData({ ...data, intro: { ...data.intro, step: 1 } })}>继续 · 安顿下来</button>}
+              {data.intro.step === 1 && <button className="primary" onClick={() => setData({ ...data, intro: { ...data.intro, step: 2 } })}>继续 · 前往时代广场</button>}
+              {data.intro.step === 2 && <button className="primary" onClick={doIntroInteract}>走近拍摄现场打招呼（真实互动）</button>}
               {data.intro.step === 3 && firstDayScene().choices.map((c, i) => <button key={i} onClick={() => doIntroChoice(i)}>{c.text}<small>{c.preview}</small></button>)}
               {data.intro.step === 4 && <>
                 {!data.intro.firstStamp && <button onClick={doIntroExplore}>在高架公园观察，盖下第一枚印章</button>}
@@ -763,7 +762,7 @@ export default function GameEntry() {
       )}
 
       <nav className="v4-dock">
-        {PANELS.map(([id, label]) => <button key={id} className={panel === id ? "active" : ""} onClick={() => setPanel(id)}>{label}</button>)}
+        {PANELS.map(([id, label]) => <button key={id} disabled={!data.intro.completed && id !== "story"} className={panel === id ? "active" : ""} onClick={() => setPanel(id)}>{label}</button>)}
       </nav>
 
       <main className="v4-content">
@@ -806,7 +805,7 @@ function ScreenShell({ title, subtitle, onBack, children }: {
         {children}
         <div className="v4-screen-foot">
           {onBack && <button onClick={onBack}>返回主菜单</button>}
-          <a href="/?mode=3d">原 3D Day 1 基线 ↗</a>
+          {DEV_LINKS && <a href="/?mode=3d">开发试玩台 · 原 3D 基线 ↗</a>}
         </div>
       </div>
     </div>

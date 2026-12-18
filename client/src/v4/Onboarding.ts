@@ -3,8 +3,8 @@ import { recordEarlyRelationship } from "./StoryFlow";
  * 新游戏流程 / Day 1 开场（任务 3）
  *
  * 五步流程全部落在真实引擎上：
- * 抵达纽约 → 认识第一位角色（历史档案）→ 进入场所并与 NPC 真实互动（好感度 +2、发现隐藏地点）
- * → 做出第一项剧情选择（历史选项与数值）→ 获得第一枚护照印章。
+ * 抵达纽约安顿 → 时代广场初遇 Davis（唯一初遇线）→ 做出第一项剧情选择
+ * （历史选项与数值）→ 获得第一枚护照印章。DUMBO 书店是探索/约会地点，不再承担初遇。
  * 开场叙述文本明确标注为 V4.0 新设计，剧情选项与角色数据标注为历史恢复。
  */
 
@@ -19,7 +19,7 @@ import { leadLabel } from "./GameView";
 
 export const INTRO_STEP_TITLES = [
   "抵达纽约",
-  "认识第一位角色",
+  "安顿下来",
   "第一段互动",
   "第一项剧情选择",
   "第一枚护照印章",
@@ -57,24 +57,23 @@ export function introStepContent(step: number, data: GameData): IntroContent {
       };
     case 1:
       return {
-        title: `认识第一位角色 · ${FIRST_LEAD.localizedName}`,
+        title: "安顿下来 · Heartline 酒店",
         paragraphs: [
-          `${FIRST_LEAD.localizedName}（${FIRST_LEAD.englishName}），${FIRST_LEAD.age} 岁，${FIRST_LEAD.country} · ${FIRST_LEAD.city}，${FIRST_LEAD.occupation}。`,
-          `他在 Day 1 首次登场，路线主题是「${FIRST_LEAD.routeTheme}」；登场日为 ${FIRST_LEAD.timelineDays.map((d) => `Day ${d}`).join(" · ")}。`,
-          getLore("davis") ? `语言风格：${getLore("davis")!.speechStyle}` : "",
-        ].filter(Boolean),
-        source: "restored",
-        note: "角色档案、语言风格与路线信息来自历史恢复数据；无逐角色外貌设定，不使用占位美术。",
+          "你在 Heartline 酒店办好入住，把行李放进房间。护照的第一页还空着，手机里只有旅程的汇合站提示。",
+          "傍晚的时代广场有拍摄现场的灯光。你决定先去街上走走——这座城市的第一句话，要当面听。",
+        ],
+        source: "new-design",
+        note: "安顿叙述为新设计；初遇地点与历史档案 firstMeeting 一致（时代广场拍摄现场）。",
       };
     case 2:
       return {
-        title: "第一段互动 · DUMBO 独立书店",
+        title: "第一段互动 · 时代广场初遇",
         paragraphs: [
-          "午后你走进桥下的小书店。纪录片画册和居民口述史放在同一张旧木桌上，门外列车震动从砖墙传进来。",
-          "有人正在翻一本没有署名的社区影像集。这是你在这段旅程里的第一次对话，也会真实写入好感度与探索记录。",
+          "傍晚你走到时代广场，拍摄现场的灯还亮着，人流在广告屏下缓慢移动。",
+          "一位纪录片导演把镜头先转向自己，问你是否愿意被记录。这是你在这段旅程里的第一次对话，也会真实写入好感度与探索记录。",
         ],
         source: "restored",
-        note: "地点文本来自历史探索数据；互动由自由探索引擎实际执行。",
+        note: "初遇地点来自历史档案 firstMeeting；互动由自由探索引擎实际执行。DUMBO 书店留作之后的探索/约会地点。",
       };
     case 3:
       return {
@@ -119,14 +118,15 @@ export function applyIntroInteraction(data: GameData): IntroResult {
   let unlock = data.unlock;
   const t = advanceTime(free);
   free = t.state; lines.push(t.message);
-  if (t.state.timeOfDay !== "afternoon") {
+  while (free.timeOfDay !== "evening") {
     const t2 = advanceTime(free); free = t2.state; lines.push(t2.message);
+    if (free.timeOfDay === "morning") break;
   }
-  const v = enterVenue(free, "dumbo_bookstore");
+  const v = enterVenue(free, "times_square");
   free = v.state; if (v.unlockDelta) unlock = syncUnlock(unlock, v.unlockDelta);
   lines.push(v.message);
   if (!v.ok) return { ok: false, data: { ...data, free, unlock }, lines, message: v.message };
-  const n = talkToNpc(free, "davis_encounter");
+  const n = talkToNpc(free, "davis_times_square");
   free = n.state; if (n.unlockDelta) unlock = syncUnlock(unlock, n.unlockDelta);
   lines.push(n.message);
   const intro = { ...data.intro, step: 3, metLeadId: "davis" };
@@ -169,7 +169,10 @@ export function grantFirstStampByExploring(data: GameData): IntroResult {
   };
 }
 
-/** 结束开场进入主界面；不伪造印章，未收集时如实保留空护照。 */
+/** 结束开场进入主界面；补发与其它九城一致的「纽约 · 到访」章（真实抵达记录）。 */
 export function finishIntro(data: GameData): GameData {
-  return { ...data, intro: { ...data.intro, step: INTRO_STEP_COUNT, completed: true } };
+  const stamp = "纽约 · 到访";
+  const free = data.free.stamps.includes(stamp) ? data.free : { ...data.free, stamps: [...data.free.stamps, stamp] };
+  const unlock = data.unlock.stamps.includes(stamp) ? data.unlock : { ...data.unlock, stamps: [...data.unlock.stamps, stamp] };
+  return { ...data, free, unlock, intro: { ...data.intro, step: INTRO_STEP_COUNT, completed: true } };
 }

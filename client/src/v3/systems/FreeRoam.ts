@@ -127,8 +127,10 @@ export function talkToNpc(s: FreeRoamState, npcId: string): ActionResult {
   const alreadyTalked = s.npcTalks.includes(npcId);
   let next: FreeRoamState = { ...s, npcTalks: alreadyTalked ? s.npcTalks : [...s.npcTalks, npcId] };
   let suffix = alreadyTalked ? "（已经聊过）" : "";
-  // Davis 书店偶遇的好感/隐藏地点只发一次，重复对话不再刷数值或切换同行者。
-  if (npc.id === "davis_encounter" && !alreadyTalked) {
+  // Davis 初遇/偶遇的好感/隐藏地点只发一次（时代广场与书店共用一次），
+  // 重复对话不再刷数值或切换同行者。
+  const davisAlreadyMet = s.npcTalks.includes("davis_encounter") || s.npcTalks.includes("davis_times_square");
+  if ((npc.id === "davis_encounter" || npc.id === "davis_times_square") && !davisAlreadyMet) {
     const value = (next.affinity.davis ?? 0) + 2;
     next = { ...next, activeLeadId: "davis", affinity: { ...next.affinity, davis: value } };
     delta.affinity = { davis: value };

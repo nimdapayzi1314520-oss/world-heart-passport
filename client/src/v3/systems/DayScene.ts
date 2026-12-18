@@ -80,12 +80,12 @@ export function buildDayScenes(day: number): readonly DayScene[] {
     const special = SPECIAL_SCENES[`${day}:${leadId}:${type}`];
     // Day7 Davis B 的恢复文本是远程通话，不要求玩家身在纽约。
     const remote = special?.remote ?? (day === 7 && leadId === "davis" && type === "B");
-    const convergence = type === "B" && day >= SINGAPORE_START_DAY ? lead?.convergence : undefined;
+    const convergence = (type === "B" || type === "R") && day >= SINGAPORE_START_DAY ? lead?.convergence : undefined;
     // 汇合交代（new-design 前缀）：Day20 首场先共享交代，逐人再交代来新加坡的原因；
     // 历史 B 主题文本逐字保留在前缀之后，不改动 restored themes。
-    const prefix = convergence
+    const prefix = `${special?.prefix ? `${special.prefix}\n` : ""}${convergence
       ? `${day === SINGAPORE_START_DAY && index === 0 ? `${CONVERGENCE_INTRO}\n` : ""}${convergence.reason}\n`
-      : "";
+      : ""}`;
     return {
       id: mainEventId(day, leadId, type),
       day, leadId, type,

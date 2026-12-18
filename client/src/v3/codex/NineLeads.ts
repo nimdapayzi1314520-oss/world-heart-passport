@@ -148,7 +148,7 @@ export const NINE_LEADS: readonly LeadProfile[] = [
       "守护责任压缩了关系时间", "确认排他也保留求助权", "他再次试图独自承担风险", "把“我需要你”写进返程计划",
     ],
     timelineDays: [4, 5, 20], profileSource: "restored",
-    convergence: { reason: "他受邀参加区域野外救援交流，培训间隙赶来汇合站与你碰面。", venue: "新加坡 · 滨海花园空中步道", source: "new-design" },
+    convergence: { reason: "他受邀参加区域野外救援交流，培训间隙赶来汇合站与你碰面。", venue: "新加坡 · 转运站", source: "new-design" },
     visual: { status: "missing", note: "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
       newDesign: newVisual("european", "宽肩厚背，体格强壮", "被风吹乱的浅棕短发", "眉眼温和、鼻梁挺直、晒痕明显", "防水冲锋衣＋抓绒内胆＋登山靴", "可靠、慢热，习惯把别人先安置好", "说话前会先扫一眼天气和出口") },
   },

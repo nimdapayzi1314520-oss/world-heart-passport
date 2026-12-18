@@ -94,18 +94,26 @@ export interface SpecialSceneDef {
   location: string;
   period: string;
   text?: string;
+  /** new-design 进场/过渡前缀，拼在 restored 主题文本之前，不吞原文。 */
+  prefix?: string;
   remote?: boolean;
   numeric: boolean;
   source: "new-design";
 }
 
 export const SPECIAL_SCENES: Readonly<Record<string, SpecialSceneDef>> = {
-  // Day2 Davis C 地点覆盖：DUMBO 独立纪录片工作室（主题文本仍为历史恢复）。
-  "2:davis:C": { location: "美国 · 纽约 · 布鲁克林独立纪录片工作室", period: "下午", numeric: true, source: "new-design" },
+  // Day1 Davis M 初遇正史：时代广场拍摄现场（与 lore firstMeeting 一致）；
+  // DUMBO 书店降为探索/约会地点，不再是第二套初遇。
+  "1:davis:M": { location: "美国 · 纽约 · 时代广场拍摄现场", period: "傍晚", numeric: true, source: "new-design",
+    prefix: "航班落地后你在 Heartline 酒店安顿下来，傍晚走到时代广场。拍摄现场的灯还亮着，一个人把镜头先转向自己，问你是否愿意被记录。" },
+  // Day2 Davis C 地点覆盖：布鲁克林独立纪录片工作室（主题文本仍为历史恢复）。
+  "2:davis:C": { location: "美国 · 纽约 · 布鲁克林独立纪录片工作室", period: "下午", numeric: true, source: "new-design",
+    prefix: "第二天下午，你按 Davis 留的地址找到布鲁克林的工作室。素材墙上贴着昨天时代广场的分镜，他把一段牵涉他人的真实素材推到你面前。" },
   // Day3 启程过渡场：曼哈顿试映室，零数值零旗标零印章。
   "3:davis:T": {
     id: "nine_day3_davis_departure",
     location: "美国 · 纽约 · 曼哈顿试映室", period: "上午", numeric: false, source: "new-design",
+    prefix: "第三天上午退房后，你拖着行李来到曼哈顿试映室；下午的航班已经订好，下一站是温哥华的山海。",
     text: "试映室的灯亮起来时，Davis 把昨天的素材停在最后一帧。他问你愿不愿意在离开纽约前，亲口说一句这段旅程接下来想去哪里。屏幕上没有字幕，只有你们两个人的倒影。",
   },
   // Day20 Davis 新加坡汇合场：零数值零旗标零印章，Day7 远程仍是唯一数值 B。
@@ -118,7 +126,23 @@ export const SPECIAL_SCENES: Readonly<Record<string, SpecialSceneDef>> = {
 
 /** Day20 首场前的共享汇合交代（new-design），逐人原因见 LeadProfile.convergence。 */
 export const CONVERGENCE_INTRO =
-  "护照旅程的汇合站设在新加坡：九位同行者各自因工作交流、演出、培训或转机，在三天内陆续抵达这座城市。你们不再是隔着时差的联系人，而是要在同一座城市里把话说完的人。";
+  "你收到护照旅程的汇合邀请：汇合站设在新加坡，九位同行者各自因工作交流、演出、培训或转机，在三天内陆续抵达这座城市。你们不再是隔着时差的联系人，而是要在同一座城市里把话说完的人。";
+
+/**
+ * 跨城过渡文案（new-design）：每城抵达时由行程系统呈现，
+ * 交代上一城告别、航班/时差与为何来到下一城，不新增场景、不改印章逻辑。
+ */
+export const CITY_TRANSITIONS: Readonly<Record<string, string>> = {
+  vancouver: "离开纽约的航班在夜里跨过大陆，你在温哥华清晨落地。护照下一页指向山海之间——这里有人常年在救援线上确认每个人的安全。",
+  rio: "从温哥华南下的长途航班把时差拉得很长，里约的鼓声在午后迎上来。这一站不赶时间，先听完一整段节拍再说。",
+  tokyo: "跨过太平洋的航班让你在东京的下午醒来。剧场后台很安静，这一站要听见面具之外的呼吸。",
+  seoul: "短途航班落地首尔，训练中心的灯还亮着。这一站有人把失败停在屏幕上，等你一起复盘。",
+  geneva: "飞往日内瓦的航班准点得像钟表。湖畔的钟声里，这一站要谈时间该怎么被对待。",
+  dublin: "抵达都柏林时天色已晚，酒吧楼上的音乐室还留着一盏灯。这一站有一首歌只唱给一个人听。",
+  barcelona: "从都柏林飞往巴塞罗那，旧城的清晨没有掌声。这一站要看舞台之外的人。",
+  copenhagen: "北上的航班落在哥本哈根的港湾边。这一站的平面图上，有人为临时起意留了空白。",
+  singapore_city: "飞往新加坡的航班穿过夜色，汇合站的提示光已经亮起。九个人将在三天里陆续抵达同一座城市。",
+};
 
 export interface RouteDay {
   day: number; title: string; source: "restored";
@@ -324,7 +348,8 @@ export const NEW_YORK_VENUES: readonly Venue[] = [
   { id: "hudson_gym", name: "哈德逊河公园健身区", type: "gym", cityId: "new_york", description: "健身及运动互动副本入口。", openHours: ["morning", "afternoon"], source: "new-design" },
   { id: "midtown_mall", name: "中城商场", type: "mall", cityId: "new_york", description: "旅行纪念品、美食探索与兼职机会。", openHours: ["afternoon", "evening"], source: "new-design" },
   { id: "high_line", name: "高架公园旧轨道", type: "landmark", cityId: "new_york", description: "历史探索地点，拍照打卡与城市寻宝节点。", openHours: ["morning", "afternoon", "evening"], source: "new-design" },
-  { id: "dumbo_bookstore", name: "DUMBO 独立书店", type: "landmark", cityId: "new_york", description: "Davis 偶遇地点，也是隐藏恋爱剧情入口。", openHours: ["afternoon", "evening"], source: "new-design" },
+  { id: "times_square", name: "时代广场拍摄现场", type: "landmark", cityId: "new_york", description: "Day 1 与 Davis 初遇的地方；拍摄灯与人流之间，他先问你是否愿意被记录。", openHours: ["afternoon", "evening", "night"], source: "new-design" },
+  { id: "dumbo_bookstore", name: "DUMBO 独立书店", type: "landmark", cityId: "new_york", description: "探索与约会地点，也是隐藏恋爱剧情入口。", openHours: ["afternoon", "evening"], source: "new-design" },
   { id: "rooftop_hidden", name: "无标识天台", type: "hidden", cityId: "new_york", description: "满足隐藏条件后才出现的观景地点。", openHours: ["night"], source: "new-design" },
   { id: "brooklyn_studio", name: "布鲁克林独立纪录片工作室", type: "studio", cityId: "new_york", description: "Davis 的剪辑工作室，Day 2 冲突场发生地；素材墙与旧木桌并排。", openHours: ["morning", "afternoon", "evening"], source: "new-design" },
   { id: "screening_room", name: "曼哈顿试映室", type: "studio", cityId: "new_york", description: "Day 3 启程过渡场：离开纽约前的小型试映与告别。", openHours: ["morning", "afternoon", "evening"], source: "new-design" },
@@ -336,6 +361,7 @@ export const NEW_YORK_NPCS: readonly Npc[] = [
   { id: "bookseller", name: "书店店员", role: "店员", cityId: "new_york", venueId: "dumbo_bookstore", line: "今天到了一批没有署名的社区影像集。", source: "new-design" },
   { id: "trainer", name: "公园健身教练", role: "教练", cityId: "new_york", venueId: "hudson_gym", line: "先热身，再决定今天要练到哪里。", source: "new-design" },
   { id: "davis_encounter", name: "Davis", role: "九位男主之一", cityId: "new_york", venueId: "dumbo_bookstore", line: "这里最好的部分是没有人逼故事变得完整。", source: "new-design" },
+  { id: "davis_times_square", name: "Davis", role: "九位男主之一", cityId: "new_york", venueId: "times_square", line: "先问一句：你愿意被记录吗？不愿意的话，我就把镜头转向自己。", source: "new-design" },
 ];
 
 export function exploreDataForCity(cityId: string): CityExploreData | undefined {

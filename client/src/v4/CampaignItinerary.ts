@@ -1,4 +1,4 @@
-import { CITIES, EARLY_END_DAY, FINAL_DAY, LOCK_DAY, ROUTE_END_DAY, ROUTE_START_DAY, SINGAPORE_START_DAY } from "../v3/codex/WorldAtlas";
+import { CITIES, CITY_TRANSITIONS, EARLY_END_DAY, FINAL_DAY, LOCK_DAY, ROUTE_END_DAY, ROUTE_START_DAY, SINGAPORE_START_DAY } from "../v3/codex/WorldAtlas";
 import { getLead } from "../v3/codex/NineLeads";
 import { applyDayChoice, buildDayScenes } from "../v3/systems/DayScene";
 import { syncUnlock } from "../v3/systems/FreeRoam";
@@ -47,8 +47,8 @@ export function travelToNextStory(data: GameData) {
   const transition = day === ROUTE_START_DAY && data.rel.lockedLeadId
     ? `回程航班落地${destination.cityName}，路线段从这里继续。`
     : day === FINAL_DAY
-      ? "回到新加坡的最终门站，护照翻到最后一页。"
-      : `主线行程已抵达${destination.cityName}，护照记录了这次到访。`;
+      ? (data.free.cityId === "singapore_city" ? "你留在新加坡的最终门站，护照翻到最后一页。" : "回到新加坡的最终门站，护照翻到最后一页。")
+      : (CITY_TRANSITIONS[destination.cityId] ?? `主线行程已抵达${destination.cityName}，护照记录了这次到访。`);
   return { ok: true, data: { ...data, free, unlock: syncUnlock(data.unlock, { stamps: [stamp], exploredCities: [destination.cityId] }) },
     message: transition };
 }
