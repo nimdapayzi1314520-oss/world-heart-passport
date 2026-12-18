@@ -113,7 +113,8 @@ export function applyDayChoice(scene: DayScene, choiceIndex: number, unlock: Unl
     addAffinity(values.T);
     // 报告关系层实际写入的好感/信任；C 无存储字段，不再宣称。
     lines.push(`好感 +${values.A} / 信任 +${values.T}`);
-    if (choice.quality === "positive") {
+    // gg 2026-12-18 拍板：steady 与 positive 一样获得正向核心旗标（与关系层一致）。
+    {
       const index = scene.type === "M" ? 0 : scene.type === "C" ? 1 : 2;
       const flag = lead.keyFlags.positive[index];
       nextUnlock = { ...nextUnlock, hiddenEvents: [...nextUnlock.hiddenEvents, `flag_${flag}`] };

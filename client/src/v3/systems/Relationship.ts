@@ -3,7 +3,7 @@
  *
  * 历史恢复部分（restored）：
  *   - 结局优先级 he → memory_burn → be → single_he → ne → 默认 ne（js/data/endings.js）
- *   - HE 门槛 A55/T65/C50/S45/I50（js/core/build-config.js）
+ *   - HE 门槛历史 A55/T65/C50/S45/I50（js/core/build-config.js）；gg 2026-12-18 下调为 A45/T55，见 HE_*_THRESHOLD
  *   - 每位男主的三枚正向核心旗标、三枚负向旗标、boundaryBrokenCount ≤ 0（nineNationsCharacters）
  *   - 锁线旗标 nine_day21_done / single_route、最终旗标 final_commit / final_part / final_self
  * V4.0 新设计部分（new-design，不冒充历史）：
@@ -100,7 +100,7 @@ export function lockRequirementSummary(s: RelationshipState, leadId: string): st
   const gaps: string[] = [];
   if (r.affinity < LOCK_AFFINITY_THRESHOLD) gaps.push(`好感还差 ${LOCK_AFFINITY_THRESHOLD - r.affinity}`);
   if (r.trust < LOCK_TRUST_THRESHOLD) gaps.push(`信任还差 ${LOCK_TRUST_THRESHOLD - r.trust}`);
-  if (!lead.keyFlags.positive.some((f) => r.positiveFlags.includes(f))) gaps.push("缺少正向核心旗标（主线主动靠近可得）");
+  if (!lead.keyFlags.positive.some((f) => r.positiveFlags.includes(f))) gaps.push("缺少正向核心旗标（主线认真回应可得）");
   if (r.boundaryBrokenCount > 0) gaps.push("存在越界记录");
   return gaps.length === 0 ? `${base} · 已满足锁线条件` : `${base} · ${gaps.join("、")}，约会可提升好感与信任`;
 }
@@ -163,8 +163,20 @@ const ENDING_META: Record<EndingId, { name: string; description: string }> = {
 };
 
 /**
- * 结局判定：严格沿用历史优先级，不为了让某条路线"看起来完整"而放宽门槛。
- * HE 需：锁线角色 + affinity≥55 + trust≥65 + 三枚正向核心旗标 + boundary=0 + 无 final_part / exclusivity_paused / memory_burn + final_commit。
+ * HE 数值门槛（gg 2026-12-18 拍板下调，取代历史 A55/T65）：
+ * 稳妥路径模拟——主线全 steady（好感 10/信任 16）+ 2 次约会 + D 事件 steady
+ * + 路线段 7 clear/1 pause = 好感 51/信任 63；旧门槛 55/65 使该路径数值上
+ * 不可达（全 positive + 1 次约会也只有 55/64）。新门槛 45/55 使认真路径
+ * （含多次 steady、约会 ≤2 次）可达且留余量，pause-到底（好感约 41）仍达不到。
+ * 三枚正向核心旗标、边界 0、排他未暂缓等其他条件不变；steady 已与 positive
+ * 一样获得正向核心旗标（见 StoryFlow.recordEarlyRelationship）。
+ */
+export const HE_AFFINITY_THRESHOLD = 45;
+export const HE_TRUST_THRESHOLD = 55;
+
+/**
+ * 结局判定：严格沿用历史优先级。
+ * HE 需：锁线角色 + affinity≥45 + trust≥55 + 三枚正向核心旗标 + boundary=0 + 无 final_part / exclusivity_paused / memory_burn + final_commit。
  */
 export function resolveEnding(s: RelationshipState): EndingResult {
   const single = s.flags.includes("single_route") || s.flags.includes("final_self");
@@ -184,8 +196,8 @@ export function resolveEnding(s: RelationshipState): EndingResult {
   const paused = flags.includes("exclusivity_paused") || r.pivotalChoices.includes("exclusivity_paused");
 
   if (charId && lead && !single) {
-    if (flags.includes("final_commit") && r.affinity >= 55 && r.trust >= 65 && hasAllPositive && r.boundaryBrokenCount === 0 && !flags.includes("final_part") && !paused) {
-      return base("he", `affinity ${r.affinity}/55 · trust ${r.trust}/65 · 三枚正向旗标 · 边界 0 · final_commit`);
+    if (flags.includes("final_commit") && r.affinity >= HE_AFFINITY_THRESHOLD && r.trust >= HE_TRUST_THRESHOLD && hasAllPositive && r.boundaryBrokenCount === 0 && !flags.includes("final_part") && !paused) {
+      return base("he", `affinity ${r.affinity}/${HE_AFFINITY_THRESHOLD} · trust ${r.trust}/${HE_TRUST_THRESHOLD} · 三枚正向旗标 · 边界 0 · final_commit`);
     }
     if (hasNegative || r.boundaryBrokenCount >= 2 || flags.includes("final_part")) {
       return base("be", `负向旗标 ${r.negativeFlags.length}/3 · 越界 ${r.boundaryBrokenCount} · final_part=${flags.includes("final_part")}`);
@@ -233,5 +245,5 @@ export function validateRelationshipState(input: unknown): { ok: boolean; state:
 
 export const RELATIONSHIP_SOURCE = {
   restored: ["结局优先级与五类结局 id", "三枚正向/负向核心旗标", "boundaryBrokenCount", "final_commit / final_part / final_self", "nine_day21_done / single_route"],
-  "new-design": ["信任度 trust", "关系阶段细化", "人物记忆", "约会计数", "独行好结局 5 段阈值", "锁线门槛的 trust 映射"],
+  "new-design": ["信任度 trust", "关系阶段细化", "人物记忆", "约会计数", "独行好结局 5 段阈值", "锁线门槛的 trust 映射", "gg 2026-12-18 下调锁线/HE 门槛、steady 获得正向核心旗标"],
 } as const;

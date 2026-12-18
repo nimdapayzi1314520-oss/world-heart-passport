@@ -14,7 +14,9 @@ export function recordEarlyRelationship(rel: RelationshipState, scene: DayScene,
   return adjustRelation(rel, scene.leadId, {
     affinity: steady ? Math.max(2, affinity - 2) : affinity,
     trust: steady ? Math.max(3, trust - 2) : trust,
-    positiveFlag: steady ? undefined : getLead(scene.leadId)?.keyFlags.positive[index],
+    // gg 2026-12-18 拍板：稳妥（先倾听、给空间）与主动靠近一样是认真对待，
+    // 同样获得正向核心旗标，不再永久封死锁线与 HE；distant 仍无旗标。
+    positiveFlag: getLead(scene.leadId)?.keyFlags.positive[index],
     memory: scene.text,
     stage: scene.type === "M" ? "familiar" : scene.type === "C" ? "close" : "romantic",
   });

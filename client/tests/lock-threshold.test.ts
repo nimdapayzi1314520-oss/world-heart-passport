@@ -56,15 +56,14 @@ describe("锁线门槛（gg 2026-12-18 降低：好感 24 / 信任 28）", () =>
     expect(canLockRoute(rel, id).ok).toBe(false);
   });
 
-  it("主线全 steady 数值可补但无正向旗标，仍不能锁线（旗标条件不变）", () => {
+  it("主线全 steady 同样获得正向旗标，约会补数值后可锁线（gg 2026-12-18 稳妥也能好结局）", () => {
     let rel = mainline("mikkel", 1);
+    expect(rel.leads.mikkel.positiveFlags).toHaveLength(3);
     rel = adjustRelation(rel, "mikkel", { ...DATE_SHARE, date: true });
     rel = adjustRelation(rel, "mikkel", { ...DATE_SHARE, date: true });
     expect(rel.leads.mikkel.affinity).toBeGreaterThanOrEqual(LOCK_AFFINITY_THRESHOLD);
     expect(rel.leads.mikkel.trust).toBeGreaterThanOrEqual(LOCK_TRUST_THRESHOLD);
-    const check = canLockRoute(rel, "mikkel");
-    expect(check.ok).toBe(false);
-    expect(check.reason).toContain("正向核心旗标");
+    expect(canLockRoute(rel, "mikkel").ok).toBe(true);
   });
 
   it("未达标原因与锁线选项明示门槛和差距", () => {
