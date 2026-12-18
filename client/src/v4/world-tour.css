@@ -10,3 +10,8 @@
 .world-tour-pad button{height:2.8rem;touch-action:none}.world-tour-pad button:first-child{grid-column:2}.world-tour-pad span{display:none}
 .world-tour-rotate{display:none}
 @media(max-aspect-ratio:1/1){.world-tour-rotate{display:grid;position:absolute;inset:0;place-items:center;padding:2rem;text-align:center;background:#101e2bf2;font-size:1.1rem}}
+.world-tour header{padding-top:calc(.7rem + env(safe-area-inset-top));padding-left:calc(1rem + env(safe-area-inset-left));padding-right:calc(1rem + env(safe-area-inset-right))}
+.world-tour-pad{left:calc(1rem + env(safe-area-inset-left));bottom:calc(1rem + env(safe-area-inset-bottom))}
+.world-tour-details{right:calc(1rem + env(safe-area-inset-right));bottom:calc(1rem + env(safe-area-inset-bottom))}
+.world-tour-city{left:calc(1rem + env(safe-area-inset-left))}
+@media(orientation:landscape) and (max-height:500px){.world-tour-details{max-height:52dvh;overflow:auto}.world-tour-pad{grid-template-columns:repeat(3,2.6rem)}.world-tour-pad button{height:2.6rem;min-height:44px}}

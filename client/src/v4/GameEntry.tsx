@@ -40,14 +40,38 @@ import { phoneContact, replyToContact } from "./PhoneChat";
 import { exploreWorldPoint, worldVenueKey } from "./WorldExploreBridge";
 import { resolveEnding } from "../v3/systems/Relationship";
 import { showDevLinks } from "./EntryPolicy";
+import {
+  TEXT_SPEED_LABELS, TEXT_SPEED_MS, loadSoundSettings, loadTextSpeed,
+  saveSoundSettings, saveTextSpeed, type SoundSettings, type TextSpeed,
+} from "./PlayerSettings";
+import { SOUND_SOURCE_NOTE, ambienceForCity, soundEngine } from "./Sound";
+import {
+  buildCodex, buildEndingCollectionView, buildMemoryAlbum, buildPassportBook,
+  exportSaveBundle, importSaveBundle, loadEndingCollection, recordEnding,
+  type EndingRecord,
+} from "./Collection";
 
 const DEV_LINKS = typeof window !== "undefined" && showDevLinks(window.location.search);
 
-/** 剧情补写对白分段呈现（new-design）：旁白整段、角色对白带说话人，手机可读。 */
-function ScriptLines({ lines }: { lines: readonly { speaker: string; text: string }[] }) {
+/** 剧情补写对白分段呈现（new-design）：旁白整段、角色对白带说话人，手机可读。
+ *  按文字速度逐句呈现，点击可立即显示全部。 */
+function ScriptLines({ lines, textSpeed = "instant" }: { lines: readonly { speaker: string; text: string }[]; textSpeed?: TextSpeed }) {
+  const [shown, setShown] = useState(() => (TEXT_SPEED_MS[textSpeed] === 0 ? lines.length : 1));
+  useEffect(() => {
+    const ms = TEXT_SPEED_MS[textSpeed];
+    if (ms === 0) { setShown(lines.length); return; }
+    setShown(1);
+    const timer = setInterval(() => {
+      setShown((n) => {
+        if (n >= lines.length) { clearInterval(timer); return n; }
+        return n + 1;
+      });
+    }, ms);
+    return () => clearInterval(timer);
+  }, [lines, textSpeed]);
   return (
-    <div className="v4-script">
-      {lines.map((l, i) => l.speaker === "旁白"
+    <div className="v4-script" onClick={() => setShown(lines.length)} title="点击显示全部对白">
+      {lines.slice(0, shown).map((l, i) => l.speaker === "旁白"
         ? <p key={i} className="v4-script-narration">{l.text}</p>
         : <p key={i} className={l.speaker === "你" ? "v4-script-line self" : "v4-script-line"}><b>{l.speaker}</b><span>「{l.text}」</span></p>)}
     </div>
@@ -56,13 +80,14 @@ function ScriptLines({ lines }: { lines: readonly { speaker: string; text: strin
 
 const NineWorldTour = lazy(() => import("./NineWorldTour"));
 
-type Screen = "world" | "boot" | "menu" | "profile" | "game" | "slots" | "passport" | "settings" | "help" | "changelog" | "devpanel";
-type Panel = "story" | "interact" | "map" | "phone" | "passport" | "quest" | "relation" | "menu";
+type Screen = "world" | "boot" | "menu" | "profile" | "game" | "slots" | "passport" | "codex" | "album" | "endings" | "settings" | "help" | "changelog" | "devpanel";
+type Panel = "story" | "interact" | "map" | "phone" | "passport" | "codex" | "album" | "quest" | "relation" | "menu";
 
 const STORAGE: StorageLike | null = typeof window !== "undefined" ? window.localStorage : null;
 const PANELS: readonly (readonly [Panel, string])[] = [
   ["story", "剧情 · 对话"], ["interact", "人物互动"], ["map", "地图"], ["phone", "手机"],
-  ["passport", "护照 · 印章"], ["quest", "当前任务"], ["relation", "关系 · 结局"], ["menu", "游戏菜单"],
+  ["passport", "护照 · 印章"], ["codex", "人物图鉴"], ["album", "回忆相册"],
+  ["quest", "当前任务"], ["relation", "关系 · 结局"], ["menu", "游戏菜单"],
 ];
 
 export default function GameEntry() {
@@ -80,6 +105,10 @@ export default function GameEntry() {
   const [dateSession, setDateSession] = useState<DateSession | null>(null);
   const [profileName, setProfileName] = useState("");
   const [rollbackInfo, setRollbackInfo] = useState("");
+  const [soundSettings, setSoundSettings] = useState<SoundSettings>(() => loadSoundSettings(STORAGE));
+  const [textSpeed, setTextSpeed] = useState<TextSpeed>(() => loadTextSpeed(STORAGE));
+  const [endingCollection, setEndingCollection] = useState<EndingRecord[]>(() => loadEndingCollection(STORAGE));
+  const [bundleText, setBundleText] = useState("");
   // 刚创建档案/刚读入存档的数据不立即回写 autosave，避免覆盖已有自动存档。
   const autosaveSkipRef = useRef<GameData | null>(null);
 
@@ -119,6 +148,29 @@ export default function GameEntry() {
     if (r.ok) setSlots(listSlots(STORAGE));
   }, [data, screen, settings.autosave]);
 
+  // 声音：首次用户手势解锁（浏览器自动播放策略），城市切换换环境音，
+  // 对话/手机面板压低环境与音乐。
+  useEffect(() => {
+    const unlock = () => soundEngine.unlock(soundSettings);
+    window.addEventListener("pointerdown", unlock);
+    return () => window.removeEventListener("pointerdown", unlock);
+  }, [soundSettings]);
+  useEffect(() => { soundEngine.setCity(data.free.cityId); }, [data.free.cityId]);
+  useEffect(() => {
+    soundEngine.setDucked(screen === "game" && (panel === "story" || panel === "phone" || !data.intro.completed));
+  }, [screen, panel, data.intro.completed]);
+
+  // 结局结算后登记跨存档结局收集（幂等）。
+  useEffect(() => {
+    if (!STORAGE || !data.rel.endingLocked) return;
+    const r = recordEnding(STORAGE, data);
+    if (r.added) {
+      setEndingCollection(r.collection);
+      soundEngine.play("ending");
+      setToast("✓ 结局已收入结局收集，可在主菜单查看");
+    }
+  }, [data]);
+
   // The refreshed slot list is authoritative. A recovered boot snapshot must not
   // resurrect a slot that the player deleted after startup.
   const recent = useMemo(() => selectRecentSlot(slots), [slots]);
@@ -147,7 +199,7 @@ export default function GameEntry() {
   const saveTo = useCallback((id: string) => {
     if (!STORAGE) return;
     const r = writeSlot(STORAGE, id, data);
-    if (r.ok && r.slot) { refreshSlots(); notify(`✓ ${r.reason} · Day ${r.slot.day} · ${r.slot.cityName} · ${r.slot.route}`); }
+    if (r.ok && r.slot) { refreshSlots(); soundEngine.play("stamp"); notify(`✓ ${r.reason} · Day ${r.slot.day} · ${r.slot.cityName} · ${r.slot.route}`); }
     else notify(`✗ ${r.reason}`);
   }, [data, refreshSlots, notify]);
 
@@ -174,6 +226,36 @@ export default function GameEntry() {
     if (STORAGE) STORAGE.setItem(SHOW_SOURCE_KEY, v ? "on" : "off");
   }, []);
 
+  const updateSound = useCallback((next: SoundSettings) => {
+    setSoundSettings(next);
+    saveSoundSettings(STORAGE, next);
+    soundEngine.unlock(next);
+    soundEngine.updateSettings(next);
+  }, []);
+  const updateTextSpeed = useCallback((speed: TextSpeed) => {
+    setTextSpeed(speed);
+    saveTextSpeed(STORAGE, speed);
+  }, []);
+  const doExportBundle = useCallback(() => {
+    if (!STORAGE) return;
+    const r = exportSaveBundle(STORAGE);
+    setBundleText(r.text);
+    notify(r.slotCount > 0 ? `✓ 已导出 ${r.slotCount} 个存档槽，可复制或下载` : "○ 当前没有可导出的存档槽");
+  }, [notify]);
+  const doImportBundle = useCallback(() => {
+    if (!STORAGE) return;
+    const r = importSaveBundle(STORAGE, bundleText);
+    if (r.ok) { refreshSlots(); setEndingCollection(loadEndingCollection(STORAGE)); }
+    notify(`${r.ok ? "✓" : "✗"} ${r.reason}`);
+  }, [bundleText, refreshSlots, notify]);
+  const downloadBundle = useCallback(() => {
+    if (!bundleText) return;
+    const url = URL.createObjectURL(new Blob([bundleText], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "world-heart-passport-saves.json"; a.click();
+    URL.revokeObjectURL(url);
+  }, [bundleText]);
+
   // ---- 真实引擎动作 ----
   const applyFree = useCallback((r: ActionResult) => {
     setData((d) => ({ ...d, free: r.state, unlock: r.unlockDelta ? syncUnlock(d.unlock, r.unlockDelta) : d.unlock }));
@@ -182,13 +264,13 @@ export default function GameEntry() {
 
   const applyDay = useCallback((scene: ReturnType<typeof buildDayScenes>[number], choiceIndex: number) => {
     const r = chooseItineraryScene(data, scene.id, choiceIndex);
-    if (r.ok) { setData(r.data); setEffects(r.lines); }
+    if (r.ok) { setData(r.data); setEffects(r.lines); soundEngine.play("choice"); }
     notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
   }, [data, notify]);
 
   const applyLate = useCallback((scene: LateScene, choiceId: string) => {
     const r = chooseItineraryScene(data, scene.id, choiceId);
-    if (r.ok) { setData(r.data); setEffects(r.lines); }
+    if (r.ok) { setData(r.data); setEffects(r.lines); soundEngine.play("choice"); }
     notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
   }, [data, notify]);
 
@@ -243,7 +325,7 @@ export default function GameEntry() {
   };
   const replyToLead = (leadId: string, choiceId: string) => {
     const r = replyToContact(data, leadId, choiceId);
-    if (r.ok) setData(r.data);
+    if (r.ok) { setData(r.data); soundEngine.play("message"); }
     notify(r.message);
   };
 
@@ -251,6 +333,7 @@ export default function GameEntry() {
   if (screen === "boot") {
     return (
       <div className="v4-boot">
+        <RotateHint />
         <div className="v4-boot-sky" />
         <div className="v4-boot-card">
           <img className="v4-logo" src="/assets/brand/world-heart-passport-emblem.svg" alt="世界心动护照徽记" />
@@ -291,8 +374,11 @@ export default function GameEntry() {
           <button className="primary" onClick={startNewGame}>开始新旅程<small>创建档案并进入 Day 1 纽约开场</small></button>
           <button disabled={!recent} onClick={continueGame}>继续游戏<small>{recent ? slotSummary(recent) : "暂无存档"}</small></button>
           <button onClick={() => { refreshSlots(); setScreen("slots"); }}>选择存档<small>3 个手动槽 + 自动存档，可读取 / 删除</small></button>
-          <button onClick={() => setScreen("passport")}>我的护照<small>查看最近存档的印章、纪念品与照片</small></button>
-          <button onClick={() => setScreen("settings")}>游戏设置<small>自动存档、来源标注、版本迁移回退</small></button>
+          <button onClick={() => setScreen("passport")}>我的护照<small>十城印章页、纪念品与照片</small></button>
+          <button onClick={() => setScreen("codex")}>人物图鉴<small>九位男主档案，相遇后解锁</small></button>
+          <button onClick={() => setScreen("album")}>回忆相册<small>关键选择、人物记忆与独行记忆</small></button>
+          <button onClick={() => setScreen("endings")}>结局收集<small>已达成 {buildEndingCollectionView(endingCollection).unlockedCount} / 4 类结局（跨存档保留）</small></button>
+          <button onClick={() => setScreen("settings")}>游戏设置<small>声音、文字速度、自动存档、存档导出导入</small></button>
           <button onClick={() => setScreen("help")}>游戏说明<small>操作方式、真实功能与当前实现范围</small></button>
           <button onClick={() => setScreen("changelog")}>版本信息与更新记录<small>{GAME_VERSION} · {CHANNEL_LABEL[BUILD_CHANNEL]}</small></button>
           {DEV_LINKS && <button onClick={() => setScreen("devpanel")}>开发者更新面板<small>已完成 / 待开发模块、已知问题</small></button>}
@@ -362,11 +448,36 @@ export default function GameEntry() {
           <Stat label="玩家" value={source.playerName} /><Stat label="Day" value={`${source.unlock.currentDay} / ${DAY_COUNT}`} />
           <Stat label="城市" value={cityLabel(source.free.cityId)} /><Stat label="印章" value={`${stampCount(source)}`} />
         </div>
-        <Collect title="护照印章" items={Array.from(new Set([...source.free.stamps, ...source.unlock.stamps]))} />
+        <PassportBookView data={source} />
         <Collect title="旅行纪念品" items={[...source.free.souvenirs]} />
         <Collect title="拍照打卡" items={[...source.free.photos]} />
         <Collect title="隐藏成就" items={[...source.free.achievements]} />
         <Collect title="已完成主线" items={[...source.unlock.completedMain]} />
+      </ScreenShell>
+    );
+  }
+
+  // ============================ 人物图鉴 / 回忆相册 / 结局收集 ============================
+  if (screen === "codex") {
+    const source = recent?.data ?? data;
+    return (
+      <ScreenShell title="人物图鉴" subtitle={recent ? `来自最近存档 · ${slotSummary(recent)}` : "尚无存档，显示当前旅程状态"} onBack={() => setScreen("menu")}>
+        <CodexView data={source} />
+      </ScreenShell>
+    );
+  }
+  if (screen === "album") {
+    const source = recent?.data ?? data;
+    return (
+      <ScreenShell title="回忆相册" subtitle={recent ? `来自最近存档 · ${slotSummary(recent)}` : "尚无存档，显示当前旅程状态"} onBack={() => setScreen("menu")}>
+        <AlbumView data={source} />
+      </ScreenShell>
+    );
+  }
+  if (screen === "endings") {
+    return (
+      <ScreenShell title="结局收集" subtitle="跨存档保留在本机，达成新结局自动登记" onBack={() => setScreen("menu")}>
+        <EndingsView collection={endingCollection} />
       </ScreenShell>
     );
   }
@@ -377,7 +488,40 @@ export default function GameEntry() {
       <ScreenShell title="游戏设置" subtitle="所有开关都真实写入本机浏览器存储" onBack={() => setScreen("menu")}>
         <label className="v4-toggle"><input type="checkbox" checked={settings.autosave} onChange={(e) => setAutosave(e.target.checked)} /> 自动存档（每次状态变化写入自动存档槽）</label>
         <label className="v4-toggle"><input type="checkbox" checked={settings.showSource} onChange={(e) => setShowSource(e.target.checked)} /> 显示「历史恢复 / 新设计」来源标注</label>
-        <p className="v4-note">音效、音量、画质需要正式资产，当前不提供假开关。构建频道：{CHANNEL_LABEL[BUILD_CHANNEL]}（只读，由构建环境变量决定）。</p>
+        <h3 className="v4-sub">声音</h3>
+        <label className="v4-toggle"><input type="checkbox" checked={soundSettings.muted} onChange={(e) => updateSound({ ...soundSettings, muted: e.target.checked })} /> 全部静音</label>
+        <VolumeSlider label="城市环境音" value={soundSettings.ambient} disabled={soundSettings.muted}
+          onChange={(v) => updateSound({ ...soundSettings, ambient: v })} />
+        <VolumeSlider label="背景音乐" value={soundSettings.music} disabled={soundSettings.muted}
+          onChange={(v) => updateSound({ ...soundSettings, music: v })} />
+        <VolumeSlider label="界面 / 互动音效" value={soundSettings.sfx} disabled={soundSettings.muted}
+          onChange={(v) => updateSound({ ...soundSettings, sfx: v })} />
+        <p className="v4-note">当前城市氛围：{ambienceForCity(data.free.cityId).label}。{SOUND_SOURCE_NOTE}默认低音量，对话时环境与音乐自动压低。构建频道：{CHANNEL_LABEL[BUILD_CHANNEL]}（只读）。</p>
+        <h3 className="v4-sub">文字速度</h3>
+        <div className="v4-chips">
+          {(Object.keys(TEXT_SPEED_LABELS) as TextSpeed[]).map((speed) => (
+            <button key={speed} className={textSpeed === speed ? "active" : ""} onClick={() => updateTextSpeed(speed)}>
+              {TEXT_SPEED_LABELS[speed]}{textSpeed === speed ? " · 当前" : ""}
+            </button>
+          ))}
+        </div>
+        <h3 className="v4-sub">存档导出 / 导入</h3>
+        <p className="v4-note">导出全部存档槽与结局收集为 JSON，可复制保存或下载文件；导入时整包校验，损坏的包会被整包拒绝且不改动现有存档，导入前会自动备份。</p>
+        <div className="v4-actions">
+          <button onClick={doExportBundle}>导出存档包</button>
+          <button disabled={!bundleText} onClick={downloadBundle}>下载为文件</button>
+          <label className="v4-file-btn">从文件导入
+            <input type="file" accept="application/json,.json" hidden onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void file.text().then(setBundleText);
+              e.target.value = "";
+            }} />
+          </label>
+        </div>
+        <textarea className="v4-bundle" value={bundleText} rows={6} placeholder="导出的存档包会出现在这里；导入时把存档包内容粘贴到这里，再点「导入存档包」"
+          onChange={(e) => setBundleText(e.target.value)} />
+        <div className="v4-actions"><button className="primary" disabled={!bundleText.trim()} onClick={doImportBundle}>导入存档包</button></div>
+        <p className="v4-toast">{toast}</p>
         <h3 className="v4-sub">版本升级与回退</h3>
         <p className="v4-note">{boot?.upgrade?.reason ?? "本次启动未执行升级"}</p>
         <div className="v4-actions"><button onClick={rollback} disabled={!boot?.upgrade?.backupKey}>回退到升级前备份</button></div>
@@ -397,11 +541,13 @@ export default function GameEntry() {
           <li><b>剧情 · 对话</b>：Day1–22 剧情选项、Day23–32 路线场景、推进章节。</li>
           <li><b>人物互动</b>：场所进入、NPC 对话、时段、休息、随机事件、拍照、历史探索地点与支线。</li>
           <li><b>地图</b>：十座城市资料与快速旅行（需已解锁且资金 ≥15）。</li>
-          <li><b>手机</b>：九位男主真实关系数据；聊天功能待开发，不提供假按钮。</li>
+          <li><b>手机</b>：九位男主关系数据、三阶段旅途消息与约会邀请。</li>
+          <li><b>人物图鉴 / 回忆相册</b>：相遇后解锁档案；关键选择、记忆与结局收集跨存档保留。</li>
+          <li><b>声音</b>：十城程序合成环境音、音乐与音效，设置里可分别调音量或静音；横屏体验更佳。</li>
           <li><b>当前任务 / 关系 / 护照 / 游戏菜单</b>：由引擎实时生成。</li>
         </ul>
         <h3 className="v4-sub">数据来源与边界</h3>
-        <p className="v4-note">角色、城市、剧情选项、数值与结局阈值来自历史 30 天可玩版恢复；开场叙述、天气、日期、场所与 HUD 为 V4.0 新设计，界面中已逐处标注。正式 3D 人物模型、动画与音效尚未交付，不使用占位内容冒充。</p>
+        <p className="v4-note">角色、城市、剧情选项、数值与结局阈值来自历史 30 天可玩版恢复；开场叙述、天气、日期、场所与 HUD 为 V4.0 新设计，界面中已逐处标注。正式 3D 人物模型与动画尚未交付；声音为程序合成并已标注来源，不使用占位内容冒充正式资产。</p>
         {DEV_LINKS && <p className="v4-note">开发试玩台（进度不与正式旅程互通）：<a href="/?mode=3d">/?mode=3d</a> · <a href="/?mode=v3">/?mode=v3</a> · <a href="/?mode=world">/?mode=world</a>。</p>}
       </ScreenShell>
     );
@@ -493,7 +639,7 @@ export default function GameEntry() {
                   <article className={`v4-scene ${done ? "done" : ""}`} key={scene.id}>
                     <div className="v4-scene-meta">{scene.location} · {scene.period} · {scene.speaker} · {scene.type} 事件</div>
                     {done || (destination?.sceneId === scene.id && destination.cityId === data.free.cityId)
-                      ? <><p className="v4-scene-text">{scene.text}</p>{scene.lines && <ScriptLines lines={scene.lines} />}</>
+                      ? <><p className="v4-scene-text">{scene.text}</p>{scene.lines && <ScriptLines lines={scene.lines} textSpeed={textSpeed} />}</>
                       : <p className="v4-scene-text">抵达本段剧情地点后开启。</p>}
                     <div className="v4-choices">
                       {scene.choices.map((c, i) => (
@@ -515,7 +661,7 @@ export default function GameEntry() {
                     <article className="v4-scene">
                       <div className="v4-scene-meta">{scene.location} · {scene.period} · {scene.speaker} · Day {scene.day}</div>
                       {data.rel.endingLocked || (destination?.sceneId === scene.id && destination.cityId === data.free.cityId)
-                        ? <><p className="v4-scene-text">{scene.text}</p>{scene.lines && <ScriptLines lines={scene.lines} />}</>
+                        ? <><p className="v4-scene-text">{scene.text}</p>{scene.lines && <ScriptLines lines={scene.lines} textSpeed={textSpeed} />}</>
                         : <p className="v4-scene-text">抵达本段剧情地点后开启。</p>}
                       <div className="v4-choices">{scene.choices.map((c) => (
                         <button key={c.id} disabled={destination?.sceneId !== scene.id || destination.cityId !== data.free.cityId} onClick={() => applyLate(scene, c.id)}><strong>{c.text}</strong><small>{c.preview}</small></button>
@@ -678,13 +824,31 @@ export default function GameEntry() {
               <Stat label="印章" value={`${stampCount(data)}`} /><Stat label="纪念品" value={`${data.free.souvenirs.length}`} />
               <Stat label="照片" value={`${data.free.photos.length}`} /><Stat label="成就" value={`${data.free.achievements.length}`} />
             </div>
-            <Collect title="护照印章" items={Array.from(new Set([...data.free.stamps, ...data.unlock.stamps]))} />
+            <PassportBookView data={data} />
             <Collect title="旅行纪念品" items={[...data.free.souvenirs]} />
             <Collect title="拍照打卡" items={[...data.free.photos]} />
             <Collect title="隐藏成就" items={[...data.free.achievements]} />
             <Collect title="已发现隐藏地点" items={[...data.free.hiddenPlaces]} />
             <h3 className="v4-sub">行动日志（引擎真实记录）</h3>
             <div className="v4-log">{data.free.log.slice(-40).map((l, i) => <div key={i}>{l}</div>)}</div>
+          </div>
+        );
+
+      case "codex":
+        return (
+          <div className="v4-panel">
+            <h2>人物图鉴</h2>
+            <CodexView data={data} />
+          </div>
+        );
+
+      case "album":
+        return (
+          <div className="v4-panel">
+            <h2>回忆相册</h2>
+            <AlbumView data={data} />
+            <h3 className="v4-sub">结局收集</h3>
+            <EndingsView collection={endingCollection} />
           </div>
         );
 
@@ -749,6 +913,7 @@ export default function GameEntry() {
 
   return (
     <div className="v4-game">
+      <RotateHint />
       <header className="v4-hud">
         <div className="v4-hud-brand">
           <img className="v4-logo small" src="/assets/brand/world-heart-passport-emblem.svg" alt="" />
@@ -818,7 +983,7 @@ export default function GameEntry() {
       </main>
 
       <footer className="v4-footer">
-        React + TypeScript + Babylon.js 9.22 + Vite + pnpm ｜ 本入口为真实可玩实现，正式 3D 美术 / 动画 / 音效仍缺失；未修改腾讯云线上版本，未推送远程分支。
+        React + TypeScript + Babylon.js 9.22 + Vite + pnpm ｜ 本入口为真实可玩实现，正式 3D 美术 / 动画仍缺失，声音为程序合成；未修改腾讯云线上版本。
       </footer>
     </div>
   );
@@ -830,6 +995,7 @@ function ScreenShell({ title, subtitle, onBack, children }: {
 }) {
   return (
     <div className="v4-screen">
+      <RotateHint />
       <div className="v4-screen-card">
         <div className="v4-screen-head">
           <img className="v4-logo tiny" src="/assets/brand/world-heart-passport-emblem.svg" alt="" />
@@ -859,4 +1025,122 @@ function Collect({ title, items }: { title: string; items: string[] }) {
   return <div className="v4-collect"><h3>{title} <small>{items.length}</small></h3>
     {items.length ? <div className="v4-chips static">{items.map((x, i) => <span key={i}>{x}</span>)}</div> : <p className="v4-hint">暂无记录（不使用占位数据）</p>}
   </div>;
+}
+
+/** 竖屏手机提示横屏（不阻断游玩，可关闭；横屏/桌面不显示，CSS 控制）。 */
+function RotateHint() {
+  const [dismissed, setDismissed] = useState(false);
+  if (dismissed) return null;
+  return (
+    <div className="v4-rotate-hint" role="note">
+      <span>横屏体验更佳：把手机横过来，对白与地图都更宽敞。</span>
+      <button aria-label="关闭横屏提示" onClick={() => setDismissed(true)}>知道了</button>
+    </div>
+  );
+}
+
+function VolumeSlider({ label, value, disabled, onChange }: {
+  label: string; value: number; disabled: boolean; onChange: (v: number) => void;
+}) {
+  return (
+    <label className="v4-volume">
+      <span>{label} <b>{value}%</b></span>
+      <input type="range" min={0} max={100} step={1} value={value} disabled={disabled}
+        aria-label={label} onChange={(e) => onChange(Number(e.target.value))} />
+    </label>
+  );
+}
+
+function CodexView({ data }: { data: GameData }) {
+  const entries = buildCodex(data);
+  const metCount = entries.filter((e) => e.met).length;
+  return (
+    <div>
+      <p className="v4-hint">已相遇 {metCount} / {entries.length} 人。未相遇的人只显示城市，旅途中相遇后解锁完整档案。</p>
+      <div className="v4-rel-grid">
+        {entries.map((e) => (
+          <article className={`v4-rel ${e.met ? "" : "locked"}`} key={e.id}>
+            <h3>{e.met ? e.localizedName : "？？？"} <small>{e.met ? `${e.englishName} · ${e.age} 岁 · ${e.country} · ${e.city}` : `${e.city} · 尚未相遇`}</small></h3>
+            {e.met && e.profile ? (
+              <>
+                <p className="v4-hint">{e.occupation} · 阶段 {e.stageLabel} · 好感 {e.affinity} / 信任 {e.trust} · 约会 {e.dates} 次</p>
+                <div className="v4-bars">
+                  <div><span>好感 {e.affinity}</span><i style={{ width: `${Math.min(100, e.affinity)}%` }} /></div>
+                  <div><span>信任 {e.trust}</span><i style={{ width: `${Math.min(100, e.trust)}%` }} /></div>
+                </div>
+                <p className="v4-hint"><b>性格</b> {e.profile.personality}</p>
+                <p className="v4-hint"><b>初遇</b> {e.profile.firstMeeting}</p>
+                <details>
+                  <summary>完整档案（新设计补写）</summary>
+                  <p className="v4-hint"><b>经历</b> {e.profile.backstory}</p>
+                  <p className="v4-hint"><b>说话方式</b> {e.profile.speechStyle}</p>
+                  <p className="v4-hint"><b>习惯</b> {e.profile.habits}</p>
+                  <p className="v4-hint"><b>专属约会</b> {e.profile.dateScenario}</p>
+                </details>
+                {e.memories.length > 0 && <p className="v4-hint">共同记忆：{e.memories.join(" · ")}</p>}
+              </>
+            ) : <p className="v4-hint">在{e.city}的旅途中相遇后解锁。</p>}
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AlbumView({ data }: { data: GameData }) {
+  const album = buildMemoryAlbum(data);
+  if (album.total === 0) return <p className="v4-hint">相册还是空的：做出关键选择、与人物建立记忆、拍照打卡后，这里会慢慢填满。</p>;
+  return (
+    <div>
+      <p className="v4-hint">共 {album.total} 条真实记录，来自你的选择与旅途。</p>
+      {album.pivotal.map((g) => <Collect key={`p-${g.leadId}`} title={`关键选择 · ${g.leadName}`} items={[...g.choices]} />)}
+      {album.leadMemories.map((g) => <Collect key={`m-${g.leadId}`} title={`共同记忆 · ${g.leadName}`} items={[...g.memories]} />)}
+      <Collect title="独行记忆" items={[...album.soloMemories]} />
+      <Collect title="拍照打卡" items={[...album.photos]} />
+      <Collect title="旅行纪念品" items={[...album.souvenirs]} />
+      <Collect title="隐藏成就" items={[...album.achievements]} />
+    </div>
+  );
+}
+
+function EndingsView({ collection }: { collection: readonly EndingRecord[] }) {
+  const view = buildEndingCollectionView(collection);
+  return (
+    <div>
+      <p className="v4-hint">已达成 {view.unlockedCount} / {view.total} 类结局。收集记录保存在本机，跨存档保留；导出存档包时会一并带出。</p>
+      <div className="v4-rel-grid">
+        {view.entries.map((e) => (
+          <article className={`v4-rel ${e.unlocked ? "" : "locked"}`} key={e.id}>
+            <h3>{e.unlocked ? e.name : "？？？"} <small>{e.unlocked ? `已达成 ${e.records.length} 次` : "尚未达成"}</small></h3>
+            <p className="v4-hint">{e.hint}</p>
+            {e.records.map((r, i) => (
+              <p className="v4-hint" key={i}>
+                {r.playerName} · {r.leadId ? `与 ${NINE_LEADS.find((l) => l.id === r.leadId)?.localizedName ?? r.leadId}` : "独行"} · {formatSlotTime(r.at)}
+              </p>
+            ))}
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PassportBookView({ data }: { data: GameData }) {
+  const book = buildPassportBook(data);
+  return (
+    <div>
+      <p className="v4-hint">已到访 {book.visitedCities} / {book.pages.length} 座城市 · 共 {book.totalStamps} 枚印章。</p>
+      <div className="v4-passport-pages">
+        {book.pages.map((page) => (
+          <article className={`v4-passport-page ${page.visited ? "visited" : ""}`} key={page.cityId}>
+            <h3>{page.cityNameZh} <small>{page.cityNameEn}</small></h3>
+            {page.stamps.length > 0
+              ? <div className="v4-stamps">{page.stamps.map((stamp) => <span key={stamp} className="v4-stamp">{stamp}</span>)}</div>
+              : <p className="v4-hint">{page.visited ? "已到访，印章待收集" : "尚未到访"}</p>}
+          </article>
+        ))}
+      </div>
+      {book.allStamps.length > 0 && <Collect title="全部印章" items={[...book.allStamps]} />}
+    </div>
+  );
 }

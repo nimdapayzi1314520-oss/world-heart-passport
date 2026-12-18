@@ -71,7 +71,10 @@ export const MODULES: readonly ModuleStatus[] = [
   { id: "passport", title: "护照收藏 / 旅行纪念", status: "done", note: "P1-7；印章、纪念品、照片、成就均为引擎真实记录" },
   { id: "hidden", title: "隐藏事件与特殊副本", status: "partial", note: "P1-8；纽约隐藏地点与随机事件已可运行" },
   { id: "all-routes", title: "Day1–32 全路线回归", status: "partial", note: "P1-9；引擎覆盖 32 天，逐路线人工试玩未完成" },
-  { id: "ending-review", title: "结局回顾系统", status: "pending", note: "P1-10" },
+  { id: "ending-review", title: "结局收集（跨存档）", status: "done", note: "第 5 批：四类结局收集 + 图鉴/回忆相册/护照印章页" },
+  { id: "sound", title: "声音分轨（十城环境音/音乐/音效）", status: "done", note: "第 5 批：程序合成并标注来源，默认低音量，对话压低；正式授权音频仍缺" },
+  { id: "mobile-landscape", title: "手机横屏 UI / 安全区 / 竖屏提示", status: "done", note: "第 5 批；真机实测留收尾批" },
+  { id: "save-bundle", title: "存档导出 / 导入", status: "done", note: "第 5 批：整包校验、导入前自动备份" },
   { id: "formal-art", title: "正式人物模型 / 骨骼动画 / 城市环境 / BGM / 过场", status: "pending", note: "P2；依赖正式美术资产" },
 ];
 
@@ -79,7 +82,8 @@ export const KNOWN_ISSUES: readonly string[] = [
   "正式 3D 人物模型、表情与骨骼动画缺失，当前入口使用数据层与文本呈现，不使用占位美术冒充正式资产",
   "7 张发布站参考 PNG 在本机与线上均返回 404，build:review 因此不可用；构建使用 build:ci-source 口径",
   "3 个 *.local-assets.test.ts 需要正式 GLB/Blend 资产，CI 测试口径排除它们",
-  "其余九座城市目前只有历史地点数据，尚未展开为可进入场所与 NPC",
+  "十城场所/NPC/节日/寻宝已对齐（第 4 批），3D 仍为开发缩景，人物为开发代理，非正式美术",
+  "声音为程序合成（第 5 批），正式授权环境音/音乐/真人配音仍缺失，已在设置中标注来源",
   "逐路线人工试玩与移动端真机帧率实测尚未完成，当前仅通过无头浏览器 DOM 验证布局",
   "构建注入的 manus-runtime 内联脚本使用 window.addEventListener(\"unload\")，Chrome 报 2 条 Permissions policy violation（source=violation）；非游戏代码错误、无 JS 异常，不影响功能",
 ];
