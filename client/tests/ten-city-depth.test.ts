@@ -19,7 +19,8 @@ import { FESTIVALS, runSideActivity } from "../client/src/v3/systems/SideActivit
 import { CONVERGENCE_DATE_SPOT, beginDate, chooseDate, dateSpotFor } from "../client/src/v3/systems/Dates";
 import { adjustRelation, initialRelationshipState } from "../client/src/v3/systems/Relationship";
 import { createNineRouteVenue, nineRouteVenueDefinition } from "../client/src/v4/NineRouteVenue";
-import { LEAD_FIGURE_PARAMS } from "../client/src/v4/LeadFigure";
+import { LEAD_FIGURE_PARAMS, createLeadFigure, createPersonFigure } from "../client/src/v4/LeadFigure";
+import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import { createNavigationRuntime, isWalkable } from "../client/src/game/NavigationSystem";
 import { walkingRoute } from "../client/src/game/DayOneWalk";
 import { PlayerController } from "../client/src/game/PlayerController";
@@ -198,7 +199,7 @@ describe("汇合段约会与通用支线每日上限", () => {
 });
 
 describe("十城 3D 缩景与人物代理", () => {
-  it.each([...NINE_LEADS.map((l) => l.id), "singapore"])("%s：出生点/地点可走可达、碰撞与人物代理就位、节点数受控", (id) => {
+  it.each([...NINE_LEADS.map((l) => l.id), "singapore"])("%s：出生点/地点可走可达、碰撞与动态人物代理就位、节点数受控", (id) => {
     const engine = new NullEngine();
     const scene = new Scene(engine);
     const venue = createNineRouteVenue(scene, id);
@@ -210,11 +211,19 @@ describe("十城 3D 缩景与人物代理", () => {
       expect(point.x).toBeLessThanOrEqual(venue.bounds.maxX);
       expect(walkingRoute(nav, venue.spawn, point, 1.5).length, point.title).toBeGreaterThan(0);
     }
-    const figure = scene.getTransformNodeByName(`lead-figure-${id === "singapore" ? "davis" : id}`);
+    // 人物由 3D 世界按 GameData 动态放置（新加坡九人），venue 本身不再内置男主。
+    expect(scene.getTransformNodeByName(`lead-figure-${id === "singapore" ? "davis" : id}`)).toBeFalsy();
+    const figureRoot = new TransformNode("figure-test-root", scene);
+    const figure = createLeadFigure(scene, figureRoot, id === "singapore" ? "davis" : id, 1.6, 5.2);
     expect(figure).toBeTruthy();
     expect(figure!.metadata).toMatchObject({ assetStatus: "DEV_PROXY_LEAD", formalAssetReady: false });
+    expect(typeof figure!.metadata.animate).toBe("function");
+    figure!.metadata.animate(0.016, true, 1.2);
+    figure!.metadata.animate(0.016, false, 0);
+    const player = createPersonFigure(scene, figureRoot, { id: "player", coat: "#D95D39" }, 0, -8.4);
+    expect(player.metadata).toMatchObject({ assetStatus: "DEV_PROXY_PERSON", formalAssetReady: false });
     expect(venue.root.metadata.artStatus).toBe("GREYBOX_PREVIEW");
-    expect(venue.root.getChildMeshes().length).toBeLessThan(260); // 性能粗查：单城节点预算
+    expect(venue.root.getChildMeshes().length).toBeLessThan(420); // 性能粗查：单城街区节点预算（3D化返工后）
     venue.dispose(); scene.dispose(); engine.dispose();
   });
 

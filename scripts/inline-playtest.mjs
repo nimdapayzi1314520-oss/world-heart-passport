@@ -1,11 +1,11 @@
-// 把 dist/playtest-single（单 JS + 单 CSS）内联成一个可直接打开的 HTML：
+// 把 client/dist/playtest-single（vite root=client，outDir 相对 root；单 JS + 单 CSS）内联成一个可直接打开的 HTML：
 // dist/whp-playtest.html。品牌 SVG 转 data URI；其余 public 资产（GLB 等开发试玩台
 // 资源）不内联，主线统一路线不依赖它们。
 import fs from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
-const dist = path.join(root, "dist/playtest-single");
+const dist = path.join(root, "client/dist/playtest-single");
 let html = fs.readFileSync(path.join(dist, "index.html"), "utf8");
 const assets = fs.readdirSync(path.join(dist, "assets"));
 const jsName = assets.find((f) => /^index-.*\.js$/.test(f));
@@ -20,6 +20,7 @@ for (const svg of fs.readdirSync(brandDir).filter((f) => f.endsWith(".svg"))) {
   js = js.split(`/assets/brand/${svg}`).join(uri);
 }
 if (js.includes("</script")) throw new Error("JS 含 </script，无法安全内联");
+if (!js.includes("w3d-joystick")) throw new Error("构建产物不含 3D 世界组件，拒绝打包旧产物");
 html = html.replace(/<link rel="stylesheet" crossorigin href="\.\/assets\/style-[^"]+">/, () => `<style>\n${css}\n</style>`);
 html = html.replace(/<script type="module" crossorigin src="\.\/assets\/index-[^"]+"><\/script>/, () => `<script type="module">\n${js}\n</script>`);
 if (html.includes("assets/index-") || html.includes("assets/style-")) throw new Error("内联失败：仍有外部 JS/CSS 引用");

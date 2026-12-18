@@ -7,7 +7,7 @@
  */
 
 /** 游戏版本号：每次可运行版本升级时递增。 */
-export const GAME_VERSION = "0.9.0-entry";
+export const GAME_VERSION = "0.10.0-3d-world";
 
 /** 存档数据版本号：结构变化时才递增；迁移逻辑见 SaveSystem.ts。 */
 export const SAVE_SCHEMA_VERSION = 3;
@@ -36,7 +36,7 @@ export const RELEASE_NOTES: readonly string[] = [
   "新增正式启动页：真实分阶段加载进度、失败重试、移动端适配与原 3D Day 1 基线安全回退",
   "新增主菜单：新旅程 / 继续游戏 / 选择存档 / 我的护照 / 设置 / 游戏说明 / 版本与更新记录，全部为真实功能",
   "新增新游戏流程：创建玩家档案 → 纽约 Day 1 开场 → 认识 Davis → 真实互动 → 第一项剧情选择 → 第一枚护照印章",
-  "新增游戏主界面：Day 与日期、城市与地点、时间与天气、剧情对话、人物互动、好感度、护照印章、当前任务、地图、手机、游戏菜单",
+  "3D 世界成为主界面：创建/继续直接进入当前城市街头，第三人称摇杆走动、走近人物与地点互动，剧情/探索/约会/节日都在世界里触发，对白与菜单为覆盖层",
   "新增多存档槽系统：3 个手动槽 + 自动存档槽，显示存档时间 / Day / 城市 / 路线，支持关闭页面后继续",
   "新增存档版本迁移：v1（旧 V3 试玩台）→ v2 → v3（32 天排期整合，旧存档事件 id 自动映射），升级前自动备份，可回退，且不覆盖已有剧情选择、角色数据与护照",
 ];
@@ -53,7 +53,7 @@ export const MODULES: readonly ModuleStatus[] = [
   { id: "boot", title: "启动页 / 加载 / 重试 / 3D 回退", status: "done", note: "任务 1" },
   { id: "menu", title: "主菜单七项真实功能", status: "done", note: "任务 2" },
   { id: "onboarding", title: "新游戏流程与 Day 1 开场", status: "done", note: "任务 3；开场文本为 V4 新设计，剧情选项为历史恢复" },
-  { id: "hud", title: "游戏主界面 HUD 与面板", status: "done", note: "任务 4" },
+  { id: "hud", title: "3D 世界主界面 + HUD/菜单覆盖层", status: "done", note: "3D化返工：进游戏即3D街头，光柱指引主线，走近互动出对白" },
   { id: "saves", title: "多存档槽 / 自动存档 / 继续游戏", status: "done", note: "任务 5" },
   { id: "loop", title: "试玩闭环", status: "done", note: "任务 6" },
   { id: "migration", title: "版本与存档迁移 / 备份 / 回退", status: "done", note: "任务 7" },
@@ -79,10 +79,10 @@ export const MODULES: readonly ModuleStatus[] = [
 ];
 
 export const KNOWN_ISSUES: readonly string[] = [
-  "正式 3D 人物模型、表情与骨骼动画缺失，当前入口使用数据层与文本呈现，不使用占位美术冒充正式资产",
+  "正式 3D 人物模型、表情与骨骼动画缺失，当前为程序化开发代理人物（走路摆动动画）与开发城市街区，不冒充正式美术",
   "7 张发布站参考 PNG 在本机与线上均返回 404，build:review 因此不可用；构建使用 build:ci-source 口径",
   "3 个 *.local-assets.test.ts 需要正式 GLB/Blend 资产，CI 测试口径排除它们",
-  "十城场所/NPC/节日/寻宝已对齐（第 4 批），3D 仍为开发缩景，人物为开发代理，非正式美术",
+  "十城 3D 街区配色/地标各异但仍为程序化开发场景，无正式贴图/室内 venue_2/3，人物为开发代理",
   "声音为程序合成（第 5 批），正式授权环境音/音乐/真人配音仍缺失，已在设置中标注来源",
   "逐路线人工试玩与移动端真机帧率实测尚未完成，当前仅通过无头浏览器 DOM 验证布局",
   "构建注入的 manus-runtime 内联脚本使用 window.addEventListener(\"unload\")，Chrome 报 2 条 Permissions policy violation（source=violation）；非游戏代码错误、无 JS 异常，不影响功能",
@@ -91,7 +91,8 @@ export const KNOWN_ISSUES: readonly string[] = [
 /** 版本记录（最早在上，最新在下）。 */
 export const CHANGELOG: readonly { version: string; date: string; lines: readonly string[] }[] = [
   { version: "0.8.0-v4p1", date: "2026-12-16", lines: ["V4.0 P1：最后 3 项支线改为真实可运行逻辑", "12 类支线全部具备真实状态变化"] },
-  { version: "0.9.0-entry", date: "2026-12-16", lines: RELEASE_NOTES },
+  { version: "0.9.0-entry", date: "2026-12-16", lines: ["入口优先：启动页/主菜单/开场/存档/迁移"] },
+  { version: "0.10.0-3d-world", date: "2026-12-19", lines: RELEASE_NOTES },
 ];
 
 export function completedModules(): readonly ModuleStatus[] {

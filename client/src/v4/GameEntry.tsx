@@ -16,7 +16,7 @@ import {
   cityLabel, currentObjective, leadLabel, timeLabel, travelDate, venueLabel, weatherFor,
 } from "./GameView";
 import {
-  INTRO_STEP_COUNT, INTRO_STEP_TITLES, applyIntroChoice, applyIntroInteraction,
+  INTRO_STEP_COUNT, applyIntroChoice, applyIntroInteraction,
   finishIntro, firstDayScene, grantFirstStampByExploring, introStepContent,
 } from "./Onboarding";
 import { NINE_LEADS } from "../v3/codex/NineLeads";
@@ -37,7 +37,8 @@ import { advanceStory, currentLateScene, lateDayDone } from "./StoryFlow";
 import { chooseItineraryScene, nextStoryDestination, travelToNextStory } from "./CampaignItinerary";
 import { CONVERGENCE_DATE_SPOT, beginDate, chooseDate, dateView, inConvergence, type DateSession } from "../v3/systems/Dates";
 import { phoneContact, replyToContact } from "./PhoneChat";
-import { exploreWorldPoint, worldVenueKey } from "./WorldExploreBridge";
+import { buildWorldSceneModel } from "./WorldInteractions";
+import type { WorldInteractionPoint } from "./World3DTypes";
 import { resolveEnding } from "../v3/systems/Relationship";
 import { showDevLinks } from "./EntryPolicy";
 import {
@@ -78,7 +79,19 @@ function ScriptLines({ lines, textSpeed = "instant" }: { lines: readonly { speak
   );
 }
 
-const NineWorldTour = lazy(() => import("./NineWorldTour"));
+const World3DGame = lazy(() => import("./World3DGame"));
+
+/** 3D 世界里的对白/选择覆盖层：剧情、探索、约会、活动都在世界里触发，
+ *  对白框只是覆盖层，选完回到 3D，不跳回文字主界面。 */
+interface WorldDialogChoice { id: string; label: string; detail?: string; primary?: boolean; onChoose: () => void }
+interface WorldDialog {
+  title: string;
+  subtitle?: string;
+  text?: string;
+  lines?: readonly { speaker: string; text: string }[];
+  effects?: readonly string[];
+  choices: readonly WorldDialogChoice[];
+}
 
 type Screen = "world" | "boot" | "menu" | "profile" | "game" | "slots" | "passport" | "codex" | "album" | "endings" | "settings" | "help" | "changelog" | "devpanel";
 type Panel = "story" | "interact" | "map" | "phone" | "passport" | "codex" | "album" | "quest" | "relation" | "menu";
@@ -109,10 +122,22 @@ export default function GameEntry() {
   const [textSpeed, setTextSpeed] = useState<TextSpeed>(() => loadTextSpeed(STORAGE));
   const [endingCollection, setEndingCollection] = useState<EndingRecord[]>(() => loadEndingCollection(STORAGE));
   const [bundleText, setBundleText] = useState("");
+  // 3D 主世界覆盖层：对白框 / 菜单面板 / 换天换城过渡。世界本身是主界面。
+  const [dialog, setDialog] = useState<WorldDialog | null>(null);
+  const [overlayPanel, setOverlayPanel] = useState<Panel | null>(null);
+  const [transitionText, setTransitionText] = useState<string | null>(null);
+  const [backTarget, setBackTarget] = useState<Screen>("menu");
+  const transitionTimers = useRef<number[]>([]);
   // 刚创建档案/刚读入存档的数据不立即回写 autosave，避免覆盖已有自动存档。
   const autosaveSkipRef = useRef<GameData | null>(null);
 
   const notify = useCallback((text: string) => setToast(text), []);
+  // 3D 世界里的提示自动消失，不长期遮挡画面。
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(""), 4200);
+    return () => window.clearTimeout(t);
+  }, [toast]);
   const refreshSlots = useCallback(() => { if (STORAGE) setSlots(listSlots(STORAGE)); }, []);
 
   // 任务 1：启动检查（真实分阶段进度、失败可重试）
@@ -157,8 +182,8 @@ export default function GameEntry() {
   }, [soundSettings]);
   useEffect(() => { soundEngine.setCity(data.free.cityId); }, [data.free.cityId]);
   useEffect(() => {
-    soundEngine.setDucked(screen === "game" && (panel === "story" || panel === "phone" || !data.intro.completed));
-  }, [screen, panel, data.intro.completed]);
+    soundEngine.setDucked(screen === "game" && (!!dialog || !!overlayPanel || !!dateSession));
+  }, [screen, dialog, overlayPanel, dateSession]);
 
   // 结局结算后登记跨存档结局收集（幂等）。
   useEffect(() => {
@@ -181,13 +206,13 @@ export default function GameEntry() {
     const fresh = initialGameData(name);
     autosaveSkipRef.current = fresh;
     setData(fresh);
-    setEffects([]); setPanel("story"); setScreen("game");
-    notify(`✓ 玩家档案「${name}」已创建，Day 1 开场开始`);
+    setEffects([]); setPanel("story"); setDialog(null); setOverlayPanel(null); setScreen("game");
+    notify(`✓ 玩家档案「${name}」已创建，已抵达纽约 3D 世界`);
   }, [profileName, notify]);
 
   const loadSlot = useCallback((slot: SaveSlot) => {
     autosaveSkipRef.current = slot.data;
-    setData(slot.data); setEffects([]); setPanel("story"); setScreen("game");
+    setData(slot.data); setEffects([]); setPanel("story"); setDialog(null); setOverlayPanel(null); setDateSession(null); setScreen("game");
     notify(`✓ 已读取 ${slotSummary(slot)}`);
   }, [notify]);
 
@@ -260,56 +285,59 @@ export default function GameEntry() {
   const applyFree = useCallback((r: ActionResult) => {
     setData((d) => ({ ...d, free: r.state, unlock: r.unlockDelta ? syncUnlock(d.unlock, r.unlockDelta) : d.unlock }));
     notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
+    return r;
   }, [notify]);
+
+  /** 换天/换城过渡：淡入文案 → 中途切换状态 → 淡出，仍停留在 3D 世界。 */
+  const withTransition = useCallback((text: string, apply: () => void) => {
+    transitionTimers.current.forEach((t) => window.clearTimeout(t));
+    setDialog(null); setOverlayPanel(null); setTransitionText(text);
+    transitionTimers.current = [
+      window.setTimeout(apply, 650),
+      window.setTimeout(() => setTransitionText(null), 1500),
+    ];
+  }, []);
 
   const applyDay = useCallback((scene: ReturnType<typeof buildDayScenes>[number], choiceIndex: number) => {
     const r = chooseItineraryScene(data, scene.id, choiceIndex);
     if (r.ok) { setData(r.data); setEffects(r.lines); soundEngine.play("choice"); }
     notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
+    return r;
   }, [data, notify]);
 
   const applyLate = useCallback((scene: LateScene, choiceId: string) => {
     const r = chooseItineraryScene(data, scene.id, choiceId);
     if (r.ok) { setData(r.data); setEffects(r.lines); soundEngine.play("choice"); }
     notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
+    return r;
   }, [data, notify]);
 
   const goToStory = useCallback(() => {
     const r = travelToNextStory(data);
-    if (r.ok) setData(r.data);
+    if (r.ok && r.data.free.cityId !== data.free.cityId) {
+      withTransition(r.message, () => setData(r.data));
+    } else if (r.ok) setData(r.data);
     notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
-  }, [data, notify]);
+    return r;
+  }, [data, notify, withTransition]);
 
   const advanceDay = useCallback(() => {
     const r = advanceStory(data);
-    setData({ ...data, unlock: r.state, free: r.ok ? { ...data.free, day: r.state.currentDay, energy: Math.min(20, data.free.energy + 6), timeOfDay: "morning" } : data.free });
+    const next = { ...data, unlock: r.state, free: r.ok ? { ...data.free, day: r.state.currentDay, energy: Math.min(20, data.free.energy + 6), timeOfDay: "morning" as const } : data.free };
+    if (r.ok) withTransition(`Day ${r.state.currentDay} · ${travelDate(r.state.currentDay)}`, () => setData(next));
+    else setData(next);
     notify(`${r.ok ? "✓" : "✗"} ${r.reason}`);
-  }, [data, notify]);
+    return r;
+  }, [data, notify, withTransition]);
 
   const applySide = useCallback((kind: SideActivityKind, payload: Record<string, unknown> = {}) => {
     const r = runSideActivity(kind, data.free, data.unlock, { leadId: data.free.activeLeadId ?? "davis", ...payload }, data.rel);
     setData({ ...data, free: r.freeRoam, unlock: r.unlock, rel: r.rel });
     notify(`${r.ok ? "✓" : "○"} ${r.message}`);
+    return r;
   }, [data, notify]);
 
   // ---- 新游戏流程 ----
-  const doIntroInteract = useCallback(() => {
-    const r = applyIntroInteraction(data);
-    setData(r.data); setEffects(r.lines); notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
-  }, [data, notify]);
-  const doIntroChoice = useCallback((i: number) => {
-    const r = applyIntroChoice(data, i);
-    setData(r.data); setEffects(r.lines); notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
-  }, [data, notify]);
-  const doIntroExplore = useCallback(() => {
-    const r = grantFirstStampByExploring(data);
-    setData(r.data); setEffects(r.lines); notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
-  }, [data, notify]);
-  const doFinishIntro = useCallback(() => {
-    setData(finishIntro(data)); setPanel("story");
-    notify("✓ 开场完成，已进入游戏主界面；进度已自动存档");
-  }, [data, notify]);
-
   const unlockedCityIds = useMemo(() =>
     unlockTravelCities(data.unlock.currentDay, [...data.free.stamps, ...data.unlock.stamps], data.unlock.exploredCities),
     [data.unlock.currentDay, data.free.stamps, data.unlock.stamps, data.unlock.exploredCities]);
@@ -328,6 +356,307 @@ export default function GameEntry() {
     if (r.ok) { setData(r.data); soundEngine.play("message"); }
     notify(r.message);
   };
+
+  const currentExplore = exploreDataForCity(data.free.cityId);
+
+  // ============================ 3D 世界互动 ============================
+  const closeDialog = useCallback(() => setDialog(null), []);
+  const resultDialog = useCallback((title: string, text: string, effects?: readonly string[]) => {
+    setDialog({
+      title, text, effects: effects?.filter(Boolean),
+      choices: [{ id: "close", label: "继续探索", primary: true, onChoose: closeDialog }],
+    });
+  }, [closeDialog]);
+
+  const openStoryDialog = useCallback(() => {
+    if (data.unlock.currentDay <= EARLY_END_DAY) {
+      const destination = nextStoryDestination(data);
+      const scene = buildDayScenes(data.unlock.currentDay).find((s) => s.id === destination?.sceneId);
+      if (!scene) { resultDialog("今日剧情", "今日主线已完成，回旅馆休息推进到下一天。"); return; }
+      setDialog({
+        title: `${scene.speaker} · ${scene.location}`,
+        subtitle: `Day ${scene.day} · ${scene.period} · ${scene.type} 事件`,
+        text: scene.text, lines: scene.lines,
+        choices: scene.choices.map((c, i) => ({
+          id: String(i), label: c.text, detail: c.preview,
+          onChoose: () => {
+            const r = applyDay(scene, i);
+            resultDialog(r.ok ? "剧情推进" : "还不能这样选", r.message, r.lines);
+          },
+        })),
+      });
+      return;
+    }
+    const scene = currentLateScene(data);
+    if (!scene) { resultDialog("今日剧情", "今日路线已完成，回旅馆休息推进到下一天。"); return; }
+    setDialog({
+      title: `${scene.speaker} · ${scene.location}`,
+      subtitle: `Day ${scene.day} · ${scene.period}`,
+      text: scene.text, lines: scene.lines,
+      choices: scene.choices.map((c) => ({
+        id: c.id, label: c.text, detail: c.preview,
+        onChoose: () => {
+          const r = applyLate(scene, c.id);
+          const endingNow = r.ok && r.data.rel.endingLocked ? resolveEnding(r.data.rel) : null;
+          resultDialog(endingNow ? `结局 · ${endingNow.name}` : r.ok ? "剧情推进" : "还不能这样选",
+            endingNow ? `${endingNow.description}（${endingNow.reason}）` : r.message, r.lines);
+        },
+      })),
+    });
+  }, [data, applyDay, applyLate, resultDialog]);
+
+  const openIntroDialog = useCallback(() => {
+    const step = Math.min(data.intro.step, INTRO_STEP_COUNT - 1);
+    const content = introStepContent(step, data);
+    const finishFrom = (base: GameData) => {
+      setData(finishIntro(base)); setDialog(null);
+      notify("✓ 开场完成，继续在纽约 3D 世界里探索；进度已自动存档");
+    };
+    if (step === 3) { openStoryDialog(); return; }
+    if (step === 4) {
+      setDialog({
+        title: content.title, text: content.paragraphs.join("\n"), effects,
+        choices: [
+          ...(!data.intro.firstStamp ? [{
+            id: "stamp", label: "在高架公园观察，盖下第一枚印章",
+            onChoose: () => {
+              const r = grantFirstStampByExploring(data);
+              setData(r.data); setEffects(r.lines); notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
+              setDialog({
+                title: "第一枚护照印章", text: r.message, effects: r.lines,
+                choices: [{ id: "finish", label: "继续探索纽约", primary: true, onChoose: () => finishFrom(r.data) }],
+              });
+            },
+          }] : []),
+          { id: "finish", label: data.intro.firstStamp ? "继续探索纽约" : "暂不收集，继续探索", primary: true, onChoose: () => finishFrom(data) },
+        ],
+      });
+      return;
+    }
+    setDialog({
+      title: content.title, subtitle: `开场 ${step + 1} / ${INTRO_STEP_COUNT}`,
+      text: content.paragraphs.join("\n"),
+      choices: [{
+        id: "next", primary: true,
+        label: step === 0 ? "安顿下来" : step === 1 ? "前往时代广场" : "走近拍摄现场打招呼",
+        onChoose: () => {
+          if (step < 2) {
+            setData({ ...data, intro: { ...data.intro, step: step + 1 } });
+            setDialog(null);
+            notify(step === 0 ? "✓ 已安顿，跟随光柱去时代广场" : "✓ 跟随光柱走近戴维斯");
+            return;
+          }
+          const r = applyIntroInteraction(data);
+          setData(r.data); setEffects(r.lines); notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
+          if (!r.ok) { resultDialog("第一段互动", r.message, r.lines); return; }
+          const scene = firstDayScene();
+          setDialog({
+            title: `${scene.speaker} · ${scene.location}`, subtitle: "Day 1 · 第一项剧情选择",
+            text: scene.text, lines: scene.lines, effects: r.lines,
+            choices: scene.choices.map((c, i) => ({
+              id: String(i), label: c.text, detail: c.preview,
+              onChoose: () => {
+                const cr = applyIntroChoice(r.data, i);
+                setData(cr.data); setEffects(cr.lines); notify(`${cr.ok ? "✓" : "✗"} ${cr.message}`);
+                setDialog({
+                  title: "第一枚护照印章",
+                  text: cr.stamp ? `护照第一页盖下了「${cr.stamp}」。` : "这次选择没有发放印章，可以在纽约探索中盖下第一枚。",
+                  effects: cr.lines,
+                  choices: [
+                    ...(!cr.stamp ? [{
+                      id: "stamp", label: "在高架公园观察，盖下第一枚印章",
+                      onChoose: () => {
+                        const sr = grantFirstStampByExploring(cr.data);
+                        setData(sr.data); setEffects(sr.lines); notify(`${sr.ok ? "✓" : "✗"} ${sr.message}`);
+                        setDialog({
+                          title: "第一枚护照印章", text: sr.message, effects: sr.lines,
+                          choices: [{ id: "finish", label: "继续探索纽约", primary: true, onChoose: () => finishFrom(sr.data) }],
+                        });
+                      },
+                    }] : []),
+                    { id: "finish", label: "继续探索纽约", primary: true, onChoose: () => finishFrom(cr.data) },
+                  ],
+                });
+              },
+            })),
+          });
+        },
+      }],
+    });
+  }, [data, effects, notify, openStoryDialog, resultDialog]);
+
+  const handleWorldInteract = useCallback((point: WorldInteractionPoint) => {
+    if (point.disabled) { notify(`○ ${point.detail}`); return; }
+    const payload = point.payload ?? {};
+    switch (point.kind) {
+      case "intro": openIntroDialog(); return;
+      case "story": case "phone": openStoryDialog(); return;
+      case "travel": {
+        const destination = nextStoryDestination(data);
+        setDialog({
+          title: point.label, text: point.detail,
+          choices: [
+            { id: "go", label: `出发前往${destination?.cityName ?? "下一站"}`, primary: true, onChoose: () => { setDialog(null); goToStory(); } },
+            { id: "stay", label: "先在当前城市逛逛", onChoose: closeDialog },
+          ],
+        });
+        return;
+      }
+      case "advance":
+        setDialog({
+          title: "回旅馆休息", text: `结束 Day ${data.unlock.currentDay}，推进到下一天？`,
+          choices: [
+            { id: "advance", label: "休息并推进到下一天", primary: true, onChoose: () => { setDialog(null); advanceDay(); } },
+            { id: "stay", label: "再逛一会儿", onChoose: closeDialog },
+          ],
+        });
+        return;
+      case "explore": {
+        const index = Number(payload.placeIndex ?? 0);
+        const place = currentExplore?.places[index];
+        if (!place) { resultDialog(point.label, "这里暂时没有可探索的内容。"); return; }
+        setDialog({
+          title: place.name, subtitle: currentExplore ? `${currentExplore.country} · ${currentExplore.city}` : undefined,
+          text: `${place.opening}\n纪念品线索：${place.keepsake}`,
+          choices: place.choices.map((c) => ({
+            id: c.id, label: c.text, detail: c.preview,
+            onChoose: () => {
+              const r = explorePlace(data.free, index, c.id, data.unlock);
+              applyFree(r);
+              resultDialog(place.name, r.ok && r.choice ? r.choice.outcome : r.message, [r.message]);
+            },
+          })),
+        });
+        return;
+      }
+      case "venue": {
+        const venue = venueById(String(payload.venueId ?? ""));
+        if (!venue) { resultDialog(point.label, point.detail); return; }
+        const act = (action: "enter" | "rest" | "photo" | "time" | "random") => {
+          let free = data.free; let unlock = data.unlock; const lines: string[] = [];
+          const step = (r: ActionResult) => { free = r.state; if (r.unlockDelta) unlock = syncUnlock(unlock, r.unlockDelta); lines.push(r.message); return r; };
+          let r: ActionResult;
+          if (action === "time") r = step(advanceTime(free));
+          else if (action === "random") r = step(triggerRandomEvent(free));
+          else {
+            if (free.venueId !== venue.id) { r = step(enterVenue(free, venue.id)); if (!r.ok) { setData({ ...data, free, unlock }); notify(`✗ ${r.message}`); resultDialog(venue.name, r.message, lines); return; } }
+            r = action === "enter" ? { ok: true, state: free, message: `已进入 ${venue.name}` }
+              : step(action === "rest" ? restAtVenue(free) : takePhoto(free, venue.name));
+          }
+          setData({ ...data, free, unlock });
+          notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
+          resultDialog(venue.name, r.message, lines);
+        };
+        setDialog({
+          title: venue.name, subtitle: `${cityLabel(venue.cityId)} · 开放 ${venue.openHours.join("/")}`,
+          text: venue.description,
+          choices: [
+            { id: "enter", label: data.free.venueId === venue.id ? "已经在这里" : "进入场所", primary: true, onChoose: () => act("enter") },
+            { id: "rest", label: "在这里休息（精力 +3）", onChoose: () => act("rest") },
+            { id: "photo", label: "拍照打卡", onChoose: () => act("photo") },
+            { id: "random", label: "看看街上有什么事", onChoose: () => act("random") },
+            { id: "time", label: "推进时段", onChoose: () => act("time") },
+            { id: "close", label: "离开", onChoose: closeDialog },
+          ],
+        });
+        return;
+      }
+      case "npc": case "lead": {
+        const npcId = String(payload.npcId ?? "");
+        const leadId = String(payload.leadId ?? "");
+        const npc = npcId ? npcsForCity(data.free.cityId).find((n) => n.id === npcId)
+          : npcsForCity(data.free.cityId).find((n) => n.leadId === leadId);
+        const lead = leadId ? NINE_LEADS.find((l) => l.id === leadId) : undefined;
+        const rel = leadId ? data.rel.leads[leadId] : undefined;
+        const spots = leadId ? (inConvergence(data) ? [CONVERGENCE_DATE_SPOT] : (DATE_SPOTS[leadId] ?? [])) : [];
+        setDialog({
+          title: lead ? `${lead.localizedName} · ${lead.occupation}` : point.label,
+          subtitle: lead && rel ? `阶段 ${rel.stage} · 好感 ${rel.affinity} / 信任 ${rel.trust}` : point.detail,
+          text: npc ? `「${npc.line}」` : lead ? getLore(lead.id)?.firstMeeting ?? point.detail : point.detail,
+          choices: [
+            ...(npc ? [{
+              id: "talk", label: `和${npc.name}交谈`, primary: true,
+              onChoose: () => {
+                let free = data.free; let unlock = data.unlock; const lines: string[] = [];
+                if (free.venueId !== npc.venueId) {
+                  const v = enterVenue(free, npc.venueId);
+                  free = v.state; if (v.unlockDelta) unlock = syncUnlock(unlock, v.unlockDelta); lines.push(v.message);
+                  if (!v.ok) { setData({ ...data, free, unlock }); notify(`✗ ${v.message}`); resultDialog(npc.name, v.message, lines); return; }
+                }
+                const r = talkToNpc(free, npc.id, unlock);
+                free = r.state; if (r.unlockDelta) unlock = syncUnlock(unlock, r.unlockDelta);
+                setData({ ...data, free, unlock });
+                notify(`${r.ok ? "✓" : "✗"} ${r.message}`);
+                resultDialog(npc.name, r.message, lines);
+              },
+            }] : []),
+            ...spots.map((spot) => ({
+              id: `date-${spot}`, label: `邀请约会 · ${spot}`,
+              onChoose: () => { setDialog(null); beginLeadDate(leadId, spot); },
+            })),
+            ...(leadId ? [{ id: "phone", label: "打开手机联系他", onChoose: () => { setDialog(null); setPanel("phone"); setOverlayPanel("phone"); } }] : []),
+            { id: "close", label: "先告辞", onChoose: closeDialog },
+          ],
+        });
+        return;
+      }
+      case "date": {
+        const leadId = String(payload.leadId ?? "");
+        const spot = String(payload.spot ?? "");
+        setDialog(null);
+        beginLeadDate(leadId, spot);
+        return;
+      }
+      case "festival": {
+        const r = applySide("festival");
+        resultDialog(point.label, r.message);
+        return;
+      }
+      case "treasure": {
+        const r = applySide("city_treasure", { placeIndex: Number(payload.placeIndex ?? 0) });
+        resultDialog(point.label, r.message);
+        return;
+      }
+      case "activity": {
+        const cityLeadId = CITIES.find((c) => c.id === data.free.cityId)?.characterIds[0] ?? data.free.activeLeadId ?? "davis";
+        setDialog({
+          title: "城市活动", subtitle: `${cityLabel(data.free.cityId)} · Day ${data.unlock.currentDay}`,
+          text: "选择一项活动，真实消耗精力/资金并写入存档。",
+          choices: SIDE_ACTIVITIES.map((a) => ({
+            id: a.kind, label: a.title, detail: a.description,
+            onChoose: () => {
+              if (a.kind === "date_dungeon") {
+                const spots = inConvergence(data) ? [CONVERGENCE_DATE_SPOT] : (DATE_SPOTS[cityLeadId] ?? []);
+                setDialog({
+                  title: a.title, text: `选择与${leadLabel(cityLeadId)}的约会副本地点。`,
+                  choices: spots.map((spot, i) => ({
+                    id: spot, label: spot,
+                    onChoose: () => { const r = applySide(a.kind, { leadId: cityLeadId, placeIndex: i }); resultDialog(a.title, r.message); },
+                  })),
+                });
+                return;
+              }
+              if (a.kind === "city_treasure") {
+                setDialog({
+                  title: a.title, text: "选择寻宝地点。",
+                  choices: (currentExplore?.places ?? []).map((place, i) => ({
+                    id: String(i), label: place.name,
+                    onChoose: () => { const r = applySide(a.kind, { placeIndex: i }); resultDialog(a.title, r.message); },
+                  })),
+                });
+                return;
+              }
+              const r = applySide(a.kind, { leadId: cityLeadId });
+              resultDialog(a.title, r.message);
+            },
+          })),
+        });
+        return;
+      }
+      default:
+        resultDialog(point.label, point.detail);
+    }
+  }, [data, currentExplore, openIntroDialog, openStoryDialog, goToStory, advanceDay, applyFree, applySide, closeDialog, resultDialog, notify]);
 
   // ============================ 启动页 ============================
   if (screen === "boot") {
@@ -369,22 +698,22 @@ export default function GameEntry() {
   // ============================ 主菜单 ============================
   if (screen === "menu") {
     return (
-      <ScreenShell title="主菜单" subtitle="WORLD HEART PASSPORT · 九位男主 · 三十二天 · 分区域半开放世界" onBack={undefined}>
+      <ScreenShell title="主菜单" subtitle="WORLD HEART PASSPORT · 九位男主 · 三十二天 · 3D 城市世界" onBack={undefined}>
         <div className="v4-menu-grid">
-          <button className="primary" onClick={startNewGame}>开始新旅程<small>创建档案并进入 Day 1 纽约开场</small></button>
+          <button className="primary" onClick={startNewGame}>开始新旅程<small>创建档案后直接进入纽约 3D 世界</small></button>
           <button disabled={!recent} onClick={continueGame}>继续游戏<small>{recent ? slotSummary(recent) : "暂无存档"}</small></button>
-          <button onClick={() => { refreshSlots(); setScreen("slots"); }}>选择存档<small>3 个手动槽 + 自动存档，可读取 / 删除</small></button>
-          <button onClick={() => setScreen("passport")}>我的护照<small>十城印章页、纪念品与照片</small></button>
-          <button onClick={() => setScreen("codex")}>人物图鉴<small>九位男主档案，相遇后解锁</small></button>
-          <button onClick={() => setScreen("album")}>回忆相册<small>关键选择、人物记忆与独行记忆</small></button>
-          <button onClick={() => setScreen("endings")}>结局收集<small>已达成 {buildEndingCollectionView(endingCollection).unlockedCount} / 4 类结局（跨存档保留）</small></button>
-          <button onClick={() => setScreen("settings")}>游戏设置<small>声音、文字速度、自动存档、存档导出导入</small></button>
-          <button onClick={() => setScreen("help")}>游戏说明<small>操作方式、真实功能与当前实现范围</small></button>
-          <button onClick={() => setScreen("changelog")}>版本信息与更新记录<small>{GAME_VERSION} · {CHANNEL_LABEL[BUILD_CHANNEL]}</small></button>
-          {DEV_LINKS && <button onClick={() => setScreen("devpanel")}>开发者更新面板<small>已完成 / 待开发模块、已知问题</small></button>}
+          <button onClick={() => { setBackTarget("menu"); refreshSlots(); setScreen("slots"); }}>选择存档<small>3 个手动槽 + 自动存档，可读取 / 删除</small></button>
+          <button onClick={() => { setBackTarget("menu"); setScreen("passport"); }}>我的护照<small>十城印章页、纪念品与照片</small></button>
+          <button onClick={() => { setBackTarget("menu"); setScreen("codex"); }}>人物图鉴<small>九位男主档案，相遇后解锁</small></button>
+          <button onClick={() => { setBackTarget("menu"); setScreen("album"); }}>回忆相册<small>关键选择、人物记忆与独行记忆</small></button>
+          <button onClick={() => { setBackTarget("menu"); setScreen("endings"); }}>结局收集<small>已达成 {buildEndingCollectionView(endingCollection).unlockedCount} / 4 类结局（跨存档保留）</small></button>
+          <button onClick={() => { setBackTarget("menu"); setScreen("settings"); }}>游戏设置<small>声音、文字速度、自动存档、存档导出导入</small></button>
+          <button onClick={() => { setBackTarget("menu"); setScreen("help"); }}>游戏说明<small>操作方式、真实功能与当前实现范围</small></button>
+          <button onClick={() => { setBackTarget("menu"); setScreen("changelog"); }}>版本信息与更新记录<small>{GAME_VERSION} · {CHANNEL_LABEL[BUILD_CHANNEL]}</small></button>
+          {DEV_LINKS && <button onClick={() => { setBackTarget("menu"); setScreen("devpanel"); }}>开发者更新面板<small>已完成 / 待开发模块、已知问题</small></button>}
         </div>
-        <button className="v4-3d-launch" disabled={!recent} onClick={() => { if (recent) { loadSlot(recent); setScreen("world"); } }}>
-          <span><b>继续旅程 · 当前城市 3D 探索</b><small>{recent ? "读最近存档进入当前城市缩景，探索结果写回同一存档" : "开始新旅程后解锁，探索与主线共用一份存档"}</small></span>
+        <button className="v4-3d-launch" disabled={!recent} onClick={continueGame}>
+          <span><b>进入 3D 世界</b><small>{recent ? "读最近存档，回到当前城市街头继续旅程" : "开始新旅程后解锁，剧情与探索都在 3D 世界里"}</small></span>
           <strong aria-hidden="true">↗</strong>
         </button>
         <div className="v4-menu-meta">
@@ -402,13 +731,13 @@ export default function GameEntry() {
   // ============================ 创建玩家档案 ============================
   if (screen === "profile") {
     return (
-      <ScreenShell title="创建玩家档案" subtitle="任务 3 · 新游戏流程第 1 步" onBack={() => setScreen("menu")}>
+      <ScreenShell title="创建玩家档案" subtitle="创建后直接进入纽约 3D 世界" onBack={() => setScreen("menu")}>
         <label className="v4-field">
           <span>玩家显示名称</span>
           <input value={profileName} maxLength={16} placeholder="例如：旅人" onChange={(e) => setProfileName(e.target.value)} />
         </label>
         <p className="v4-note">名称会写入存档并在剧情、护照与存档摘要中显示；留空则使用「旅人」。创建档案会重置当前内存中的旅程并以新的自动存档开始，手动存档槽不会被删除。</p>
-        <div className="v4-actions"><button className="primary" onClick={createProfile}>进入纽约 · Day 1</button></div>
+        <div className="v4-actions"><button className="primary" onClick={createProfile}>进入纽约 3D 世界 · Day 1</button></div>
       </ScreenShell>
     );
   }
@@ -416,7 +745,7 @@ export default function GameEntry() {
   // ============================ 选择存档 ============================
   if (screen === "slots") {
     return (
-      <ScreenShell title="选择存档" subtitle="显示存档时间 / Day / 城市 / 路线，全部为真实槽位" onBack={() => setScreen("menu")}>
+      <ScreenShell title="选择存档" subtitle="显示存档时间 / Day / 城市 / 路线，全部为真实槽位" onBack={() => setScreen(backTarget)}>
         <div className="v4-slotlist">
           {SLOT_IDS.map((id) => {
             const slot = slots.find((s) => s.id === id);
@@ -443,7 +772,7 @@ export default function GameEntry() {
   if (screen === "passport") {
     const source = recent?.data ?? data;
     return (
-      <ScreenShell title="我的护照" subtitle={recent ? `来自最近存档 · ${slotSummary(recent)}` : "尚无存档，显示当前旅程状态"} onBack={() => setScreen("menu")}>
+      <ScreenShell title="我的护照" subtitle={recent ? `来自最近存档 · ${slotSummary(recent)}` : "尚无存档，显示当前旅程状态"} onBack={() => setScreen(backTarget)}>
         <div className="v4-stats compact">
           <Stat label="玩家" value={source.playerName} /><Stat label="Day" value={`${source.unlock.currentDay} / ${DAY_COUNT}`} />
           <Stat label="城市" value={cityLabel(source.free.cityId)} /><Stat label="印章" value={`${stampCount(source)}`} />
@@ -461,7 +790,7 @@ export default function GameEntry() {
   if (screen === "codex") {
     const source = recent?.data ?? data;
     return (
-      <ScreenShell title="人物图鉴" subtitle={recent ? `来自最近存档 · ${slotSummary(recent)}` : "尚无存档，显示当前旅程状态"} onBack={() => setScreen("menu")}>
+      <ScreenShell title="人物图鉴" subtitle={recent ? `来自最近存档 · ${slotSummary(recent)}` : "尚无存档，显示当前旅程状态"} onBack={() => setScreen(backTarget)}>
         <CodexView data={source} />
       </ScreenShell>
     );
@@ -469,14 +798,14 @@ export default function GameEntry() {
   if (screen === "album") {
     const source = recent?.data ?? data;
     return (
-      <ScreenShell title="回忆相册" subtitle={recent ? `来自最近存档 · ${slotSummary(recent)}` : "尚无存档，显示当前旅程状态"} onBack={() => setScreen("menu")}>
+      <ScreenShell title="回忆相册" subtitle={recent ? `来自最近存档 · ${slotSummary(recent)}` : "尚无存档，显示当前旅程状态"} onBack={() => setScreen(backTarget)}>
         <AlbumView data={source} />
       </ScreenShell>
     );
   }
   if (screen === "endings") {
     return (
-      <ScreenShell title="结局收集" subtitle="跨存档保留在本机，达成新结局自动登记" onBack={() => setScreen("menu")}>
+      <ScreenShell title="结局收集" subtitle="跨存档保留在本机，达成新结局自动登记" onBack={() => setScreen(backTarget)}>
         <EndingsView collection={endingCollection} />
       </ScreenShell>
     );
@@ -485,7 +814,7 @@ export default function GameEntry() {
   // ============================ 游戏设置 ============================
   if (screen === "settings") {
     return (
-      <ScreenShell title="游戏设置" subtitle="所有开关都真实写入本机浏览器存储" onBack={() => setScreen("menu")}>
+      <ScreenShell title="游戏设置" subtitle="所有开关都真实写入本机浏览器存储" onBack={() => setScreen(backTarget)}>
         <label className="v4-toggle"><input type="checkbox" checked={settings.autosave} onChange={(e) => setAutosave(e.target.checked)} /> 自动存档（每次状态变化写入自动存档槽）</label>
         <label className="v4-toggle"><input type="checkbox" checked={settings.showSource} onChange={(e) => setShowSource(e.target.checked)} /> 显示「历史恢复 / 新设计」来源标注</label>
         <h3 className="v4-sub">声音</h3>
@@ -533,13 +862,13 @@ export default function GameEntry() {
   // ============================ 游戏说明 ============================
   if (screen === "help") {
     return (
-      <ScreenShell title="游戏说明" subtitle="真实功能与当前实现范围" onBack={() => setScreen("menu")}>
+      <ScreenShell title="游戏说明" subtitle="真实功能与当前实现范围" onBack={() => setScreen(backTarget)}>
         <h3 className="v4-sub">试玩闭环</h3>
-        <p className="v4-note">开始新旅程 → 创建档案 → 纽约 Day 1 开场 → 认识戴维斯 → 进入书店真实互动 → 做出第一项剧情选择 → 好感度与印章变化 → 自动存档 → 关闭页面 → 继续游戏。</p>
+        <p className="v4-note">开始新旅程 → 创建档案 → 直接进入纽约 3D 街头 → 跟随光柱走近戴维斯 → 对白选择 → 好感度与印章变化 → 自动存档 → 关闭页面 → 继续游戏回到街头。</p>
         <h3 className="v4-sub">主界面入口</h3>
         <ul className="v4-list">
-          <li><b>剧情 · 对话</b>：Day1–22 剧情选项、Day23–32 路线场景、推进章节。</li>
-          <li><b>人物互动</b>：场所进入、NPC 对话、时段、休息、随机事件、拍照、历史探索地点与支线。</li>
+          <li><b>3D 世界</b>：摇杆/键盘走动，拖动转镜头；跟随光柱走近人物与地点，点互动按钮触发剧情、探索、约会与节日。</li>
+          <li><b>菜单覆盖层</b>：图鉴、回忆、护照、手机、地图与设置从 3D 世界右上角打开，关闭即回到街头。</li>
           <li><b>地图</b>：十座城市资料与快速旅行（需已解锁且资金 ≥15）。</li>
           <li><b>手机</b>：九位男主关系数据、三阶段旅途消息与约会邀请。</li>
           <li><b>人物图鉴 / 回忆相册</b>：相遇后解锁档案；关键选择、记忆与结局收集跨存档保留。</li>
@@ -547,7 +876,7 @@ export default function GameEntry() {
           <li><b>当前任务 / 关系 / 护照 / 游戏菜单</b>：由引擎实时生成。</li>
         </ul>
         <h3 className="v4-sub">数据来源与边界</h3>
-        <p className="v4-note">角色、城市、剧情选项、数值与结局阈值来自历史 30 天可玩版恢复；开场叙述、天气、日期、场所与 HUD 为 V4.0 新设计，界面中已逐处标注。正式 3D 人物模型与动画尚未交付；声音为程序合成并已标注来源，不使用占位内容冒充正式资产。</p>
+        <p className="v4-note">角色、城市、剧情选项、数值与结局阈值来自历史 30 天可玩版恢复；开场叙述、天气、日期、场所与 HUD 为 V4.0 新设计，界面中已逐处标注。人物为程序化开发代理（非正式蒙皮），城市为开发街区；声音为程序合成并已标注来源。</p>
         {DEV_LINKS && <p className="v4-note">开发试玩台（进度不与正式旅程互通）：<a href="/?mode=3d">/?mode=3d</a> · <a href="/?mode=v3">/?mode=v3</a> · <a href="/?mode=world">/?mode=world</a>。</p>}
       </ScreenShell>
     );
@@ -556,7 +885,7 @@ export default function GameEntry() {
   // ============================ 版本信息与更新记录 ============================
   if (screen === "changelog") {
     return (
-      <ScreenShell title="版本信息与更新记录" subtitle={`${GAME_VERSION} · ${CHANNEL_LABEL[BUILD_CHANNEL]} · 存档数据 v${SAVE_SCHEMA_VERSION}`} onBack={() => setScreen("menu")}>
+      <ScreenShell title="版本信息与更新记录" subtitle={`${GAME_VERSION} · ${CHANNEL_LABEL[BUILD_CHANNEL]} · 存档数据 v${SAVE_SCHEMA_VERSION}`} onBack={() => setScreen(backTarget)}>
         {[...CHANGELOG].reverse().map((c) => (
           <div className="v4-release" key={c.version}>
             <h3>{c.version} <small>{c.date}</small></h3>
@@ -573,7 +902,7 @@ export default function GameEntry() {
   // ============================ 开发者更新面板（任务 8） ============================
   if (screen === "devpanel") {
     return (
-      <ScreenShell title="开发者更新面板" subtitle={`当前版本 ${GAME_VERSION} · ${CHANNEL_LABEL[BUILD_CHANNEL]} · 存档 v${SAVE_SCHEMA_VERSION}`} onBack={() => setScreen("menu")}>
+      <ScreenShell title="开发者更新面板" subtitle={`当前版本 ${GAME_VERSION} · ${CHANNEL_LABEL[BUILD_CHANNEL]} · 存档 v${SAVE_SCHEMA_VERSION}`} onBack={() => setScreen(backTarget)}>
         <div className="v4-stats compact">
           <Stat label="游戏版本" value={GAME_VERSION} /><Stat label="存档版本" value={`v${SAVE_SCHEMA_VERSION}`} />
           <Stat label="构建频道" value={BUILD_CHANNEL === "release" ? "正式版本" : "开发版本"} />
@@ -595,20 +924,7 @@ export default function GameEntry() {
     );
   }
 
-  if (screen === "world") {
-    const venueKey = worldVenueKey(data.free.cityId);
-    if (!venueKey) return <ScreenShell title="城市探索" subtitle="当前城市的三维场景尚在制作" onBack={() => setScreen("game")}><p>你可以先在地图返回已经开放的城市。</p></ScreenShell>;
-    return <Suspense fallback={<div>正在加载城市…</div>}>
-      <NineWorldTour initialCity={venueKey} onExit={() => setScreen("game")}
-        onExplore={(key, index, choice) => {
-          const result = exploreWorldPoint(data, key, index, choice);
-          if (result.ok) { setData(result.data); setEffects([result.message, result.outcome]); }
-          return result.ok ? result.outcome : result.message;
-        }} />
-    </Suspense>;
-  }
-
-  // ============================ 游戏主界面 ============================
+  // ============================ 3D 世界主界面（菜单/对白为覆盖层） ============================
   const objective = currentObjective(data);
   const weather = weatherFor(data.unlock.currentDay, data.free.cityId, data.free.timeOfDay);
   const chapterEval = evaluateChapter(data.unlock.currentDay, data.unlock);
@@ -616,9 +932,7 @@ export default function GameEntry() {
   const destination = nextStoryDestination(data);
   const activeLateScene = currentLateScene(data);
   const lateScenes = activeLateScene ? [activeLateScene] : [];
-  const currentExplore = exploreDataForCity(data.free.cityId);
-  const ending = resolveEnding(data.rel);
-  const intro = introStepContent(Math.min(data.intro.step, INTRO_STEP_COUNT - 1), data);
+    const ending = resolveEnding(data.rel);
 
   const renderPanel = () => {
     switch (panel) {
@@ -712,8 +1026,8 @@ export default function GameEntry() {
                 </button>
               ))}
             </div>
-            {worldVenueKey(data.free.cityId) && <div className="v4-actions"><button className="primary" onClick={() => setScreen("world")}>进入当前城市的 3D 探索（开发缩景）</button></div>}
-            {!worldVenueKey(data.free.cityId) && <p className="v4-hint">当前城市的三维探索场景还在制作，可先使用下方地点互动。</p>}
+            <div className="v4-actions"><button className="primary" onClick={() => setOverlayPanel(null)}>回到 3D 世界街头</button></div>
+
             <h3 className="v4-sub">历史探索地点{currentExplore ? ` · ${currentExplore.country} · ${currentExplore.city}` : ""} <SourceTag tag="restored" show={settings.showSource} /></h3>
             {!currentExplore && <p className="v4-hint">当前城市暂无探索地点数据。</p>}
             {(currentExplore?.places ?? []).map((p, i) => (
@@ -904,87 +1218,91 @@ export default function GameEntry() {
                 </div>;
               })}
             </div>
-            <div className="v4-actions"><button onClick={() => { setScreen("settings"); }}>游戏设置</button>{DEV_LINKS && <button onClick={() => setScreen("devpanel")}>开发者更新面板</button>}<button onClick={() => setScreen("menu")}>返回主菜单</button></div>
+            <div className="v4-actions"><button onClick={() => { setBackTarget("game"); setOverlayPanel(null); setScreen("settings"); }}>游戏设置</button>{DEV_LINKS && <button onClick={() => { setBackTarget("game"); setOverlayPanel(null); setScreen("devpanel"); }}>开发者更新面板</button>}<button onClick={() => { setOverlayPanel(null); setScreen("menu"); }}>返回主菜单</button></div>
             <p className="v4-note">返回主菜单不会丢失进度：自动存档与手动槽均写入本机浏览器存储。{DEV_LINKS && <>开发试玩台：<a href="/?mode=3d">原 3D 基线 ↗</a> · <a href="/?mode=v3">V3 ↗</a></>}</p>
           </div>
         );
     }
   };
 
+  const worldModel = buildWorldSceneModel(data);
+  const dateDialogView = dateSession ? dateView(dateSession) : null;
   return (
-    <div className="v4-game">
-      <RotateHint />
-      <header className="v4-hud">
-        <div className="v4-hud-brand">
-          <img className="v4-logo small" src="/assets/brand/world-heart-passport-emblem.svg" alt="" />
-          <div><h1>世界心动护照</h1><p>{GAME_VERSION} · {BUILD_CHANNEL === "release" ? "正式版本" : "开发版本"}</p></div>
-        </div>
-        <div className="v4-stats">
-          <Stat label="玩家" value={data.playerName} />
-          <Stat label="Day / 日期" value={`${data.unlock.currentDay} · ${travelDate(data.unlock.currentDay).replace(" 年 ", "/").replace(" 月 ", "/").replace(" 日", "")}`} />
-          <Stat label="城市" value={cityLabel(data.free.cityId)} />
-          <Stat label="地点" value={venueLabel(data.free)} />
-          <Stat label="时段" value={timeLabel(data.free.timeOfDay)} />
-          <Stat label="天气" value={weather.label} />
-          <Stat label="精力 / 资金" value={`${data.free.energy} · ¥${data.free.funds}`} />
-          <Stat label="同行" value={leadLabel(data.free.activeLeadId)} />
-          <Stat label="好感度" value={data.free.activeLeadId ? `${data.free.affinity[data.free.activeLeadId] ?? 0}` : "—"} />
-          <Stat label="印章" value={`${stampCount(data)}`} />
-        </div>
-      </header>
+    <div className="v4-world-shell">
+      <Suspense fallback={<div className="v4-world-loading">正在进入{cityLabel(data.free.cityId)}…</div>}>
+        <World3DGame
+          venueKey={worldModel.venueKey}
+          cityLabel={cityLabel(data.free.cityId)}
+          objective={worldModel.objective}
+          dayLabel={`Day ${data.unlock.currentDay} / ${DAY_COUNT} · ${timeLabel(data.free.timeOfDay)} · ${weather.label}`}
+          points={worldModel.points}
+          people={worldModel.people}
+          playerName={data.playerName}
+          paused={!!dialog || !!overlayPanel || !!dateSession || !!transitionText}
+          transitionText={transitionText}
+          onInteract={handleWorldInteract}
+          onOpenMenu={() => { setPanel("menu"); setOverlayPanel("menu"); }}
+        />
+      </Suspense>
+      {toast && <div className="v4-world-toast" role="status">{toast}</div>}
 
-      <div className="v4-toast" role="status">{toast}</div>
-
-      {!data.intro.completed && (
-        <section className="v4-intro">
-          <div className="v4-intro-steps">{INTRO_STEP_TITLES.map((t, i) => <span key={t} className={i < data.intro.step ? "done" : i === data.intro.step ? "cur" : ""}>{i + 1} {t}</span>)}</div>
-          <div className="v4-intro-body">
-            <span className="v4-badge">新游戏流程 · 第 {Math.min(data.intro.step + 1, INTRO_STEP_COUNT)} / {INTRO_STEP_COUNT} 步</span>
-            <h2>{intro.title}</h2>
-            {intro.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
-            <SourceTag tag={intro.source} show={settings.showSource} />
-            <p className="v4-hint">{intro.note}</p>
-            {effects.length > 0 && <div className="v4-effects">本次效果：{effects.join(" · ")}</div>}
-            <div className="v4-actions">
-              {data.intro.step === 0 && <button className="primary" onClick={() => setData({ ...data, intro: { ...data.intro, step: 1 } })}>继续 · 安顿下来</button>}
-              {data.intro.step === 1 && <button className="primary" onClick={() => setData({ ...data, intro: { ...data.intro, step: 2 } })}>继续 · 前往时代广场</button>}
-              {data.intro.step === 2 && <button className="primary" onClick={doIntroInteract}>走近拍摄现场打招呼（真实互动）</button>}
-              {data.intro.step === 3 && firstDayScene().choices.map((c, i) => <button key={i} onClick={() => doIntroChoice(i)}>{c.text}<small>{c.preview}</small></button>)}
-              {data.intro.step === 4 && <>
-                {!data.intro.firstStamp && <button onClick={doIntroExplore}>在高架公园观察，盖下第一枚印章</button>}
-                <button className="primary" onClick={doFinishIntro}>{data.intro.firstStamp ? "进入游戏主界面" : "暂不收集，进入主界面"}</button>
-              </>}
+      {dateSession && dateDialogView && (
+        <div className="v4-dialog-backdrop">
+          <section className="v4-dialog" role="dialog" aria-label={dateDialogView.title}>
+            <h2>{dateDialogView.title}</h2>
+            <p className="v4-dialog-text">{dateDialogView.text}</p>
+            <div className="v4-dialog-choices">
+              {dateDialogView.choices.map((c) => (
+                <button key={c.id} className="primary" onClick={() => applyDate(c.id)}>{c.text}</button>
+              ))}
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       )}
 
-      <nav className="v4-dock">
-        {PANELS.map(([id, label]) => <button key={id} disabled={!data.intro.completed && id !== "story"} className={panel === id ? "active" : ""} onClick={() => setPanel(id)}>{label}</button>)}
-      </nav>
+      {dialog && !dateSession && (
+        <div className="v4-dialog-backdrop">
+          <section className="v4-dialog" role="dialog" aria-label={dialog.title}>
+            <div className="v4-dialog-head">
+              <div><h2>{dialog.title}</h2>{dialog.subtitle && <small>{dialog.subtitle}</small>}</div>
+              <button aria-label="关闭对白" onClick={closeDialog}>×</button>
+            </div>
+            {dialog.text && <p className="v4-dialog-text">{dialog.text}</p>}
+            {dialog.lines && dialog.lines.length > 0 && <ScriptLines lines={dialog.lines} textSpeed={textSpeed} />}
+            {dialog.effects && dialog.effects.length > 0 && (
+              <div className="v4-effects">{dialog.effects.join(" · ")}</div>
+            )}
+            <div className="v4-dialog-choices">
+              {dialog.choices.map((c) => (
+                <button key={c.id} className={c.primary ? "primary" : ""} onClick={c.onChoose}>
+                  <strong>{c.label}</strong>{c.detail && <small>{c.detail}</small>}
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
 
-      <main className="v4-content">
-        <aside className="v4-side">
-          <div className="v4-sidecard"><h3>当前任务</h3><b>{objective.title}</b><p>{objective.detail}</p></div>
-          <div className="v4-sidecard"><h3>当前剧情</h3>
-            <p>{!data.intro.completed ? "请先完成开场。" : destination && destination.cityId !== data.free.cityId ? `下一站 · ${destination.cityName}` : data.unlock.currentDay <= EARLY_END_DAY ? scenes.find(scene => scene.id === destination?.sceneId)?.text ?? "今日剧情已完成" : lateScenes[0]?.text ?? "今日剧情已完成"}</p>
-            <small>{data.unlock.currentDay <= EARLY_END_DAY && scenes[0] ? `${scenes[0].speaker} · ${scenes[0].location}` : "Day23–32 路线"}</small>
-          </div>
-          <div className="v4-sidecard"><h3>好感度变化</h3>
-            {effects.length ? <ul className="v4-effects-list">{effects.map((e, i) => <li key={i}>{e}</li>)}</ul> : <p className="v4-hint">做出剧情选择或与人物互动后，这里显示真实数值变化。</p>}
-            <small>当前同行 {leadLabel(data.free.activeLeadId)} · 好感 {data.free.activeLeadId ? data.free.affinity[data.free.activeLeadId] ?? 0 : "—"}</small>
-          </div>
-          <div className="v4-sidecard"><h3>护照与印章</h3><b>{stampCount(data)} 枚</b>
-            <div className="v4-chips static">{Array.from(new Set([...data.free.stamps, ...data.unlock.stamps])).slice(0, 6).map((s, i) => <span key={i}>{s}</span>)}</div>
-            {stampCount(data) === 0 && <p className="v4-hint">护照第一页还是空的。</p>}
-          </div>
-        </aside>
-        <section className="v4-panel-area">{renderPanel()}</section>
-      </main>
-
-      <footer className="v4-footer">
-        React + TypeScript + Babylon.js 9.22 + Vite + pnpm ｜ 本入口为真实可玩实现，正式 3D 美术 / 动画仍缺失，声音为程序合成；未修改腾讯云线上版本。
-      </footer>
+      {overlayPanel && !dialog && !dateSession && (
+        <div className="v4-overlay-backdrop">
+          <section className="v4-overlay" role="dialog" aria-label="游戏菜单">
+            <div className="v4-overlay-head">
+              <div><span className="v4-overline">WORLD HEART PASSPORT</span>
+                <h2>Day {data.unlock.currentDay} · {cityLabel(data.free.cityId)} · {venueLabel(data.free)}</h2>
+                <small>{objective.title} · 精力 {data.free.energy} · 资金 ¥{data.free.funds} · 印章 {stampCount(data)} · 同行 {leadLabel(data.free.activeLeadId)}</small>
+              </div>
+              <button aria-label="关闭菜单回到3D世界" onClick={() => setOverlayPanel(null)}>× 回到街头</button>
+            </div>
+            <nav className="v4-dock">
+              {PANELS.map(([id, label]) => (
+                <button key={id} className={panel === id ? "active" : ""}
+                  onClick={() => { setPanel(id); setOverlayPanel(id); }}>{label}</button>
+              ))}
+            </nav>
+            <div className="v4-overlay-body">{renderPanel()}</div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
