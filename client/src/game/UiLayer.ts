@@ -21,6 +21,8 @@ type UiCallbacks = {
   onNewGame: () => void;
   onBeginJourney: () => void;
   onContinue: () => void;
+  onNYCPreview?: () => void;
+  previewInfo?: () => { next: string | null; recap: string; ending: {title:string; text:string} | null; review: readonly string[] };
   onCreate: (name: string, avatar: AvatarDescriptor) => void;
   onDraft?: (name: string, avatar: AvatarDescriptor) => void;
   onInteract: () => void;
@@ -407,13 +409,56 @@ export class UiLayer {
     if (touchControls) this.touchControls = bindTouchControls(this.root, this.callbacks.touchInput);
   }
 
+  setHidden(hidden: boolean): void { this.root.hidden = hidden; }
+
   private renderComplete(save: GameSave): void {
     const book = passportEntries(save);
     const memories = book.souvenirs.filter(entry => save.day1[entry.flag]).map(entry => entry.label);
     const souvenirText = memories.length ? " · " + memories.join(" · ") : "";
     this.root.innerHTML = `<main class="whp-complete"><section><img src="${ASSETS.mark}" alt="" /><p class="whp-kicker">PASSPORT STAMP · NEW YORK</p><h1>DAY 1 COMPLETE</h1><p><span data-name></span>，你已经抵达、走过街头，并在纽约度过了第一晚。</p><p class="whp-complete__ledger"><b>护照已收录</b><span>DAY 1 印章${souvenirText}</span></p><div class="whp-stamp">NEW YORK<br /><small>DAY 1</small></div><button type="button" class="whp-primary">返回标题</button></section></main>`;
     this.root.querySelector("[data-name]")!.textContent = save.playerName;
-    this.root.querySelector(".whp-primary")?.addEventListener("click", this.callbacks.onReturnToTitle);
+    const returnButton = this.root.querySelector(".whp-primary");
+    returnButton?.addEventListener("click", this.callbacks.onReturnToTitle);
+    const preview = this.callbacks.previewInfo?.();
+    if (returnButton && preview?.next) {
+      const next = document.createElement("button");
+      next.type = "button";
+      next.className = "whp-primary";
+      next.dataset.nycPreview = "";
+      next.textContent = preview.next;
+      next.addEventListener("click", () => this.callbacks.onNYCPreview?.());
+      returnButton.before(next);
+    }
+    if (returnButton && preview?.ending) {
+      const title = this.root.querySelector("h1");
+      if (title) title.textContent = preview.ending.title;
+      const stamp = this.root.querySelector(".whp-stamp");
+      if (stamp) stamp.textContent = "NYC · DAY 30";
+      const finalLine = document.createElement("p");
+      finalLine.textContent = preview.ending.text;
+      returnButton.before(finalLine);
+    }
+    if (returnButton && preview && preview.review.length > 1) {
+      const history = document.createElement("details");
+      history.style.cssText = "max-height:28vh; overflow:auto; text-align:left; margin:10px auto;";
+      const summary = document.createElement("summary");
+      summary.textContent = "回看护照与沿途选择";
+      history.append(summary);
+      const list = document.createElement("ol");
+      for (const checkpoint of preview.review) {
+        const entry = document.createElement("li");
+        entry.textContent = checkpoint;
+        list.append(entry);
+      }
+      history.append(list);
+      returnButton.before(history);
+    }
+    if (returnButton && preview?.recap) {
+      const recap = document.createElement("p");
+      recap.setAttribute("role", "status");
+      recap.textContent = preview.recap;
+      returnButton.before(recap);
+    }
   }
 
   resetTouchControls(): void {
