@@ -22,7 +22,7 @@ import {
 import { NINE_LEADS } from "../v3/codex/NineLeads";
 import { getLore } from "../v3/codex/CharacterLore";
 import {
-  CITIES, DAY_COUNT, EXPLORE_DATA, exploreDataForCity, unlockTravelCities, NEW_YORK_NPCS, NEW_YORK_VENUES, TIMES_OF_DAY,
+  CITIES, DAY_COUNT, EARLY_END_DAY, EXPLORE_DATA, exploreDataForCity, unlockTravelCities, NEW_YORK_NPCS, NEW_YORK_VENUES, TIMES_OF_DAY,
 } from "../v3/codex/WorldAtlas";
 import { CHAPTERS, evaluateChapter } from "../v3/systems/ChapterUnlock";
 import {
@@ -243,7 +243,7 @@ export default function GameEntry() {
           <img className="v4-logo" src="/assets/brand/world-heart-passport-emblem.svg" alt="世界心动护照徽记" />
           <span className="v4-overline">WORLD HEART PASSPORT</span>
           <h1>世界心动护照</h1>
-          <p className="v4-boot-sub">九位男主 · 三十天 · 十座城市</p>
+          <p className="v4-boot-sub">九位男主 · 三十二天 · 十座城市</p>
           <div className="v4-progress"><div style={{ width: `${bootProgress}%` }} /></div>
           <div className="v4-boot-status">
             <span>{boot && !boot.ok ? `启动失败 · ${boot.failedStep}` : bootLabel}</span><b>{bootProgress}%</b>
@@ -273,7 +273,7 @@ export default function GameEntry() {
   // ============================ 主菜单 ============================
   if (screen === "menu") {
     return (
-      <ScreenShell title="主菜单" subtitle="WORLD HEART PASSPORT · 九位男主 · 三十天 · 分区域半开放世界" onBack={undefined}>
+      <ScreenShell title="主菜单" subtitle="WORLD HEART PASSPORT · 九位男主 · 三十二天 · 分区域半开放世界" onBack={undefined}>
         <div className="v4-menu-grid">
           <button className="primary" onClick={startNewGame}>开始新旅程<small>创建档案并进入 Day 1 纽约开场</small></button>
           <button disabled={!recent} onClick={continueGame}>继续游戏<small>{recent ? slotSummary(recent) : "暂无存档"}</small></button>
@@ -386,7 +386,7 @@ export default function GameEntry() {
         <p className="v4-note">开始新旅程 → 创建档案 → 纽约 Day 1 开场 → 认识戴维斯 → 进入书店真实互动 → 做出第一项剧情选择 → 好感度与印章变化 → 自动存档 → 关闭页面 → 继续游戏。</p>
         <h3 className="v4-sub">主界面入口</h3>
         <ul className="v4-list">
-          <li><b>剧情 · 对话</b>：Day1–20 历史剧情选项、Day21–30 路线场景、推进章节。</li>
+          <li><b>剧情 · 对话</b>：Day1–22 剧情选项、Day23–32 路线场景、推进章节。</li>
           <li><b>人物互动</b>：场所进入、NPC 对话、时段、休息、随机事件、拍照、历史探索地点与支线。</li>
           <li><b>地图</b>：十座城市资料与快速旅行（需已解锁且资金 ≥15）。</li>
           <li><b>手机</b>：九位男主真实关系数据；聊天功能待开发，不提供假按钮。</li>
@@ -471,14 +471,14 @@ export default function GameEntry() {
       case "story":
         return (
           <div className="v4-panel">
-            <h2>Day {data.unlock.currentDay} 剧情与对话 <SourceTag tag={data.unlock.currentDay <= 20 ? "restored" : "new-design"} show={settings.showSource} /></h2>
+            <h2>Day {data.unlock.currentDay} 剧情与对话 <SourceTag tag={data.unlock.currentDay <= EARLY_END_DAY ? "restored" : "new-design"} show={settings.showSource} /></h2>
             <p className="v4-hint">{travelDate(data.unlock.currentDay)} · {CHAPTERS[data.unlock.currentDay - 1]?.title ?? ""} · 选项会真实写入好感度、旗标、印章与主线完成状态。</p>
             {!data.intro.completed && <p className="v4-hint">请先完成上方的开场步骤。</p>}
             {destination && destination.cityId !== data.free.cityId && <div className="v4-actions">
               <button className="primary" onClick={goToStory}>前往主线地点 · {destination.cityName}</button>
               <span>本次主线行程已包含在旅程中，不消耗旅行资金。</span>
             </div>}
-            {data.unlock.currentDay <= 20 ? (
+            {data.unlock.currentDay <= EARLY_END_DAY ? (
               scenes.length === 0 ? <p className="v4-hint">当日没有历史核心场景数据。</p> : scenes.map((scene) => {
                 const done = data.unlock.completedMain.includes(scene.id);
                 return (
@@ -515,8 +515,8 @@ export default function GameEntry() {
               </>
             ) : <p className="v4-hint">该章节暂无路线场景数据，未使用占位内容。</p>}
             <div className="v4-actions">
-              <button className="primary" disabled={!data.intro.completed || data.unlock.currentDay === 30 || (data.unlock.currentDay <= 20 ? !areDayScenesDone(data.unlock.currentDay, data.unlock) : !lateDayDone(data.unlock))} onClick={advanceDay}>推进到下一天</button>
-              <span className="v4-hint">当日主线完成：{(data.unlock.currentDay <= 20 ? areDayScenesDone(data.unlock.currentDay, data.unlock) : lateDayDone(data.unlock) || data.rel.endingLocked) ? "是" : "否"}</span>
+              <button className="primary" disabled={!data.intro.completed || data.unlock.currentDay === DAY_COUNT || (data.unlock.currentDay <= EARLY_END_DAY ? !areDayScenesDone(data.unlock.currentDay, data.unlock) : !lateDayDone(data.unlock))} onClick={advanceDay}>推进到下一天</button>
+              <span className="v4-hint">当日主线完成：{(data.unlock.currentDay <= EARLY_END_DAY ? areDayScenesDone(data.unlock.currentDay, data.unlock) : lateDayDone(data.unlock) || data.rel.endingLocked) ? "是" : "否"}</span>
             </div>
           </div>
         );
@@ -666,7 +666,7 @@ export default function GameEntry() {
             <ul className="v4-conds">{chapterEval.results.map((r, i) => (
               <li key={i} className={r.satisfied ? "ok" : ""}>{r.satisfied ? "✓" : "○"} {r.condition.label} <em>{r.detail}</em></li>
             ))}</ul>
-            <h3 className="v4-sub">30 天章节地图</h3>
+            <h3 className="v4-sub">32 天章节地图</h3>
             <div className="v4-chapters">{CHAPTERS.map((c) => {
               const ev = evaluateChapter(c.day, data.unlock);
               return <button key={c.day} className={`${ev.unlocked ? "on" : ""} ${c.day === data.unlock.currentDay ? "cur" : ""}`} title={ev.reason}>D{c.day}<small>{ev.unlocked ? "已解锁" : "未解锁"}</small></button>;
@@ -770,8 +770,8 @@ export default function GameEntry() {
         <aside className="v4-side">
           <div className="v4-sidecard"><h3>当前任务</h3><b>{objective.title}</b><p>{objective.detail}</p></div>
           <div className="v4-sidecard"><h3>当前剧情</h3>
-            <p>{!data.intro.completed ? "请先完成开场。" : destination && destination.cityId !== data.free.cityId ? `下一站 · ${destination.cityName}` : data.unlock.currentDay <= 20 ? scenes.find(scene => scene.id === destination?.sceneId)?.text ?? "今日剧情已完成" : lateScenes[0]?.text ?? "今日剧情已完成"}</p>
-            <small>{data.unlock.currentDay <= 20 && scenes[0] ? `${scenes[0].speaker} · ${scenes[0].location}` : "Day21–30 路线"}</small>
+            <p>{!data.intro.completed ? "请先完成开场。" : destination && destination.cityId !== data.free.cityId ? `下一站 · ${destination.cityName}` : data.unlock.currentDay <= EARLY_END_DAY ? scenes.find(scene => scene.id === destination?.sceneId)?.text ?? "今日剧情已完成" : lateScenes[0]?.text ?? "今日剧情已完成"}</p>
+            <small>{data.unlock.currentDay <= EARLY_END_DAY && scenes[0] ? `${scenes[0].speaker} · ${scenes[0].location}` : "Day23–32 路线"}</small>
           </div>
           <div className="v4-sidecard"><h3>好感度变化</h3>
             {effects.length ? <ul className="v4-effects-list">{effects.map((e, i) => <li key={i}>{e}</li>)}</ul> : <p className="v4-hint">做出剧情选择或与人物互动后，这里显示真实数值变化。</p>}

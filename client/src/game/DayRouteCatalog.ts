@@ -1,7 +1,11 @@
 /**
- * 30 日世界旅行的场景生产合同。
- * 这是“先搭底层”而非伪装成已经完成的 29 个关卡：每一天都明确了城市、3D 模板、
+ * 32 日世界旅行的场景生产合同。
+ * 这是“先搭底层”而非伪装成已经完成的 31 个关卡：每一天都明确了城市、3D 模板、
  * 可替换场景槽和美术交付项，运行时只开放 Day 1，后续日程仍保持锁定。
+ * 排期：纽约 1–3、温哥华 4–5、里约 6–7（Day7 晚 Davis 远程通话）、东京 8–9、
+ * 首尔 10–11、日内瓦 12–13、都柏林 14–15、巴塞罗那 16–17、哥本哈根 18–19、
+ * 新加坡汇合 20–22、锁线 23、路线 24–31 回锁线角色城市（目录以新加坡转运
+ * 为占位槽，实际城市随锁线角色）、结局 32 回新加坡最终门站。
  */
 import type { SceneTemplateKind, TimeOfDay } from "./GameFoundation";
 
@@ -25,12 +29,12 @@ const day = (dayId: number, cityId: string, cityName: string, sceneSlotId: strin
 
 export const DAY_ROUTE_CATALOG: readonly DayRouteContract[] = [
   day(1, "new_york", "纽约", "new_york_day1", "Street", "evening", "港口抵达、Midtown 街区与第一晚酒店。", "playable"),
-  day(2, "new_york", "纽约", "new_york_day2", "Studio", "morning", "布鲁克林工作室与河岸街道。"),
-  day(3, "vancouver", "温哥华", "vancouver_day3", "Park", "morning", "山海步道与救援小屋入口。"),
-  day(4, "vancouver", "温哥华", "vancouver_day4", "Harbor", "golden_hour", "海湾步道、码头灯火与城市远景。"),
-  day(5, "rio", "里约热内卢", "rio_day5", "Street", "afternoon", "鼓乐工作室通往山城街区。"),
-  day(6, "rio", "里约热内卢", "rio_day6", "Rooftop", "evening", "静谧观景台与海湾夜色。"),
-  day(7, "new_york", "纽约", "new_york_day7", "Studio", "night", "纪录片剪辑室与城市夜归路线。"),
+  day(2, "new_york", "纽约", "new_york_day2", "Studio", "morning", "布鲁克林独立纪录片工作室与河岸街道。"),
+  day(3, "new_york", "纽约", "new_york_day3", "Studio", "morning", "曼哈顿试映室与离开纽约前的告别。"),
+  day(4, "vancouver", "温哥华", "vancouver_day4", "Park", "morning", "山海步道与救援小屋入口。"),
+  day(5, "vancouver", "温哥华", "vancouver_day5", "Harbor", "golden_hour", "海湾步道、码头灯火与城市远景。"),
+  day(6, "rio", "里约热内卢", "rio_day6", "Street", "afternoon", "鼓乐工作室通往山城街区。"),
+  day(7, "rio", "里约热内卢", "rio_day7", "Rooftop", "evening", "静谧观景台与海湾夜色；夜里接 Davis 远程通话。"),
   day(8, "tokyo", "东京", "tokyo_day8", "Studio", "afternoon", "能乐后台与安静的排练空间。"),
   day(9, "tokyo", "东京", "tokyo_day9", "Street", "night", "雨夜小街与剧场外的步行路线。"),
   day(10, "seoul", "首尔", "seoul_day10", "Studio", "afternoon", "电竞训练中心与观赛空间。"),
@@ -38,22 +42,24 @@ export const DAY_ROUTE_CATALOG: readonly DayRouteContract[] = [
   day(12, "geneva", "日内瓦", "geneva_day12", "Studio", "morning", "钟表工坊的精密室内场景。"),
   day(13, "geneva", "日内瓦", "geneva_day13", "Street", "golden_hour", "湖畔咖啡巷与傍晚街景。"),
   day(14, "dublin", "都柏林", "dublin_day14", "Interior", "evening", "老酒吧与楼上音乐室。"),
-  day(15, "barcelona", "巴塞罗那", "barcelona_day15", "Studio", "afternoon", "排练厅、摄影棚与剧院后场。"),
-  day(16, "copenhagen", "哥本哈根", "copenhagen_day16", "Street", "afternoon", "施工现场、运河与极简居所之间。"),
-  day(17, "copenhagen", "哥本哈根", "copenhagen_day17", "Harbor", "evening", "港口浴场与海面反光。"),
-  day(18, "singapore", "新加坡", "singapore_day18", "Market", "morning", "热带城市的首个汇合场景。"),
-  day(19, "singapore", "新加坡", "singapore_day19", "Transit", "night", "航站楼与跨城转场。"),
-  day(20, "singapore", "新加坡", "singapore_day20", "Park", "golden_hour", "滨海花园与夜间步道。"),
-  day(21, "singapore", "新加坡", "singapore_day21", "Transit", "evening", "汇合门站与路线选择空间。"),
-  day(22, "singapore", "新加坡", "singapore_day22", "Market", "night", "小印度夜市与城市边界。"),
-  day(23, "singapore", "新加坡", "singapore_day23", "Airport", "night", "候机厅、行李与下一段出发。"),
-  day(24, "singapore", "新加坡", "singapore_day24", "Studio", "afternoon", "真相回看用的剪辑与记录空间。"),
-  day(25, "singapore", "新加坡", "singapore_day25", "Rooftop", "evening", "酒店屋顶、城市水面与共同计划。"),
-  day(26, "singapore", "新加坡", "singapore_day26", "Studio", "evening", "训练馆远程会议与现实生活圈。"),
-  day(27, "singapore", "新加坡", "singapore_day27", "Harbor", "golden_hour", "滨海湾的开放式终章步道。"),
-  day(28, "singapore", "新加坡", "singapore_day28", "Hotel", "night", "无镜头的私密公寓与可退出边界。"),
-  day(29, "singapore", "新加坡", "singapore_day29", "Interior", "afternoon", "门站医疗室与最终确认。"),
-  day(30, "singapore", "新加坡", "singapore_day30", "Transit", "night", "最终门站与返程出口。"),
+  day(15, "dublin", "都柏林", "dublin_day15", "Street", "evening", "石板街巷、运河书店与社区酒吧。"),
+  day(16, "barcelona", "巴塞罗那", "barcelona_day16", "Studio", "afternoon", "排练厅、摄影棚与剧院后场。"),
+  day(17, "barcelona", "巴塞罗那", "barcelona_day17", "Street", "evening", "旧城广场与海边夜路。"),
+  day(18, "copenhagen", "哥本哈根", "copenhagen_day18", "Street", "afternoon", "施工现场、运河与极简居所之间。"),
+  day(19, "copenhagen", "哥本哈根", "copenhagen_day19", "Harbor", "evening", "港口浴场与海面反光。"),
+  day(20, "singapore", "新加坡", "singapore_day20", "Park", "golden_hour", "汇合首日：滨海花园、熟食中心与海边夜间栈道。"),
+  day(21, "singapore", "新加坡", "singapore_day21", "Transit", "night", "汇合次日：艺术中心、交流馆与旧工坊。"),
+  day(22, "singapore", "新加坡", "singapore_day22", "Market", "night", "汇合末日：河畔小酒馆、设计展览馆与社区排练室。"),
+  day(23, "singapore", "新加坡", "singapore_day23", "Transit", "evening", "汇合门站与锁线选择空间。"),
+  day(24, "singapore", "新加坡", "route_day24", "Market", "night", "路线首日抵达锁线角色城市（独行留新加坡转运）。"),
+  day(25, "singapore", "新加坡", "route_day25", "Interior", "evening", "日常亲密：锁线城市的日常空间。"),
+  day(26, "singapore", "新加坡", "route_day26", "Studio", "afternoon", "现实冲突：工作与关系的交界。"),
+  day(27, "singapore", "新加坡", "route_day27", "Rooftop", "golden_hour", "共同计划：把未来写进日历。"),
+  day(28, "singapore", "新加坡", "route_day28", "Street", "afternoon", "关系压力：外部目光与内部节奏。"),
+  day(29, "singapore", "新加坡", "route_day29", "Harbor", "golden_hour", "排他确认：把边界说清楚。"),
+  day(30, "singapore", "新加坡", "route_day30", "Hotel", "night", "关系危机：无镜头的私密空间与可退出边界。"),
+  day(31, "singapore", "新加坡", "route_day31", "Interior", "afternoon", "最终准备与排他补确认。"),
+  day(32, "singapore", "新加坡", "singapore_day32", "Transit", "night", "最终门站与返程出口。"),
 ] as const;
 
 export const getDayRoute = (dayId: number): DayRouteContract => {
@@ -64,5 +70,5 @@ export const getDayRoute = (dayId: number): DayRouteContract => {
 
 export const validateDayRouteCatalog = (): string[] => {
   const ids = DAY_ROUTE_CATALOG.map((route) => route.dayId);
-  return Array.from({ length: 30 }, (_, index) => index + 1).filter((dayId) => !ids.includes(dayId)).map((dayId) => `missing day ${dayId}`);
+  return Array.from({ length: 32 }, (_, index) => index + 1).filter((dayId) => !ids.includes(dayId)).map((dayId) => `missing day ${dayId}`);
 };

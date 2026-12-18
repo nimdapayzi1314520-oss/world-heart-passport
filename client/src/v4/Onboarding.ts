@@ -50,7 +50,7 @@ export function introStepContent(step: number, data: GameData): IntroContent {
         title: "Day 1 · 抵达纽约",
         paragraphs: [
           `${name}，你的护照在第一页还是空的。航班落地时天刚亮，Heartline 酒店大堂的灯仍亮着，城市把第一段时间留给了你。`,
-          "这是一段三十天的旅程：十座城市、九位会在不同时间走进故事的人，以及一本只记录你真实去过的护照。",
+          "这是一段三十二天的旅程：十座城市、九位会在不同时间走进故事的人，以及一本只记录你真实去过的护照。",
         ],
         source: "new-design",
         note: "开场叙述为 V4.0 新设计；Day 1 时间线、城市与角色资料为历史恢复。",

@@ -1,4 +1,4 @@
-/** M3.0：Day 1使用同一基础合同，但Day 2–30仅保留锁定的数据槽，不加载任何后续内容。 */
+/** M3.0：Day 1使用同一基础合同，但Day 2–32仅保留锁定的数据槽，不加载任何后续内容。 */
 import { describe, expect, it } from "vitest";
 import { createDefaultSave, synchronizeSaveFoundation } from "../src/game/SaveContract";
 import { DAY1_TASK_ORDER, LEGACY_MIGRATION_ONLY_TASKS, SCENE_TEMPLATES } from "../src/game/GameFoundation";
@@ -11,7 +11,7 @@ describe("M3.0 foundation contract", () => {
     expect(createDefaultSave().foundation.dayProgress[0].unlockedSceneIds).not.toContain("butler_travel_study");
   });
 
-  it("keeps days 2–30 locked while synchronizing every approved Day 1 milestone", () => {
+  it("keeps days 2–32 locked while synchronizing every approved Day 1 milestone", () => {
     const save = createDefaultSave();
     save.stage = "complete";
     save.passportReceived = true;
@@ -34,14 +34,14 @@ describe("M3.0 foundation contract", () => {
     expect(save.foundation.characters.descriptors.davis.relationshipPhase).toBe("first_encounter");
   });
 
-  it("exposes reusable scene templates without registering Day 2–30 scenes", () => {
+  it("exposes reusable scene templates without registering Day 2–32 scenes", () => {
     expect(Object.keys(SCENE_TEMPLATES)).toEqual(["Interior", "Street", "Harbor", "Hotel", "Park", "Airport", "Transit", "Rooftop", "Market", "Studio"]);
     expect(SCENE_TEMPLATES.Harbor.requiredFields).toContain("cleanup");
   });
 
-  it("locks a complete Day 1–30 production catalog without pretending future scenes are playable", () => {
+  it("locks a complete Day 1–32 production catalog without pretending future scenes are playable", () => {
     expect(validateDayRouteCatalog()).toEqual([]);
-    expect(DAY_ROUTE_CATALOG).toHaveLength(30);
+    expect(DAY_ROUTE_CATALOG).toHaveLength(32);
     expect(getDayRoute(1)).toMatchObject({ cityId: "new_york", releaseState: "playable" });
     expect(DAY_ROUTE_CATALOG.slice(1).every((route) => route.releaseState === "planned" && route.requiredAssetSlots.length === 3)).toBe(true);
   });
