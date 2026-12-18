@@ -63,7 +63,11 @@ export class PlayerController {
     const shoe = material(scene, "traveler_shoe", shoeColor);
     const gold = material(scene, "traveler_gold", "#C8A46B");
 
-    const torso = MeshBuilder.CreateCylinder("traveler_torso", { height: 0.75, diameterTop: 0.38, diameterBottom: 0.52, tessellation: 12 }, scene);
+    // 男女旅行者剪影区分（仅开发代理层；正式 GLB 按 gender 选独立模型，不缩放骨骼）：
+    // 女性略矮、肩窄、腰臀曲线更明显，与候选模型预览相机高度差方向一致。
+    const female = avatar.gender === "female";
+    if (female) this.proxyRoot.scaling.y = 0.96;
+    const torso = MeshBuilder.CreateCylinder("traveler_torso", { height: 0.75, diameterTop: female ? 0.33 : 0.38, diameterBottom: female ? 0.50 : 0.52, tessellation: 12 }, scene);
     torso.position.y = 1.22;
     torso.material = coat;
     torso.parent = this.proxyRoot;
@@ -86,13 +90,13 @@ export class PlayerController {
     ["left", "right"].forEach((side, index) => {
       const sign = index === 0 ? -1 : 1;
       const arm = MeshBuilder.CreateCylinder(`traveler_arm_${side}`, { height: .68, diameter: .15, tessellation: 10 }, scene);
-      arm.position.set(sign * .31, 1.23, 0);
+      arm.position.set(sign * (female ? .27 : .31), 1.23, 0);
       arm.rotation.z = sign * .11;
       arm.material = coat;
       arm.parent = this.proxyRoot;
       this.limbs[`${side}Arm` as "leftArm" | "rightArm"] = arm;
       const hand = MeshBuilder.CreateSphere(`traveler_hand_${side}`, { diameter: .16, segments: 10 }, scene);
-      hand.position.set(sign * .37, .9, 0);
+      hand.position.set(sign * (female ? .33 : .37), .9, 0);
       hand.material = skin;
       hand.parent = this.proxyRoot;
     });
@@ -110,12 +114,12 @@ export class PlayerController {
     ["left", "right"].forEach((side, index) => {
       const sign = index === 0 ? -1 : 1;
       const leg = MeshBuilder.CreateCylinder(`traveler_leg_${side}`, { height: 0.76, diameter: 0.17, tessellation: 10 }, scene);
-      leg.position.set(sign * 0.13, 0.42, 0);
+      leg.position.set(sign * (female ? 0.11 : 0.13), 0.42, 0);
       leg.material = navy;
       leg.parent = this.proxyRoot;
       this.limbs[`${side}Leg` as "leftLeg" | "rightLeg"] = leg;
       const foot = MeshBuilder.CreateBox(`traveler_foot_${side}`, { width: 0.2, height: 0.12, depth: 0.35 }, scene);
-      foot.position.set(sign * 0.13, 0.08, 0.1);
+      foot.position.set(sign * (female ? 0.11 : 0.13), 0.08, 0.1);
       foot.material = shoe;
       foot.parent = this.proxyRoot;
     });

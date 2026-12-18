@@ -8,6 +8,7 @@ import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import type { Scene } from "@babylonjs/core/scene";
 import { getLead } from "../v3/codex/NineLeads";
 import { EXPLORE_DATA } from "../v3/codex/WorldAtlas";
+import { createLeadFigure } from "./LeadFigure";
 
 export type RoutePosition = Readonly<{ x:number; z:number }>;
 export type RouteBounds = Readonly<{ minX:number; maxX:number; minZ:number; maxZ:number }>;
@@ -48,7 +49,7 @@ export function nineRouteVenueDefinition(leadId:string): RouteDefinition | undef
     ...zPoints[i],id:`route_${leadId}_${i+1}`,title:place.name,detail:place.opening,
   }));
   return {leadId,city:city.city,cityId:lead?.cityId ?? "singapore_city",title:`${city.city} · ${lead?.localizedName ?? "汇合节点"}`,
-    subtitle:"3D 开发灰盒 · 城市场景为可步行缩景，非正式美术",spawn:SPAWN,bounds:BOUNDS,points};
+    subtitle:"3D 开发灰盒 · 城市场景为可步行缩景、人物为开发代理，非正式美术",spawn:SPAWN,bounds:BOUNDS,points};
 }
 
 export function createNineRouteVenue(scene:Scene,leadId:string): NineRouteVenue {
@@ -123,6 +124,7 @@ export function createNineRouteVenue(scene:Scene,leadId:string): NineRouteVenue 
   const rangeline=(id:string,fromX:number,toX:number,z:number)=>{
     for(let i=0;i<=6;i++)box(`${id}-post-${i}`,fromX+(toX-fromX)*i/6,0,z,.095,.87,.11,m.iron);
     box(`${id}-bar`,(fromX+toX)/2,.8,z,toX-fromX,.075,.10,m.iron);
+    block((fromX+toX)/2,z,toX-fromX,.18);
   };
   const ripples=(id:string,z:number)=>{
     box(`${id}-canal`,0,-.31,z,26,.09,7.2,m.water);
@@ -134,7 +136,7 @@ export function createNineRouteVenue(scene:Scene,leadId:string): NineRouteVenue 
     block(x,z,w,.90);
   };
   const facade=(id:string,x:number,z:number,w:number)=>{
-    box(`${id}-wall`,x,0,z,w,3.24,.16,m.wall);
+    box(`${id}-wall`,x,0,z,w,3.24,.16,m.wall);block(x,z,w,.34);
     for(let i=0;i<3;i++) {
       const wx=x-w/3+i*w/3;
       box(`${id}-window-${i}`,wx,1.45,z-.09,.54,1.10,.042,m.screen);
@@ -305,6 +307,17 @@ export function createNineRouteVenue(scene:Scene,leadId:string): NineRouteVenue 
       lamp("backstage-door-glow",.10,2.49,2.74,8,.60);
       break;
     }
+  }
+  // 本城男主开发代理站在偶遇地点旁（新加坡汇合城放 Davis 汇合场位置）；
+  // 程序化几何、DEV_PROXY_LEAD 标记，非正式蒙皮。碰撞块防穿人。
+  {
+    const cityData = EXPLORE_DATA[leadId];
+    const encounterIndex = cityData.places.findIndex(place => place.encounterId);
+    const anchor = definition.points[encounterIndex >= 0 ? encounterIndex : 2];
+    const figureLeadId = leadId === "singapore" ? "davis" : leadId;
+    const fx = anchor.x + (anchor.x > 0 ? -0.95 : 0.95);
+    const fz = anchor.z + 0.55;
+    if (createLeadFigure(scene, root, figureLeadId, fx, fz)) block(fx, fz, 0.55, 0.55);
   }
   for(const anchor of definition.points){
     const ring=MeshBuilder.CreateTorus(`${key}/${anchor.id}/ring`,{diameter:.58,thickness:.055,tessellation:24},scene);
