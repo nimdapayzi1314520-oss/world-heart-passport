@@ -1,0 +1,3 @@
+Original World Heart Passport project asset, authored for this project with Blender 5.2.0 LTS.
+
+The geometry, fictional signage, generated textures, semantic helpers, and source builder are project-authored. Blender does not claim ownership of artwork created with it. No third-party model or texture license is incorporated into this candidate.

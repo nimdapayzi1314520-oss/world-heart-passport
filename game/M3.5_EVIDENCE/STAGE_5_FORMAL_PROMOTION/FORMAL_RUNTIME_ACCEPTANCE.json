@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-08-29",
+  "stage": "5_FORMAL_PROMOTION",
+  "result": "PASS_FORMAL_VERTICAL_SLICE_ONLY",
+  "candidateSha256": "15bf5604192391387defa60b1197ffa4d12ca5dc31b3b63265a271c311fe43d2",
+  "formalSha256": "15bf5604192391387defa60b1197ffa4d12ca5dc31b3b63265a271c311fe43d2",
+  "publicSha256": "15bf5604192391387defa60b1197ffa4d12ca5dc31b3b63265a271c311fe43d2",
+  "assetClass": "FORMAL_ACCEPTED",
+  "formalAssetReady": true,
+  "runtime": {
+    "engine": "Babylon.js 9.22.2 / WebGL2",
+    "surface": "local macOS in-app Chromium",
+    "url": "http://localhost:3010/?formalInspector=1",
+    "environmentMode": "FORMAL",
+    "formal3DReady": true,
+    "player": "READY",
+    "davis": "READY",
+    "timesSquare": "READY",
+    "roots": {
+      "formal": true,
+      "review": false,
+      "proxy": false
+    },
+    "spawn": {
+      "position": [0, 0, 16],
+      "deterministic": true
+    },
+    "navigation": "PASS",
+    "majorCollision": "PASS",
+    "cameraBounds": "PASS",
+    "davisAnchor": "PASS",
+    "interactionTrigger": "PASS",
+    "interactionRadiusMeters": 2.9
+  },
+  "player": {
+    "animations": ["Idle", "Walk", "Run", "Interact", "Dialogue"],
+    "scale": "PASS",
+    "spawn": "PASS",
+    "transitions": "PASS",
+    "footSliding": "PASS_STAGE_2_REGRESSION",
+    "deformation": "PASS_STAGE_2_REGRESSION",
+    "textures": "PASS"
+  },
+  "davis": {
+    "position": [-1.5, 0, -7.2],
+    "interactionAnchor": [-1.5, 0, -4.8],
+    "animations": ["Idle", "Dialogue"],
+    "facingPlayer": "PASS",
+    "grounded": "PASS",
+    "trigger": "PASS"
+  },
+  "timesSquare": {
+    "visibleMeshes": 136,
+    "triangles": 133800,
+    "materials": 38,
+    "sourceTextureImages": 29,
+    "runtimeActiveTextureBindings": 68,
+    "collisionMeshes": 4,
+    "walkableGround": "PASS",
+    "cameraSafeBoundaries": "PASS",
+    "navmeshCompatibleLayout": "PASS"
+  },
+  "dialogue": {
+    "canonicalText": "Sorry——你刚刚走进我的镜头了。",
+    "canonicalLine": "PASS",
+    "checkpointBefore": 5,
+    "checkpointAfter": 6,
+    "nextGuidance": "Heartline Hotel"
+  },
+  "saveLoad": {
+    "nonDemoReload": "PASS",
+    "checkpoint": "6/10",
+    "storyStateOwnedOutsideAssetSwap": true
+  },
+  "flow": {
+    "introToMidtown": "PASS",
+    "manualReplay": "PASS",
+    "source": "Visible ordinary non-demo title/opening continuation through locked Butler and arrival CG, Harbor interaction, Manhattan transition, then formal Times Square reload; formal Davis dialogue/checkpoint is covered by the clean formal runtime fixture and regression suite."
+  },
+  "performance": {
+    "captureDurationSeconds": 180,
+    "samples": 180,
+    "averageFps": 60,
+    "minimumFps": 59.8,
+    "maximumDrawCalls": 105,
+    "timesSquareDrawCallBudget": 180,
+    "result": "PASS"
+  },
+  "browserConsole": {
+    "warnings": 0,
+    "errors": 0,
+    "surface": "ordinary localhost non-demo formal run",
+    "result": "PASS"
+  },
+  "productionBuild": "PASS",
+  "productionIsolation": {
+    "stage5QueryIgnored": true,
+    "stage5InspectorPresent": false,
+    "candidateAssetHeadersPresent": false,
+    "result": "PASS"
+  },
+  "lockedCinematics": {
+    "butlerIntroSha256": "f1b18c332abd9bd5b8cf6147e5958a956998a021b9022bc22e0f920105854c82",
+    "arrivalSha256": "b215d332ae3862f7a3ba7ca4efe12834201182a5d5264772787698cff255a9f9",
+    "result": "UNCHANGED"
+  },
+  "screenshots": [
+    "M3.5_EVIDENCE/STAGE_5_FORMAL_PROMOTION/01_formal_root_dialogue.png",
+    "M3.5_EVIDENCE/STAGE_5_FORMAL_PROMOTION/02_formal_checkpoint_6_of_10.png",
+    "M3.5_EVIDENCE/STAGE_5_FORMAL_PROMOTION/03_non_demo_formal_reload.png"
+  ],
+  "productionVisualPass": "NOT_CLAIMED",
+  "aggregateReleaseStatus": "BLOCKED_BY_REMAINING_DAY1_RELEASE_GATES",
+  "notes": [
+    "The promoted formal environment is byte-identical to the exact Stage 5 runtime-accepted candidate and is now validated at the formal slot.",
+    "The immutable Stage 5 candidate evidence remains candidate-only and still records formalAssetReady=false; this separate record proves the post-promotion state.",
+    "This closes the M3.5 formal Times Square vertical-slice promotion gate only. It does not declare the complete Day 1 release or overall Production Visual PASS."
+  ]
+}

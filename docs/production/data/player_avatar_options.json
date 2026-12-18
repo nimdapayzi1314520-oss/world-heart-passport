@@ -1,0 +1,101 @@
+{
+  "options": {
+    "maleFaces": [
+      "male_face_a",
+      "male_face_b"
+    ],
+    "femaleFaces": [
+      "female_face_a",
+      "female_face_b"
+    ],
+    "skinTones": [
+      "light",
+      "medium",
+      "deep"
+    ],
+    "eyeShapes": [
+      "almond",
+      "round",
+      "soft"
+    ],
+    "maleHairIds": [
+      "short_clean",
+      "side_part"
+    ],
+    "femaleHairIds": [
+      "soft_bob",
+      "tied_back"
+    ],
+    "hairIds": [
+      "short_clean",
+      "side_part",
+      "soft_bob",
+      "tied_back"
+    ],
+    "hairColors": [
+      "black",
+      "brown",
+      "dark_ash",
+      "blonde"
+    ],
+    "outfits": [
+      "travel_denim",
+      "smart_casual",
+      "street_layer"
+    ],
+    "shoes": [
+      "travel_boot",
+      "smart_loafer",
+      "street_sneaker"
+    ]
+  },
+  "defaults": {
+    "male": {
+      "gender": "male",
+      "faceId": "male_face_a",
+      "skinTone": "light",
+      "eyeShape": "almond",
+      "hairId": "short_clean",
+      "hairColor": "black",
+      "outfitId": "travel_denim",
+      "shoeId": "travel_boot",
+      "accessories": [],
+      "rendererVersion": "dev-proxy-r2"
+    },
+    "female": {
+      "gender": "female",
+      "faceId": "female_face_a",
+      "skinTone": "light",
+      "eyeShape": "almond",
+      "hairId": "soft_bob",
+      "hairColor": "black",
+      "outfitId": "travel_denim",
+      "shoeId": "travel_boot",
+      "accessories": [],
+      "rendererVersion": "dev-proxy-r2"
+    }
+  },
+  "hairOptions": {
+    "male": [
+      "short_clean",
+      "side_part"
+    ],
+    "female": [
+      "soft_bob",
+      "tied_back"
+    ]
+  },
+  "exampleLegacyMigration": {
+    "gender": "male",
+    "faceId": "male_face_a",
+    "skinTone": "light",
+    "eyeShape": "almond",
+    "hairId": "side_part",
+    "hairColor": "black",
+    "outfitId": "travel_denim",
+    "shoeId": "travel_boot",
+    "accessories": [],
+    "rendererVersion": "dev-proxy-r2"
+  },
+  "notes": "Runtime defaults from AvatarDescriptor.ts; legacy 3D editor rather than V4 default nickname screen. See docs/state_and_avatar.md."
+}

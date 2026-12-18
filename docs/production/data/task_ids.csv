@@ -1,0 +1,13 @@
+﻿kind,title,runtime_completion_id,location_or_trigger,formal_task_audio
+date_dungeon,男主专属约会副本,date_${leadId}_${index}; interactive date_day${day}_${leadId},DATE_SPOTS; selected actor/venue,MISSING
+fitness,健身及运动互动,fitness,current permitted venue/interaction,MISSING
+city_treasure,城市寻宝,treasure_${idx},EXPLORE_DATA[lead].places[idx],MISSING
+part_time_job,兼职与旅行资金,part_time_job,V4 side panel,MISSING
+food_exploration,美食探索,food_exploration,selected food subject,MISSING
+travel_challenge,旅行挑战,solo_day${day},photograph prerequisite,MISSING
+social_event,多人社交事件,social_event,NPC interaction prerequisite,MISSING
+hidden_achievement,隐藏成就与纪念品,no new completion ID,collection view,MISSING
+post_game_free_roam,通关后的自由探索,no new completion ID,ending unlocked; access/view,MISSING
+festival,节日活动,festival_day${day},calendar/availability,MISSING
+hidden_romance,隐藏恋爱剧情,hidden_romance_${leadId},"hidden place, relationship requirement",MISSING
+special_encounter,特殊人物相遇事件,encounter_day${day},exploration and eligible lead,MISSING

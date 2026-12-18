@@ -1,0 +1,10 @@
+{
+  "version": "M3.5",
+  "sourceOfTruth": "assets/3d/FORMAL_ASSET_MANIFEST.json",
+  "requiredPaths": [
+    "assets/3d/characters/player_rig.glb",
+    "assets/3d/characters/davis_rig.glb",
+    "assets/3d/scenes/times_square_day1.glb"
+  ],
+  "deliveryStatus": "MISSING_FORMAL"
+}

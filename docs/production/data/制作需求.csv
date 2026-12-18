@@ -1,0 +1,77 @@
+﻿分类,真实资产ID或任务ID,对象,用途,提交位置
+character,character:davis,Davis / 戴维斯,以合约和原始制作单为准,delivery/characters/davis.glb
+voice,voice:davis,Davis / 戴维斯 初遇问候,以合约和原始制作单为准,delivery/audio/voice/davis_greeting.ogg
+character,character:noah,Noah / 诺亚,以合约和原始制作单为准,delivery/characters/noah.glb
+voice,voice:noah,Noah / 诺亚 初遇问候,以合约和原始制作单为准,delivery/audio/voice/noah_greeting.ogg
+character,character:luca,Luca / 卢卡,以合约和原始制作单为准,delivery/characters/luca.glb
+voice,voice:luca,Luca / 卢卡 初遇问候,以合约和原始制作单为准,delivery/audio/voice/luca_greeting.ogg
+character,character:minato,藤原凑,以合约和原始制作单为准,delivery/characters/minato.glb
+voice,voice:minato,藤原凑 初遇问候,以合约和原始制作单为准,delivery/audio/voice/minato_greeting.ogg
+character,character:jaewon,韩载元,以合约和原始制作单为准,delivery/characters/jaewon.glb
+voice,voice:jaewon,韩载元 初遇问候,以合约和原始制作单为准,delivery/audio/voice/jaewon_greeting.ogg
+character,character:elian,Élian / 埃利安,以合约和原始制作单为准,delivery/characters/elian.glb
+voice,voice:elian,Élian / 埃利安 初遇问候,以合约和原始制作单为准,delivery/audio/voice/elian_greeting.ogg
+character,character:conor,Conor / 康纳,以合约和原始制作单为准,delivery/characters/conor.glb
+voice,voice:conor,Conor / 康纳 初遇问候,以合约和原始制作单为准,delivery/audio/voice/conor_greeting.ogg
+character,character:mikkel,Mikkel / 米克尔,以合约和原始制作单为准,delivery/characters/mikkel.glb
+voice,voice:mikkel,Mikkel / 米克尔 初遇问候,以合约和原始制作单为准,delivery/audio/voice/mikkel_greeting.ogg
+character,character:alonso,Alonso / 阿隆索,以合约和原始制作单为准,delivery/characters/alonso.glb
+voice,voice:alonso,Alonso / 阿隆索 初遇问候,以合约和原始制作单为准,delivery/audio/voice/alonso_greeting.ogg
+environment,environment:new_york,纽约 核心场所,以合约和原始制作单为准,delivery/environments/new_york.glb
+ambient,ambient:new_york,纽约 环境音循环,以合约和原始制作单为准,delivery/audio/ambient/new_york.ogg
+environment,environment:vancouver,温哥华 核心场所,以合约和原始制作单为准,delivery/environments/vancouver.glb
+ambient,ambient:vancouver,温哥华 环境音循环,以合约和原始制作单为准,delivery/audio/ambient/vancouver.ogg
+environment,environment:rio,里约热内卢 核心场所,以合约和原始制作单为准,delivery/environments/rio.glb
+ambient,ambient:rio,里约热内卢 环境音循环,以合约和原始制作单为准,delivery/audio/ambient/rio.ogg
+environment,environment:tokyo,东京 核心场所,以合约和原始制作单为准,delivery/environments/tokyo.glb
+ambient,ambient:tokyo,东京 环境音循环,以合约和原始制作单为准,delivery/audio/ambient/tokyo.ogg
+environment,environment:seoul,首尔 核心场所,以合约和原始制作单为准,delivery/environments/seoul.glb
+ambient,ambient:seoul,首尔 环境音循环,以合约和原始制作单为准,delivery/audio/ambient/seoul.ogg
+environment,environment:geneva,日内瓦 核心场所,以合约和原始制作单为准,delivery/environments/geneva.glb
+ambient,ambient:geneva,日内瓦 环境音循环,以合约和原始制作单为准,delivery/audio/ambient/geneva.ogg
+environment,environment:dublin,都柏林 核心场所,以合约和原始制作单为准,delivery/environments/dublin.glb
+ambient,ambient:dublin,都柏林 环境音循环,以合约和原始制作单为准,delivery/audio/ambient/dublin.ogg
+environment,environment:copenhagen,哥本哈根 核心场所,以合约和原始制作单为准,delivery/environments/copenhagen.glb
+ambient,ambient:copenhagen,哥本哈根 环境音循环,以合约和原始制作单为准,delivery/audio/ambient/copenhagen.ogg
+environment,environment:barcelona,巴塞罗那 核心场所,以合约和原始制作单为准,delivery/environments/barcelona.glb
+ambient,ambient:barcelona,巴塞罗那 环境音循环,以合约和原始制作单为准,delivery/audio/ambient/barcelona.ogg
+environment,environment:singapore_city,新加坡 核心场所,以合约和原始制作单为准,delivery/environments/singapore_city.glb
+ambient,ambient:singapore_city,新加坡 环境音循环,以合约和原始制作单为准,delivery/audio/ambient/singapore_city.ogg
+music,music:departure_piano,出发钢琴主题,以合约和原始制作单为准,delivery/audio/music/departure_piano.ogg
+music,music:city_night_jazz,城市夜景萨克斯主题,以合约和原始制作单为准,delivery/audio/music/city_night_jazz.ogg
+music,music:return_home,返程主题,以合约和原始制作单为准,delivery/audio/music/return_home.ogg
+sfx,sfx:footstep_stone,石地脚步,以合约和原始制作单为准,delivery/audio/sfx/footstep_stone.ogg
+sfx,sfx:footstep_wood,木地板脚步,以合约和原始制作单为准,delivery/audio/sfx/footstep_wood.ogg
+sfx,sfx:interaction,互动反馈,以合约和原始制作单为准,delivery/audio/sfx/interaction.ogg
+sfx,sfx:passport_stamp,护照盖章,以合约和原始制作单为准,delivery/audio/sfx/passport_stamp.ogg
+任务音效候选,date_dungeon,男主专属约会副本,入场轻环境转场；结束用短纪念物音，不因拒绝播放失败音,review_extras/task_sfx/
+任务音效候选,fitness,健身及运动互动,器械轻触、完成一组；可选两种材质区别,review_extras/task_sfx/
+任务音效候选,city_treasure,城市寻宝,查看线索的纸响；首次发现纪念品的短提示,review_extras/task_sfx/
+任务音效候选,part_time_job,兼职与旅行资金,完成确认和资金变化；不使用真实支付服务提示音,review_extras/task_sfx/
+任务音效候选,food_exploration,美食探索,轻餐具声和收藏记录提示,review_extras/task_sfx/
+任务音效候选,travel_challenge,旅行挑战,开始提示；完成提示用独行主题动机，可独立播,review_extras/task_sfx/
+任务音效候选,social_event,多人社交事件,无可辨识语句的室内人声底与短进场反馈,review_extras/task_sfx/
+任务音效候选,hidden_achievement,隐藏成就与纪念品,首次解锁短提示；打开历史列表不重复刷解锁声,review_extras/task_sfx/
+任务音效候选,post_game_free_roam,通关后的自由探索,进入自由探索的轻转场；不重复播放结局声,review_extras/task_sfx/
+任务音效候选,festival,节日活动,在地独立人群层和活动领取声；不使用流行录音,review_extras/task_sfx/
+任务音效候选,hidden_romance,隐藏恋爱剧情,发现提示极轻；不把同意/拒绝做奖惩音,review_extras/task_sfx/
+任务音效候选,special_encounter,特殊人物相遇事件,偶遇提示，避免与盖章、成就混淆,review_extras/task_sfx/
+贴图母版,character:davis,Davis / 戴维斯,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,character:noah,Noah / 诺亚,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,character:luca,Luca / 卢卡,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,character:minato,藤原凑,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,character:jaewon,韩载元,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,character:elian,Élian / 埃利安,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,character:conor,Conor / 康纳,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,character:mikkel,Mikkel / 米克尔,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,character:alonso,Alonso / 阿隆索,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,environment:new_york,纽约 核心场所,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,environment:vancouver,温哥华 核心场所,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,environment:rio,里约热内卢 核心场所,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,environment:tokyo,东京 核心场所,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,environment:seoul,首尔 核心场所,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,environment:geneva,日内瓦 核心场所,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,environment:dublin,都柏林 核心场所,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,environment:copenhagen,哥本哈根 核心场所,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,environment:barcelona,巴塞罗那 核心场所,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/
+贴图母版,environment:singapore_city,新加坡 核心场所,独立 BaseColor、Normal、ORM；必要时 Emissive，GLB 内另嵌导出副本,review_extras/textures/

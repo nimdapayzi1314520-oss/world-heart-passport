@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-08-30",
+  "stage": "STAGE_4E_BUTLER_STUDY_CANDIDATE_ACCEPTANCE",
+  "assetId": "butler_study",
+  "result": "PASS_FORMAL_CANDIDATE_ONLY",
+  "sha256": "cc37597adfb72bdaa824cdf459c90135365cab665df2908a1546c630d1e16b4f",
+  "assetClass": "FORMAL_CANDIDATE",
+  "formalAssetReady": false,
+  "source": {
+    "blendPath": "assets/3d/source/scenes/butler_study/butler_study_source.blend",
+    "blendSha256": "60c7cb789ae4801c6f8a7901f1d84972d520f57c87a5bba0d1622bed0e001f07",
+    "provenancePath": "assets/3d/source/scenes/butler_study/PROVENANCE.json",
+    "proxyContentIncluded": false
+  },
+  "lockedDependencies": {
+    "studyPanorama": {
+      "path": "assets/environment/travel_study_dusk_v1.png",
+      "sha256": "934f6fda831240eaea2b912b5c90cb864d9a4fbb87dc9efc8401f91d2a15ec4b",
+      "modified": false
+    },
+    "butlerIntro": {
+      "path": "client/public/assets/cinematics/butler_intro_final.mp4",
+      "sha256": "f1b18c332abd9bd5b8cf6147e5958a956998a021b9022bc22e0f920105854c82",
+      "modified": false
+    }
+  },
+  "cleanReimport": {
+    "blender": "5.2.0 LTS",
+    "visibleMeshes": 37,
+    "sourceRenderableMeshes": 245,
+    "triangles": 74030,
+    "materials": 21,
+    "textures": 21,
+    "collisionMeshes": 8,
+    "boundingDiagonalMeters": 28.616824919215468,
+    "upDot": 1,
+    "forwardDot": 1,
+    "bytes": 8662332,
+    "canonicalEmblemSha256": "a442f4434d6648226e3a2b2087ca085fad8f87c307cd5e53a094bc8cf59f4cff",
+    "errors": [],
+    "result": "PASS"
+  },
+  "candidateRuntime": {
+    "engine": "Babylon.js 9.22.2 / WebGL2",
+    "surface": "local macOS in-app Chromium",
+    "query": "?demo=study&stage4EReview=study&stage4EScenario=spawn&formalInspector=1",
+    "environmentMode": "STAGE4E_REVIEW",
+    "roots": {
+      "review": true,
+      "formal": false,
+      "proxy": false
+    },
+    "visibleMeshes": 37,
+    "triangles": 74030,
+    "materials": 21,
+    "activeTextureBindings": 42,
+    "collisionMeshes": 8,
+    "allVisibleMeshesReady": true,
+    "sceneReady": true,
+    "runtimeRender": "PASS",
+    "spawnGround": "PASS",
+    "navigation": "PASS",
+    "cameraBounds": "PASS",
+    "interactionAnchors": "PASS",
+    "browserErrors": 0
+  },
+  "interactionAcceptance": {
+    "passport": {
+      "prompt": "领取护照",
+      "checkpointBefore": "0/10",
+      "checkpointAfter": "1/10",
+      "toast": "世界心动护照已收录。",
+      "storyFlag": "passportAcquired",
+      "result": "PASS"
+    },
+    "globe": {
+      "prompt": "启动地球仪",
+      "storyFlag": "globeActivated",
+      "earthSphereRotates": true,
+      "standRemainsFixed": true,
+      "duplicateSphereCount": 0,
+      "lockedArrivalCinematicTransition": "PASS",
+      "result": "PASS"
+    }
+  },
+  "performance": {
+    "averageFps": 60,
+    "minimumFps": 59.9,
+    "maximumDrawCalls": 92,
+    "drawCallBudget": 120,
+    "result": "PASS_DESKTOP_CANDIDATE_RUNTIME"
+  },
+  "identityEvidence": [
+    "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/passport.json",
+    "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/globe.json",
+    "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/butler_study.json"
+  ],
+  "screenshots": [
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/01_spawn_to_command_desk.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/02_passport_interaction.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/03_globe_interaction.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/04_desk_and_windows.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/05_west_library.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/06_east_reading_lounge.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/07_south_gallery.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/08_high_overview.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/09_ceiling_and_materials.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/10_browser_spawn_runtime.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/11_browser_passport_interaction.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/12_browser_passport_checkpoint_1_of_10.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/13_browser_globe_interaction.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/14_browser_globe_earth_rotation.png"
+  ],
+  "promotionDecision": "APPROVED_FOR_EXACT_BYTE_FORMAL_SLOT_PROMOTION",
+  "productionVisualPass": "NOT_CLAIMED",
+  "note": "This record accepts only the Stage 4E candidate for byte-identical promotion. It does not accept a Butler character, standalone passport/globe slots, remaining Day 1 scenes, audio or aggregate Production Visual PASS."
+}

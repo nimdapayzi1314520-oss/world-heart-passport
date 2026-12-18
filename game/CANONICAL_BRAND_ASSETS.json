@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "canonicalId": "world-heart-passport-emblem-v1",
+  "sourcePath": "assets/brand/world-heart-passport-emblem.svg",
+  "runtimeMirrorPath": "client/public/assets/brand/world-heart-passport-emblem.svg",
+  "derivativePaths": [
+    "assets/brand/world-heart-passport-title-decal.svg"
+  ],
+  "canonicalTitleZh": "世界心动护照",
+  "canonicalTitleEn": "WORLD HEART PASSPORT",
+  "primaryColor": "#0D1B2A",
+  "accentColor": "#C8A46B",
+  "supportingBurgundy": "#6B1D2A",
+  "supportingCharcoal": "#1A1A1A",
+  "viewBox": "0 0 256 256",
+  "aspectRatio": "1:1",
+  "hashAlgorithm": "sha256",
+  "hash": "a442f4434d6648226e3a2b2087ca085fad8f87c307cd5e53a094bc8cf59f4cff",
+  "status": "CANONICAL_LOCKED",
+  "authority": "M3.5B-REV2",
+  "forbiddenTitleVariants": [
+    "WORLD PASSPORT OF THE HEART"
+  ],
+  "legacyReferences": [
+    {
+      "path": "assets/ui/butler_bust_passport_icon.png",
+      "classification": "REFERENCE_LEGACY"
+    },
+    {
+      "path": "assets/ui/butler_bust_passport_icon_v2.png",
+      "classification": "REFERENCE_LEGACY"
+    }
+  ]
+}

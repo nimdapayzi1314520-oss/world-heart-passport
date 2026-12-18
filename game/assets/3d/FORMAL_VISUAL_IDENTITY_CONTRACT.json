@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "version": "M3.5B-REV2",
+  "rejectionState": "FORMAL_VISUAL_IDENTITY_FAIL",
+  "authorityOrder": [
+    "LOCKED_CINEMATIC_CONTENT",
+    "CANONICAL_VISUAL_IDENTITY_SPEC",
+    "LATEST_APPROVED_CONTROLLED_REBUILD_SPEC",
+    "APPROVED_DAY1_VISUAL_REFERENCE",
+    "OLDER_CONCEPT_SHEET",
+    "LEGACY_EXPERIMENTAL_AI_MATERIAL"
+  ],
+  "requiredIntakeSections": {
+    "technical": [
+      "opens_imports",
+      "scale",
+      "axis",
+      "materials",
+      "textures",
+      "rig_or_collision_suitability"
+    ],
+    "visual": [
+      "canonical_identity_match",
+      "symbol_consistency",
+      "color_consistency",
+      "character_face_or_scene_consistency",
+      "deformation_check"
+    ]
+  },
+  "assets": {
+    "player_rig": {
+      "kind": "character",
+      "productionPath": "assets/3d/characters/player_rig.glb",
+      "identityAuthority": "AvatarDescriptor plus the approved Stage 2 semi-realistic traveler specification",
+      "requiredVisualChecks": [
+        "avatar_descriptor_matches_preview_and_gameplay",
+        "human_proportions",
+        "no_head_body_mismatch",
+        "no_floating_hair_or_detached_shoes",
+        "no_clothing_intersection_or_skin_seam"
+      ],
+      "identityEvidencePath": "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/player_rig.json"
+    },
+    "davis_rig": {
+      "kind": "character",
+      "productionPath": "assets/3d/characters/davis_rig.glb",
+      "identityAuthority": "approved Davis portrait and Day 1 world representation",
+      "requiredVisualChecks": [
+        "approved_face_match",
+        "camera_and_tripod_context",
+        "costume_consistency",
+        "no_random_replacement_face",
+        "no_deformation"
+      ],
+      "identityEvidencePath": "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/davis_rig.json"
+    },
+    "butler_rig": {
+      "kind": "character",
+      "productionPath": "assets/3d/characters/butler_rig.glb",
+      "identityAuthority": "LOCKED BUTLER_INTRO_FINAL",
+      "requiredVisualChecks": [
+        "mature_broad_bearded_male",
+        "dark_sunglasses",
+        "deep_burgundy_suit_and_dark_shirt",
+        "black_gloves",
+        "black_high_heels",
+        "locked_face_and_body_identity_match",
+        "passport_handoff_contact_anatomy"
+      ],
+      "identityEvidencePath": "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/butler_rig.json"
+    },
+    "passport": {
+      "kind": "prop",
+      "productionPath": "assets/3d/props/world_heart_passport.glb",
+      "identityAuthority": "CANONICAL_BRAND_ASSETS.json",
+      "requiredVisualChecks": [
+        "exact_chinese_title",
+        "exact_english_title",
+        "canonical_emblem_singleton",
+        "deep_navy_and_passport_gold",
+        "vertical_premium_passport_geometry",
+        "no_mirrored_stretched_or_clipped_decal"
+      ],
+      "identityEvidencePath": "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/passport.json"
+    },
+    "globe": {
+      "kind": "prop",
+      "productionPath": "assets/3d/props/travel_study_globe.glb",
+      "identityAuthority": "M3.5B-REV2 canonical Travel Study specification",
+      "requiredVisualChecks": [
+        "one_gameplay_globe",
+        "one_earth_sphere",
+        "stable_stand",
+        "earth_only_rotation",
+        "aged_brass_dark_wood_muted_earth",
+        "no_hero_facing_uv_seam_or_labels"
+      ],
+      "identityEvidencePath": "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/globe.json"
+    },
+    "butler_study": {
+      "kind": "environment",
+      "productionPath": "assets/3d/scenes/butler_study.glb",
+      "identityAuthority": "M3.5B-REV2 Travel Study specification plus locked Butler cinematic",
+      "requiredVisualChecks": [
+        "spacious_private_lounge",
+        "walnut_leather_navy_burgundy_brass_palette",
+        "wide_sofa_and_negative_space",
+        "separated_desk_passport_globe_zones",
+        "one_globe",
+        "no_baked_ui_text"
+      ],
+      "identityEvidencePath": "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/butler_study.json"
+    },
+    "new_york_harbor_day1": {
+      "kind": "environment",
+      "productionPath": "assets/3d/scenes/new_york_harbor_day1.glb",
+      "identityAuthority": "LOCKED NEW_YORK_DAY1_ARRIVAL_FINAL",
+      "requiredVisualChecks": [
+        "new_york_maritime_identity",
+        "playable_3d_foreground",
+        "manhattan_context",
+        "cinematic_golden_hour_continuity",
+        "panorama_is_distant_only"
+      ],
+      "identityEvidencePath": "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/new_york_harbor_day1.json"
+    },
+    "times_square_day1": {
+      "kind": "environment",
+      "productionPath": "assets/3d/scenes/times_square_day1.glb",
+      "identityAuthority": "approved Day 1 Midtown visual reference and Stage 5 evidence",
+      "requiredVisualChecks": [
+        "dense_manhattan_street_volume",
+        "sidewalk_road_buildings_billboards_and_urban_furniture",
+        "davis_area_naturally_integrated",
+        "no_hero_billboard_gibberish",
+        "no_flat_hotspot_world_or_giant_objective_card"
+      ],
+      "identityEvidencePath": "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/times_square_day1.json"
+    },
+    "heartline_lobby": {
+      "kind": "environment",
+      "productionPath": "assets/3d/scenes/heartline_lobby.glb",
+      "identityAuthority": "M3.5B-REV2 coherent Heartline Hotel specification",
+      "requiredVisualChecks": [
+        "same_property_identity",
+        "spacious_reception_depth",
+        "premium_stone_dark_wood_and_warm_light",
+        "no_baked_gameplay_text"
+      ],
+      "identityEvidencePath": "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/heartline_lobby.json"
+    },
+    "heartline_room": {
+      "kind": "environment",
+      "productionPath": "assets/3d/scenes/heartline_room.glb",
+      "identityAuthority": "M3.5B-REV2 coherent Heartline Hotel specification",
+      "requiredVisualChecks": [
+        "same_property_identity",
+        "premium_bed_desk_lighting_and_city_window",
+        "safe_hub_readability",
+        "no_generic_bedroom_substitution",
+        "no_baked_gameplay_text"
+      ],
+      "identityEvidencePath": "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/heartline_room.json"
+    },
+    "npc_archetypes": {
+      "kind": "character_set",
+      "productionPath": "assets/3d/characters/npc_archetypes.glb",
+      "identityAuthority": "M3.5B-REV2 70/30 semi-realistic Day 1 direction",
+      "requiredVisualChecks": [
+        "human_proportions",
+        "style_consistency",
+        "no_duplicate_hero_faces",
+        "no_deformation"
+      ],
+      "identityEvidencePath": "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/npc_archetypes.json"
+    }
+  }
+}

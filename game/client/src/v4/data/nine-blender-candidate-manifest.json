@@ -1,0 +1,376 @@
+{
+  "schemaVersion": 1,
+  "provenance": "Original procedural dev geometry; NineLeads.ts newDesign descriptions only; material colors, no external textures",
+  "units": "glTF meters; Y-up exported from Blender Z-up",
+  "assets": [
+    {
+      "id": "davis",
+      "statureMeters": 1.85,
+      "wardrobeCue": "camera",
+      "hairCue": "messy",
+      "status": "DEV_REVIEW_CANDIDATE",
+      "formalAssetReady": false,
+      "rig": "rigid segment parented to joint bones, no weighted skin",
+      "animation": "one idle candidate",
+      "reimport": {
+        "MESH": 54,
+        "ARMATURE": 1,
+        "actions": [
+          "davis_idle_candidate_davis_rig"
+        ],
+        "boundsBlenderXYZ": [
+          [
+            -0.3973,
+            0.3973
+          ],
+          [
+            -0.178,
+            0.108
+          ],
+          [
+            0.009,
+            1.8937
+          ]
+        ]
+      },
+      "files": {
+        "davis.blend": {
+          "sha256": "0ef59d8841502433629f82d3f2e7bf190ac8ab259ba764395e81cc817acf20dc",
+          "bytes": 155612
+        },
+        "davis.glb": {
+          "sha256": "b097be3401bb768dae3a28e96bf18b87d806a3fe932ccfacd0a7e994d55a964b",
+          "bytes": 577740
+        }
+      }
+    },
+    {
+      "id": "noah",
+      "statureMeters": 1.89,
+      "wardrobeCue": "pack",
+      "hairCue": "wind",
+      "status": "DEV_REVIEW_CANDIDATE",
+      "formalAssetReady": false,
+      "rig": "rigid segment parented to joint bones, no weighted skin",
+      "animation": "one idle candidate",
+      "reimport": {
+        "MESH": 50,
+        "ARMATURE": 1,
+        "actions": [
+          "noah_idle_candidate_noah_rig"
+        ],
+        "boundsBlenderXYZ": [
+          [
+            -0.4465,
+            0.4465
+          ],
+          [
+            -0.173,
+            0.21
+          ],
+          [
+            -0.007,
+            1.9313
+          ]
+        ]
+      },
+      "files": {
+        "noah.blend": {
+          "sha256": "6ad8007e2220587c9b23fdadbdedcef3527cf066232c4bb65b0d3ad47aa85aaa",
+          "bytes": 156108
+        },
+        "noah.glb": {
+          "sha256": "fd823b62192332918a8fdbad89e8bd6cf01671d094b4ad8dd3511c3ea2a415e9",
+          "bytes": 541964
+        }
+      }
+    },
+    {
+      "id": "luca",
+      "statureMeters": 1.77,
+      "wardrobeCue": "drum",
+      "hairCue": "curls",
+      "status": "DEV_REVIEW_CANDIDATE",
+      "formalAssetReady": false,
+      "rig": "rigid segment parented to joint bones, no weighted skin",
+      "animation": "one idle candidate",
+      "reimport": {
+        "MESH": 89,
+        "ARMATURE": 1,
+        "actions": [
+          "luca_idle_candidate_luca_rig"
+        ],
+        "boundsBlenderXYZ": [
+          [
+            -0.3773,
+            0.3773
+          ],
+          [
+            -0.209,
+            0.104
+          ],
+          [
+            0.009,
+            1.8009
+          ]
+        ]
+      },
+      "files": {
+        "luca.blend": {
+          "sha256": "08d44fdba71741135644376a110f458792531c5635dd033d069971698cb0219a",
+          "bytes": 190466
+        },
+        "luca.glb": {
+          "sha256": "c528de9be8ed882192caaff75d95713edd807b0b5174c0e6d4d3240adffc0247",
+          "bytes": 912132
+        }
+      }
+    },
+    {
+      "id": "minato",
+      "statureMeters": 1.78,
+      "wardrobeCue": "wrap",
+      "hairCue": "nape",
+      "status": "DEV_REVIEW_CANDIDATE",
+      "formalAssetReady": false,
+      "rig": "rigid segment parented to joint bones, no weighted skin",
+      "animation": "one idle candidate",
+      "reimport": {
+        "MESH": 50,
+        "ARMATURE": 1,
+        "actions": [
+          "minato_idle_candidate_minato_rig"
+        ],
+        "boundsBlenderXYZ": [
+          [
+            -0.3723,
+            0.3723
+          ],
+          [
+            -0.173,
+            0.1368
+          ],
+          [
+            0.009,
+            1.8287
+          ]
+        ]
+      },
+      "files": {
+        "minato.blend": {
+          "sha256": "567b586a1a87b259dbbcb897b88e08a0bcf510cbdd43307895d5c7d0733cb201",
+          "bytes": 153416
+        },
+        "minato.glb": {
+          "sha256": "e27473cc7ec8b5bb641a1a4f84c71ead1d860b79922112130c7cfdc6d794af83",
+          "bytes": 539516
+        }
+      }
+    },
+    {
+      "id": "jaewon",
+      "statureMeters": 1.8,
+      "wardrobeCue": "hoody",
+      "hairCue": "fringe",
+      "status": "DEV_REVIEW_CANDIDATE",
+      "formalAssetReady": false,
+      "rig": "rigid segment parented to joint bones, no weighted skin",
+      "animation": "one idle candidate",
+      "reimport": {
+        "MESH": 48,
+        "ARMATURE": 1,
+        "actions": [
+          "jaewon_idle_candidate_jaewon_rig"
+        ],
+        "boundsBlenderXYZ": [
+          [
+            -0.3833,
+            0.3833
+          ],
+          [
+            -0.173,
+            0.106
+          ],
+          [
+            0.009,
+            1.824
+          ]
+        ]
+      },
+      "files": {
+        "jaewon.blend": {
+          "sha256": "66a793e399d051cb024c23d79469933a4ef8f83b4b728f7de36eae3fe17c43c8",
+          "bytes": 153737
+        },
+        "jaewon.glb": {
+          "sha256": "8975748e882ebc6622bd1a34e478e7ef0bee72570b9625d868b934bd2d97414b",
+          "bytes": 520220
+        }
+      }
+    },
+    {
+      "id": "elian",
+      "statureMeters": 1.83,
+      "wardrobeCue": "watch",
+      "hairCue": "part",
+      "status": "DEV_REVIEW_CANDIDATE",
+      "formalAssetReady": false,
+      "rig": "rigid segment parented to joint bones, no weighted skin",
+      "animation": "one idle candidate",
+      "reimport": {
+        "MESH": 46,
+        "ARMATURE": 1,
+        "actions": [
+          "elian_idle_candidate_elian_rig"
+        ],
+        "boundsBlenderXYZ": [
+          [
+            -0.3823,
+            0.3823
+          ],
+          [
+            -0.173,
+            0.103
+          ],
+          [
+            0.009,
+            1.8781
+          ]
+        ]
+      },
+      "files": {
+        "elian.blend": {
+          "sha256": "0445f2c6ee1a5e0050134a8a9f4ccb249728a0b463509183fa39f0222fc75dbf",
+          "bytes": 150612
+        },
+        "elian.glb": {
+          "sha256": "5d1ef82acb4c4dc9aa10578b98edb3ae696c14d5b9c7228a530a03a9034f6395",
+          "bytes": 498576
+        }
+      }
+    },
+    {
+      "id": "conor",
+      "statureMeters": 1.76,
+      "wardrobeCue": "pick",
+      "hairCue": "waves",
+      "status": "DEV_REVIEW_CANDIDATE",
+      "formalAssetReady": false,
+      "rig": "rigid segment parented to joint bones, no weighted skin",
+      "animation": "one idle candidate",
+      "reimport": {
+        "MESH": 77,
+        "ARMATURE": 1,
+        "actions": [
+          "conor_idle_candidate_conor_rig"
+        ],
+        "boundsBlenderXYZ": [
+          [
+            -0.3803,
+            0.3803
+          ],
+          [
+            -0.173,
+            0.108
+          ],
+          [
+            -0.007,
+            1.8086
+          ]
+        ]
+      },
+      "files": {
+        "conor.blend": {
+          "sha256": "06c33c3a184da02b2eb93c6ac91657198829a8387e131ad794222c5e062d4522",
+          "bytes": 163954
+        },
+        "conor.glb": {
+          "sha256": "3be38713945295ed11ac318b2297a6a37d1ee033e28c51c21f394f49439b12fb",
+          "bytes": 799180
+        }
+      }
+    },
+    {
+      "id": "mikkel",
+      "statureMeters": 1.93,
+      "wardrobeCue": "glasses",
+      "hairCue": "buzz",
+      "status": "DEV_REVIEW_CANDIDATE",
+      "formalAssetReady": false,
+      "rig": "rigid segment parented to joint bones, no weighted skin",
+      "animation": "one idle candidate",
+      "reimport": {
+        "MESH": 38,
+        "ARMATURE": 1,
+        "actions": [
+          "mikkel_idle_candidate_mikkel_rig"
+        ],
+        "boundsBlenderXYZ": [
+          [
+            -0.3913,
+            0.3913
+          ],
+          [
+            -0.173,
+            0.1
+          ],
+          [
+            0.009,
+            1.934
+          ]
+        ]
+      },
+      "files": {
+        "mikkel.blend": {
+          "sha256": "c5ff7cc3262aa90dce6a1d6a11ecc38d6c2e300b16ea6ddf9d85dcb9a39c71a4",
+          "bytes": 157411
+        },
+        "mikkel.glb": {
+          "sha256": "0c2e5058118ddaf2cddd4f2fc3d787721ae923922ebc73902cf5d0f435d26a40",
+          "bytes": 424500
+        }
+      }
+    },
+    {
+      "id": "alonso",
+      "statureMeters": 1.85,
+      "wardrobeCue": "ring",
+      "hairCue": "slick",
+      "status": "DEV_REVIEW_CANDIDATE",
+      "formalAssetReady": false,
+      "rig": "rigid segment parented to joint bones, no weighted skin",
+      "animation": "one idle candidate",
+      "reimport": {
+        "MESH": 50,
+        "ARMATURE": 1,
+        "actions": [
+          "alonso_idle_candidate_alonso_rig"
+        ],
+        "boundsBlenderXYZ": [
+          [
+            -0.4025,
+            0.4025
+          ],
+          [
+            -0.173,
+            0.108
+          ],
+          [
+            -0.007,
+            1.8894
+          ]
+        ]
+      },
+      "files": {
+        "alonso.blend": {
+          "sha256": "8ede5cf9a1a666e0e4238719704cc9efa2580dd6e0ab6b2a0117e9cbb94f17ee",
+          "bytes": 154481
+        },
+        "alonso.glb": {
+          "sha256": "414c4c2fa59eadd38d42e9e221132e7ad464d6712008ac5c4e283d03f2aaaec8",
+          "bytes": 542136
+        }
+      }
+    }
+  ]
+}

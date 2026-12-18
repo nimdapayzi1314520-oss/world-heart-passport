@@ -1,0 +1,259 @@
+{
+  "status": "DEV_SAMPLE_GENERATOR_PARAMETERS_NOT_APPROVED_CANON",
+  "coordinateSystem": "Blender meters",
+  "note": "Ratio is generation parameter division, not measured dressed circumference. Stature inputs differ from exported bounding boxes. Face/eyebrow geometric parameters documented in original generator and look descriptions in blender/character_art_notes.md.",
+  "profiles": [
+    {
+      "id": "davis",
+      "statureParameterMeters": 1.85,
+      "shoulderJointHalfWidthMeters": 0.245,
+      "waistMeshHalfWidthMeters": 0.137,
+      "shoulderToWaistParameterRatio": 1.7883,
+      "skinSRGB": "#C78B68",
+      "hairSRGB": "#35251E",
+      "outerwearSRGB": "#394652",
+      "liningSRGB": "#D5CCB6",
+      "trousersSRGB": "#292C34",
+      "hairCue": "messy",
+      "propCue": "camera",
+      "extents": [
+        [
+          -0.3973,
+          0.3973
+        ],
+        [
+          -0.178,
+          0.108
+        ],
+        [
+          0.009,
+          1.8937
+        ]
+      ]
+    },
+    {
+      "id": "noah",
+      "statureParameterMeters": 1.89,
+      "shoulderJointHalfWidthMeters": 0.28,
+      "waistMeshHalfWidthMeters": 0.165,
+      "shoulderToWaistParameterRatio": 1.697,
+      "skinSRGB": "#C4805C",
+      "hairSRGB": "#976B41",
+      "outerwearSRGB": "#B25235",
+      "liningSRGB": "#D9AC57",
+      "trousersSRGB": "#3A4A43",
+      "hairCue": "wind",
+      "propCue": "pack",
+      "extents": [
+        [
+          -0.4465,
+          0.4465
+        ],
+        [
+          -0.173,
+          0.21
+        ],
+        [
+          -0.007,
+          1.9313
+        ]
+      ]
+    },
+    {
+      "id": "luca",
+      "statureParameterMeters": 1.77,
+      "shoulderJointHalfWidthMeters": 0.225,
+      "waistMeshHalfWidthMeters": 0.119,
+      "shoulderToWaistParameterRatio": 1.8908,
+      "skinSRGB": "#A35F3F",
+      "hairSRGB": "#241912",
+      "outerwearSRGB": "#149480",
+      "liningSRGB": "#FFBF59",
+      "trousersSRGB": "#34324D",
+      "hairCue": "curls",
+      "propCue": "drum",
+      "extents": [
+        [
+          -0.3773,
+          0.3773
+        ],
+        [
+          -0.209,
+          0.104
+        ],
+        [
+          0.009,
+          1.8009
+        ]
+      ]
+    },
+    {
+      "id": "minato",
+      "statureParameterMeters": 1.78,
+      "shoulderJointHalfWidthMeters": 0.22,
+      "waistMeshHalfWidthMeters": 0.12,
+      "shoulderToWaistParameterRatio": 1.8333,
+      "skinSRGB": "#DBA786",
+      "hairSRGB": "#252328",
+      "outerwearSRGB": "#2B3F5B",
+      "liningSRGB": "#E5DABF",
+      "trousersSRGB": "#26304B",
+      "hairCue": "nape",
+      "propCue": "wrap",
+      "extents": [
+        [
+          -0.3723,
+          0.3723
+        ],
+        [
+          -0.173,
+          0.1368
+        ],
+        [
+          0.009,
+          1.8287
+        ]
+      ]
+    },
+    {
+      "id": "jaewon",
+      "statureParameterMeters": 1.8,
+      "shoulderJointHalfWidthMeters": 0.231,
+      "waistMeshHalfWidthMeters": 0.129,
+      "shoulderToWaistParameterRatio": 1.7907,
+      "skinSRGB": "#EDD1BC",
+      "hairSRGB": "#B48254",
+      "outerwearSRGB": "#4B426D",
+      "liningSRGB": "#AE9CCF",
+      "trousersSRGB": "#303149",
+      "hairCue": "fringe",
+      "propCue": "hoody",
+      "extents": [
+        [
+          -0.3833,
+          0.3833
+        ],
+        [
+          -0.173,
+          0.106
+        ],
+        [
+          0.009,
+          1.824
+        ]
+      ]
+    },
+    {
+      "id": "elian",
+      "statureParameterMeters": 1.83,
+      "shoulderJointHalfWidthMeters": 0.23,
+      "waistMeshHalfWidthMeters": 0.127,
+      "shoulderToWaistParameterRatio": 1.811,
+      "skinSRGB": "#D8AA90",
+      "hairSRGB": "#5A565B",
+      "outerwearSRGB": "#646373",
+      "liningSRGB": "#3B3A44",
+      "trousersSRGB": "#292932",
+      "hairCue": "part",
+      "propCue": "watch",
+      "extents": [
+        [
+          -0.3823,
+          0.3823
+        ],
+        [
+          -0.173,
+          0.103
+        ],
+        [
+          0.009,
+          1.8781
+        ]
+      ]
+    },
+    {
+      "id": "conor",
+      "statureParameterMeters": 1.76,
+      "shoulderJointHalfWidthMeters": 0.228,
+      "waistMeshHalfWidthMeters": 0.124,
+      "shoulderToWaistParameterRatio": 1.8387,
+      "skinSRGB": "#EEBA9A",
+      "hairSRGB": "#8E4C31",
+      "outerwearSRGB": "#6E5B39",
+      "liningSRGB": "#E3D0AD",
+      "trousersSRGB": "#4D4140",
+      "hairCue": "waves",
+      "propCue": "pick",
+      "extents": [
+        [
+          -0.3803,
+          0.3803
+        ],
+        [
+          -0.173,
+          0.108
+        ],
+        [
+          -0.007,
+          1.8086
+        ]
+      ]
+    },
+    {
+      "id": "mikkel",
+      "statureParameterMeters": 1.93,
+      "shoulderJointHalfWidthMeters": 0.239,
+      "waistMeshHalfWidthMeters": 0.127,
+      "shoulderToWaistParameterRatio": 1.8819,
+      "skinSRGB": "#F2D1B7",
+      "hairSRGB": "#D1A96C",
+      "outerwearSRGB": "#72776D",
+      "liningSRGB": "#D0CBC0",
+      "trousersSRGB": "#444A4D",
+      "hairCue": "buzz",
+      "propCue": "glasses",
+      "extents": [
+        [
+          -0.3913,
+          0.3913
+        ],
+        [
+          -0.173,
+          0.1
+        ],
+        [
+          0.009,
+          1.934
+        ]
+      ]
+    },
+    {
+      "id": "alonso",
+      "statureParameterMeters": 1.85,
+      "shoulderJointHalfWidthMeters": 0.247,
+      "waistMeshHalfWidthMeters": 0.121,
+      "shoulderToWaistParameterRatio": 2.0413,
+      "skinSRGB": "#AE7250",
+      "hairSRGB": "#241D1B",
+      "outerwearSRGB": "#E4D9CD",
+      "liningSRGB": "#732E42",
+      "trousersSRGB": "#302B34",
+      "hairCue": "slick",
+      "propCue": "ring",
+      "extents": [
+        [
+          -0.4025,
+          0.4025
+        ],
+        [
+          -0.173,
+          0.108
+        ],
+        [
+          -0.007,
+          1.8894
+        ]
+      ]
+    }
+  ]
+}

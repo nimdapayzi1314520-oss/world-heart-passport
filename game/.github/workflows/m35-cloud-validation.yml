@@ -1,0 +1,119 @@
+name: M3.5 Cloud Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m35-cloud-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lightweight-validation:
+    name: Source, typecheck, and unit validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check Step 1–3 migration contracts
+        run: pnpm check:m35-migration
+
+      - name: Check formal asset closure contracts
+        run: pnpm check:formal-asset-closure
+
+      - name: Typecheck
+        run: pnpm check
+
+      - name: Report local authoring asset tests
+        run: |
+          echo "LOCAL_AUTHORING_ASSET_TESTS: SKIPPED_IN_SOURCE_CI"
+          echo "Reason: large formal GLB/.blend and locked local media are intentionally excluded from Git and validated through formal asset delivery or local provenance validation."
+
+      - name: Run source-safe unit tests
+        run: pnpm test:ci
+
+  no-asset-source-report:
+    name: Report formal asset source gate
+    needs: lightweight-validation
+    if: ${{ vars.WHP_ASSET_BASE_URL == '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report blocked production build
+        run: |
+          echo "BLOCKED_BY_FORMAL_ASSETS: set the repository variable WHP_ASSET_BASE_URL and publish the matching read-only formal-assets.json before production build."
+
+  asset-source-validation:
+    name: Validate read-only formal asset source
+    needs: lightweight-validation
+    if: ${{ vars.WHP_ASSET_BASE_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WHP_ASSET_BASE_URL: ${{ vars.WHP_ASSET_BASE_URL }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate manifest and asset availability
+        run: pnpm check:formal-asset-source
+
+  production-build:
+    name: Production build (formal asset gate)
+    needs: [lightweight-validation, asset-source-validation]
+    # Formal GLB/texture sources are intentionally excluded from Git. The
+    # read-only source validation job must pass before this build can run.
+    if: ${{ vars.WHP_ASSET_BASE_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build production bundle
+        env:
+          WHP_ASSET_BASE_URL: ${{ vars.WHP_ASSET_BASE_URL }}
+          VITE_WHP_ASSET_BASE_URL: ${{ vars.WHP_ASSET_BASE_URL }}
+        run: pnpm build:cloud

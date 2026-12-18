@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "id": "butler_study",
+      "relative": "assets/3d/scenes/butler_study.glb",
+      "installed": true,
+      "formalAssetReady": true,
+      "sha256": "cc37597adfb72bdaa824cdf459c90135365cab665df2908a1546c630d1e16b4f"
+    },
+    {
+      "id": "new_york_harbor_day1",
+      "relative": "assets/3d/scenes/new_york_harbor_day1.glb",
+      "installed": true,
+      "formalAssetReady": true,
+      "sha256": "d366ea480f88d4f22a3d0d4b3bb04ff334bfc7ebc187fa6863431343331098bb"
+    },
+    {
+      "id": "heartline_lobby",
+      "relative": "assets/3d/scenes/heartline_lobby.glb",
+      "installed": false,
+      "formalAssetReady": false
+    },
+    {
+      "id": "heartline_room",
+      "relative": "assets/3d/scenes/heartline_room.glb",
+      "installed": false,
+      "formalAssetReady": false
+    },
+    {
+      "id": "npc_archetypes",
+      "relative": "assets/3d/characters/npc_archetypes.glb",
+      "installed": false,
+      "formalAssetReady": false
+    },
+    {
+      "id": "harbor_ambience",
+      "relative": "assets/audio/day1/harbor_ambience.ogg",
+      "kind": "audio",
+      "installed": false,
+      "formalAssetReady": false
+    },
+    {
+      "id": "midtown_traffic_crowd",
+      "relative": "assets/audio/day1/midtown_traffic_crowd.ogg",
+      "kind": "audio",
+      "installed": false,
+      "formalAssetReady": false
+    },
+    {
+      "id": "hotel_lobby_roomtone",
+      "relative": "assets/audio/day1/hotel_lobby_roomtone.ogg",
+      "kind": "audio",
+      "installed": false,
+      "formalAssetReady": false
+    },
+    {
+      "id": "hotel_room_night",
+      "relative": "assets/audio/day1/hotel_room_night.ogg",
+      "kind": "audio",
+      "installed": false,
+      "formalAssetReady": false
+    },
+    {
+      "id": "player_footsteps",
+      "relative": "assets/audio/day1/player_footsteps.ogg",
+      "kind": "audio",
+      "installed": false,
+      "formalAssetReady": false
+    },
+    {
+      "id": "interaction_sfx",
+      "relative": "assets/audio/day1/interaction_sfx.ogg",
+      "kind": "audio",
+      "installed": false,
+      "formalAssetReady": false
+    }
+  ]
+}

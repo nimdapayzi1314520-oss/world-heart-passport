@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "version": "DAY1_STAGE4C",
+  "coordinateSystem": {
+    "unit": "meter",
+    "up": "+Y",
+    "forward": "-Z"
+  },
+  "requiredScenes": {
+    "butlerStudy": {
+      "id": "butler_study",
+      "stage": "study",
+      "path": "assets/3d/scenes/butler_study.glb",
+      "type": "environment",
+      "minimumMeshCount": 8,
+      "minimumCollisionMeshes": 1,
+      "semanticNodes": {
+        "root": ["DAY1_STUDY_ROOT", "BUTLER_STUDY_ROOT", "ENV_ROOT"],
+        "walkableRoot": ["walkable_ground", "WALKABLE_ROOT"],
+        "collisionRoot": ["collision_static", "COLLISION_ROOT"],
+        "playerSpawn": ["player_spawn", "PLAYER_SPAWN"],
+        "cameraBounds": ["camera_bounds", "CAMERA_BOUNDS"],
+        "navmesh": ["navmesh", "NAVMESH"]
+      },
+      "interactionAnchors": {
+        "passport": { "aliases": ["interaction_passport", "INTERACTION_PASSPORT"], "radiusMeters": 2.1 },
+        "globe": { "aliases": ["interaction_globe", "INTERACTION_GLOBE"], "radiusMeters": 2.4 }
+      },
+      "boundingDiagonalRange": { "min": 8, "max": 80 },
+      "rootScaleRange": { "min": 0.9, "max": 1.1 },
+      "requireTextures": true,
+      "runtimeEvidencePath": "DAY1_RELEASE_EVIDENCE/STAGE_4C_BUTLER_STUDY/FORMAL_RUNTIME_ACCEPTANCE.json"
+    },
+    "newYorkHarborDay1": {
+      "id": "new_york_harbor_day1",
+      "stage": "harbor",
+      "path": "assets/3d/scenes/new_york_harbor_day1.glb",
+      "type": "environment",
+      "minimumMeshCount": 12,
+      "minimumCollisionMeshes": 2,
+      "semanticNodes": {
+        "root": ["DAY1_HARBOR_ROOT", "NEW_YORK_HARBOR_ROOT", "ENV_ROOT"],
+        "walkableRoot": ["walkable_ground", "WALKABLE_ROOT"],
+        "collisionRoot": ["collision_static", "COLLISION_ROOT"],
+        "playerSpawn": ["player_spawn", "PLAYER_SPAWN"],
+        "cameraBounds": ["camera_bounds", "CAMERA_BOUNDS"],
+        "navmesh": ["navmesh", "NAVMESH"]
+      },
+      "interactionAnchors": {
+        "harbor_imprint": { "aliases": ["interaction_harbor_imprint", "INTERACTION_HARBOR_IMPRINT"], "radiusMeters": 2.6 },
+        "manhattan": { "aliases": ["interaction_manhattan", "INTERACTION_MANHATTAN"], "radiusMeters": 2.7 }
+      },
+      "boundingDiagonalRange": { "min": 25, "max": 350 },
+      "rootScaleRange": { "min": 0.9, "max": 1.1 },
+      "requireTextures": true,
+      "runtimeEvidencePath": "DAY1_RELEASE_EVIDENCE/STAGE_4C_HARBOR/FORMAL_RUNTIME_ACCEPTANCE.json"
+    },
+    "heartlineLobby": {
+      "id": "heartline_lobby",
+      "stage": "hotel_lobby",
+      "path": "assets/3d/scenes/heartline_lobby.glb",
+      "type": "environment",
+      "minimumMeshCount": 8,
+      "minimumCollisionMeshes": 2,
+      "semanticNodes": {
+        "root": ["DAY1_HEARTLINE_LOBBY_ROOT", "HEARTLINE_LOBBY_ROOT", "ENV_ROOT"],
+        "walkableRoot": ["walkable_ground", "WALKABLE_ROOT"],
+        "collisionRoot": ["collision_static", "COLLISION_ROOT"],
+        "playerSpawn": ["player_spawn", "PLAYER_SPAWN"],
+        "cameraBounds": ["camera_bounds", "CAMERA_BOUNDS"],
+        "navmesh": ["navmesh", "NAVMESH"]
+      },
+      "interactionAnchors": {
+        "checkin": { "aliases": ["interaction_checkin", "INTERACTION_CHECKIN"], "radiusMeters": 2.8 },
+        "elevator": { "aliases": ["interaction_elevator", "INTERACTION_ELEVATOR"], "radiusMeters": 2.4 }
+      },
+      "boundingDiagonalRange": { "min": 10, "max": 120 },
+      "rootScaleRange": { "min": 0.9, "max": 1.1 },
+      "requireTextures": true,
+      "runtimeEvidencePath": "DAY1_RELEASE_EVIDENCE/STAGE_4C_HEARTLINE_LOBBY/FORMAL_RUNTIME_ACCEPTANCE.json"
+    },
+    "heartlineRoom": {
+      "id": "heartline_room",
+      "stage": "hotel_room",
+      "path": "assets/3d/scenes/heartline_room.glb",
+      "type": "environment",
+      "minimumMeshCount": 6,
+      "minimumCollisionMeshes": 2,
+      "semanticNodes": {
+        "root": ["DAY1_HEARTLINE_ROOM_ROOT", "HEARTLINE_ROOM_ROOT", "ENV_ROOT"],
+        "walkableRoot": ["walkable_ground", "WALKABLE_ROOT"],
+        "collisionRoot": ["collision_static", "COLLISION_ROOT"],
+        "playerSpawn": ["player_spawn", "PLAYER_SPAWN"],
+        "cameraBounds": ["camera_bounds", "CAMERA_BOUNDS"],
+        "navmesh": ["navmesh", "NAVMESH"]
+      },
+      "interactionAnchors": {
+        "settle": { "aliases": ["interaction_settle", "INTERACTION_SETTLE"], "radiusMeters": 2.4 },
+        "window": { "aliases": ["interaction_window", "INTERACTION_WINDOW"], "radiusMeters": 2.4 },
+        "exit": { "aliases": ["interaction_exit", "INTERACTION_EXIT"], "radiusMeters": 2.4 }
+      },
+      "boundingDiagonalRange": { "min": 7, "max": 80 },
+      "rootScaleRange": { "min": 0.9, "max": 1.1 },
+      "requireTextures": true,
+      "runtimeEvidencePath": "DAY1_RELEASE_EVIDENCE/STAGE_4C_HEARTLINE_ROOM/FORMAL_RUNTIME_ACCEPTANCE.json"
+    }
+  },
+  "requiredCharacters": {
+    "npcArchetypes": {
+      "id": "npc_archetypes",
+      "path": "assets/3d/characters/npc_archetypes.glb",
+      "type": "character",
+      "minimumMeshCount": 1,
+      "requiredAnimations": ["Idle", "Walk"],
+      "semanticNodes": { "root": ["DAY1_NPC_ARCHETYPES_ROOT", "NPC_ARCHETYPES_ROOT"] },
+      "boundingDiagonalRange": { "min": 0.8, "max": 8 },
+      "rootScaleRange": { "min": 0.9, "max": 1.1 },
+      "requireTextures": true,
+      "runtimeEvidencePath": "DAY1_RELEASE_EVIDENCE/STAGE_4C_NPC_ARCHETYPES/FORMAL_RUNTIME_ACCEPTANCE.json"
+    }
+  },
+  "requiredAudio": {
+    "harborAmbience": { "id": "harbor_ambience", "path": "assets/audio/day1/harbor_ambience.ogg" },
+    "midtownAmbience": { "id": "midtown_traffic_crowd", "path": "assets/audio/day1/midtown_traffic_crowd.ogg" },
+    "lobbyAmbience": { "id": "hotel_lobby_roomtone", "path": "assets/audio/day1/hotel_lobby_roomtone.ogg" },
+    "roomAmbience": { "id": "hotel_room_night", "path": "assets/audio/day1/hotel_room_night.ogg" },
+    "footsteps": { "id": "player_footsteps", "path": "assets/audio/day1/player_footsteps.ogg" },
+    "interactionSfx": { "id": "interaction_sfx", "path": "assets/audio/day1/interaction_sfx.ogg" }
+  }
+}

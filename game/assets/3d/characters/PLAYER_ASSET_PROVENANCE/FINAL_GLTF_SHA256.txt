@@ -1,0 +1,1 @@
+4c4068778c3871f1fb4f0fb2dd123ab14bdc1dafcc570b38ad078d1d4356e617  assets/3d/characters/player_rig.glb

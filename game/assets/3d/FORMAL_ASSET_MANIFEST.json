@@ -1,0 +1,48 @@
+{
+  "version": "M3.5",
+  "coordinateSystem": {
+    "unit": "meter",
+    "up": "+Y",
+    "forward": "-Z"
+  },
+  "required": {
+    "player": {
+      "id": "player_rig",
+      "path": "assets/3d/characters/player_rig.glb",
+      "type": "character",
+      "requiredAnimations": ["Idle", "Walk", "Run", "Interact", "Dialogue"],
+      "semanticNodes": { "root": ["M3_5_PLAYER_ROOT", "PLAYER_ROOT"] },
+      "boundingDiagonalRange": { "min": 0.8, "max": 4.0 },
+      "rootScaleRange": { "min": 0.9, "max": 1.1 },
+      "requireTextures": true
+    },
+    "davis": {
+      "id": "davis_rig",
+      "path": "assets/3d/characters/davis_rig.glb",
+      "type": "character",
+      "requiredAnimations": ["Idle", "Dialogue"],
+      "semanticNodes": { "root": ["M3_5_DAVIS_ROOT", "DAVIS_ROOT"] },
+      "boundingDiagonalRange": { "min": 0.8, "max": 4.0 },
+      "rootScaleRange": { "min": 0.9, "max": 1.1 },
+      "requireTextures": true
+    },
+    "timesSquareDay1": {
+      "id": "times_square_day1",
+      "path": "assets/3d/scenes/times_square_day1.glb",
+      "type": "environment",
+      "semanticNodes": {
+        "root": ["M3_5_TIMES_SQUARE_ROOT", "ENV_ROOT"],
+        "walkableRoot": ["walkable_ground", "WALKABLE_ROOT"],
+        "collisionRoot": ["collision_static", "COLLISION_ROOT"],
+        "playerSpawn": ["player_spawn", "PLAYER_SPAWN"],
+        "davisAnchor": ["davis_anchor", "DAVIS_ANCHOR"],
+        "cameraBounds": ["camera_bounds", "CAMERA_BOUNDS"],
+        "interactionDavis": ["interaction_davis", "INTERACTION_DAVIS"],
+        "navmesh": ["navmesh", "NAVMESH"]
+      },
+      "boundingDiagonalRange": { "min": 20, "max": 500 },
+      "rootScaleRange": { "min": 0.9, "max": 1.1 },
+      "requireTextures": true
+    }
+  }
+}
