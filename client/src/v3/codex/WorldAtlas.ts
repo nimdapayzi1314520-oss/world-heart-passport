@@ -133,7 +133,7 @@ function place(name: string, opening: string, keepsake: string, encounterId: str
   return {
     name, opening, keepsake, encounterId, localDetail, pin, source: "restored",
     choices: [
-      { id: "observe", text: "停下来，把最容易被忽略的细节记进护照。", preview: "观察城市 · 自主与诚实小幅提升",
+      { id: "observe", text: "停下来，把最容易被忽略的细节记进护照。", preview: "观察城市 · 收藏纪念品与观察印章",
         effects: { I: 1, S: 1 }, outcome: `你没有急着拍下一张标准旅行照，而是先记住光线、温度和脚边的声音。离开前，你为护照收藏了「${keepsake}」。这段记忆没有宏大转折，却因此更像真正属于你的旅程。` },
       { id: "talk", text: encounterId ? "走近那个熟悉的背影，问他为什么也会来这里。" : "和附近的人聊聊这里平常是什么样子。",
         preview: encounterId ? "偶遇同行者 · 关系小幅变化" : "听见在地生活 · 精力小幅恢复",
@@ -297,7 +297,7 @@ export const TIMES_OF_DAY: readonly TimeOfDay[] = [
 ];
 
 export const NEW_YORK_RANDOM_EVENTS: readonly RandomEvent[] = [
-  { id: "street_photo", title: "街头摄影邀约", text: "一位街头摄影师问你愿不愿意被拍进一组关于旅客的系列。", reward: "独立 +1 · 拍照打卡记录", source: "new-design" },
+  { id: "street_photo", title: "街头摄影邀约", text: "一位街头摄影师问你愿不愿意被拍进一组关于旅客的系列。", reward: "一段街头见闻", source: "new-design" },
   { id: "lost_stamp", title: "遗落的印章册", text: "长椅上有一本盖到一半的印章册，旁边留着一张没写完的便条。", reward: "护照印章线索", source: "new-design" },
   { id: "rain_shelter", title: "突来的雨", text: "雨落下来，你和其他人一起挤进雨棚，短暂地共享了一小段空白。", reward: "精力 +2", source: "new-design" },
   { id: "busker", title: "地铁口的即兴演出", text: "一段没有预告的演奏让路口慢了下来。", reward: "纪念品线索", source: "new-design" },

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./v4.css";
 import {
   AUTOSAVE_KEY, BOOT_STEP_LABELS, SHOW_SOURCE_KEY, runBootChecks,
@@ -6,7 +6,7 @@ import {
 } from "./BootChecks";
 import {
   SLOT_IDS, deleteSlot, formatSlotTime, initialGameData, listSlots, restoreLastBackup,
-  selectRecentSlot, slotSummary, stampCount, writeSlot, type GameData, type SaveSlot, type StorageLike,
+  selectRecentSlot, shouldWriteAutosave, slotSummary, stampCount, writeSlot, type GameData, type SaveSlot, type StorageLike,
 } from "./SaveSystem";
 import {
   BUILD_CHANNEL, CHANGELOG, CHANNEL_LABEL, GAME_VERSION, KNOWN_ISSUES, MODULES,
@@ -34,7 +34,7 @@ import { PLAYABLE_COUNT, SIDE_ACTIVITIES, TEMPLATE_COUNT, runSideActivity, type 
 import { type LateScene } from "../v3/systems/LateCampaign";
 import { advanceStory, currentLateScene, lateDayDone } from "./StoryFlow";
 import { chooseItineraryScene, nextStoryDestination, travelToNextStory } from "./CampaignItinerary";
-import { beginDate, chooseDate, dateView, type DateSession } from "../v3/systems/Dates";
+import { beginDate, chooseDate, dateSpotFor, dateView, type DateSession } from "../v3/systems/Dates";
 import { phoneContact, replyToContact } from "./PhoneChat";
 import { exploreWorldPoint, worldVenueKey } from "./WorldExploreBridge";
 import { resolveEnding } from "../v3/systems/Relationship";
@@ -65,6 +65,8 @@ export default function GameEntry() {
   const [dateSession, setDateSession] = useState<DateSession | null>(null);
   const [profileName, setProfileName] = useState("");
   const [rollbackInfo, setRollbackInfo] = useState("");
+  // 刚创建档案/刚读入存档的数据不立即回写 autosave，避免覆盖已有自动存档。
+  const autosaveSkipRef = useRef<GameData | null>(null);
 
   const notify = useCallback((text: string) => setToast(text), []);
   const refreshSlots = useCallback(() => { if (STORAGE) setSlots(listSlots(STORAGE)); }, []);
@@ -96,6 +98,8 @@ export default function GameEntry() {
   // 任务 5 / 6：自动存档在每次真实状态变化后写入
   useEffect(() => {
     if ((screen !== "game" && screen !== "world") || !settings.autosave || !STORAGE) return;
+    if (!shouldWriteAutosave(data, autosaveSkipRef.current)) { autosaveSkipRef.current = null; return; }
+    autosaveSkipRef.current = null;
     const r = writeSlot(STORAGE, "autosave", data);
     if (r.ok) setSlots(listSlots(STORAGE));
   }, [data, screen, settings.autosave]);
@@ -107,12 +111,15 @@ export default function GameEntry() {
   const startNewGame = useCallback(() => { setProfileName(""); setScreen("profile"); }, []);
   const createProfile = useCallback(() => {
     const name = profileName.trim() || "旅人";
-    setData(initialGameData(name));
+    const fresh = initialGameData(name);
+    autosaveSkipRef.current = fresh;
+    setData(fresh);
     setEffects([]); setPanel("story"); setScreen("game");
     notify(`✓ 玩家档案「${name}」已创建，Day 1 开场开始`);
   }, [profileName, notify]);
 
   const loadSlot = useCallback((slot: SaveSlot) => {
+    autosaveSkipRef.current = slot.data;
     setData(slot.data); setEffects([]); setPanel("story"); setScreen("game");
     notify(`✓ 已读取 ${slotSummary(slot)}`);
   }, [notify]);
@@ -210,7 +217,7 @@ export default function GameEntry() {
     unlockTravelCities(data.unlock.currentDay, [...data.free.stamps, ...data.unlock.stamps], data.unlock.exploredCities),
     [data.unlock.currentDay, data.free.stamps, data.unlock.stamps, data.unlock.exploredCities]);
   const beginLeadDate = (leadId: string) => {
-    const spot = EXPLORE_DATA[leadId]?.places.find(p => p.encounterId === leadId)?.name;
+    const spot = dateSpotFor(leadId);
     if (!spot) { notify("该地点尚未开放约会"); return; }
     const r = beginDate(data, leadId, spot);
     setDateSession(r.session); notify(r.message);
@@ -555,7 +562,7 @@ export default function GameEntry() {
                 <p className="v4-hint">{p.opening} 纪念品：{p.keepsake}</p>
                 <div className="v4-chips">{p.choices.map((c) => (
                   <button key={c.id} onClick={() => {
-                    const r = explorePlace(data.free, i, c.id);
+                    const r = explorePlace(data.free, i, c.id, data.unlock);
                     applyFree(r);
                     if (r.ok && r.choice) setEffects([r.message, r.choice.outcome]);
                   }}>{c.text}<small>{c.preview}</small></button>

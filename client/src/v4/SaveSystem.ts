@@ -91,6 +91,15 @@ export function selectRecentSlot(slots: readonly SaveSlot[]): SaveSlot | null {
   return slots[0] ?? null;
 }
 
+/**
+ * 自动存档写入判定：刚创建档案或刚读入存档的那份数据不立即回写 autosave，
+ * 避免新游戏一创建就覆盖已有自动存档、读档改写 autosave 时间。
+ * 玩家做出第一个真实动作（数据对象变化）后恢复正常自动存档。
+ */
+export function shouldWriteAutosave(data: GameData, pendingSkip: GameData | null): boolean {
+  return data !== pendingSkip;
+}
+
 export function initialGameData(playerName = "旅人"): GameData {
   return {
     playerName: playerName.trim() || "旅人",
@@ -124,6 +133,12 @@ export function validateGameData(input: unknown): { ok: boolean; data: GameData;
     firstChoice: typeof rawIntro.firstChoice === "string" ? rawIntro.firstChoice : null,
     firstStamp: typeof rawIntro.firstStamp === "string" ? rawIntro.firstStamp : null,
   };
+  // 已推进到 Day 2 以后却标记开场未完成，只可能是旧档字段损坏；
+  // 按已完成开场读入，避免玩家被锁回开场面板（正常流程不开场完成无法推进天数）。
+  if (!intro.completed && u.state.currentDay > 1) {
+    intro.completed = true;
+    intro.step = Math.max(intro.step, 5);
+  }
   return {
     ok: true,
     data: {
@@ -194,13 +209,29 @@ export function migrateSave(raw: unknown, id: string, now: number): MigrationRes
     return { ok: false, reason: `存档版本 ${version} 高于当前程序 ${SAVE_SCHEMA_VERSION}，拒绝加载以免破坏数据` };
   }
   const source = (v.data && typeof v.data === "object" ? v.data : v) as Record<string, unknown>;
-  // 兼容 v3 legacy：关系字段可能缺失，用初始关系而不是伪造进度
+  // v4 存档（schemaVersion>=1）缺 rel 意味着好感/旗标已丢失：明确拒绝迁移并
+  // 保留原存档，不用初始关系静默顶替后报告成功。v3 legacy（无版本号）的
+  // 旧格式本就没有 rel 字段，初始化空关系是如实迁移，没有数据可丢。
+  if ((!source.rel || typeof source.rel !== "object") && version >= 1) {
+    return { ok: false, reason: "旧存档缺少关系数据（rel），拒绝迁移以免丢失好感与旗标；原存档已保留" };
+  }
+  // 旧版无 intro 字段：已有主线进度说明开场早已完成，按已完成读入，
+  // 不把中后期存档锁回开场面板；无任何进度才从开场第一步开始。
+  let intro = source.intro;
+  if (!intro || typeof intro !== "object") {
+    const unlockRaw = (source.unlock ?? {}) as Partial<UnlockState>;
+    const hasProgress = (typeof unlockRaw.currentDay === "number" && unlockRaw.currentDay > 1)
+      || (Array.isArray(unlockRaw.completedMain) && unlockRaw.completedMain.length > 0);
+    intro = hasProgress
+      ? { step: 5, completed: true, metLeadId: null, firstChoice: null, firstStamp: null }
+      : initialIntroProgress();
+  }
   const dataInput = {
     playerName: typeof source.playerName === "string" ? source.playerName : "旅人",
     unlock: source.unlock,
     free: source.free,
     rel: source.rel ?? initialRelationshipState(),
-    intro: source.intro ?? initialIntroProgress(),
+    intro,
   };
   const checked = validateGameData(dataInput);
   if (!checked.ok) return { ok: false, reason: checked.reason };

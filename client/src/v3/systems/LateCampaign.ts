@@ -116,7 +116,7 @@ export function routeDetailScene(day: number, rel: RelationshipState, choice: La
     return {
       id: `nine_day${day}_single`, day, location: "新加坡 · 独行路线", period: "傍晚", speaker: "你",
       text: SINGLE_ROUTE_LINES[day - 22] ?? "", source: "restored",
-      choices: [{ id: "record", text: "诚实记录此刻的选择", preview: "自主 S+4 · 诚实 I+4", kind: "route_single_record", day }],
+      choices: [{ id: "record", text: "诚实记录此刻的选择", preview: "独行进度 +1", kind: "route_single_record", day }],
     };
   }
   return null;
@@ -156,13 +156,13 @@ export function applyLateChoice(scene: LateScene, choice: LateChoice, rel: Relat
       let next = adjustRelation(rel, id, { affinity: 5, trust: 6, memory: "D · 把决定说清楚", pivotalChoice: "d_clear" });
       if (id === "davis") next = adjustRelation(next, id, { positiveFlag: "commitment_chosen" });
       next = addFlag(next, "nine_day21_done");
-      return done(next, `${nameOf(id)}：把决定说清楚，也把边界留下`, ["A+5 / T+6 / C+4", "完成 D 事件", "旗标 nine_day21_done", id === "davis" ? "Davis 获得 commitment_chosen" : ""].filter(Boolean));
+      return done(next, `${nameOf(id)}：把决定说清楚，也把边界留下`, ["好感 +5 / 信任 +6", "完成 D 事件", "旗标 nine_day21_done", id === "davis" ? "Davis 获得 commitment_chosen" : ""].filter(Boolean));
     }
     case "lock_d_steady": {
       const id = choice.leadId!;
       let next = adjustRelation(rel, id, { trust: 5, memory: "D · 先确认步调", pivotalChoice: "d_steady" });
       next = addFlag(next, "nine_day21_done");
-      return done(next, `${nameOf(id)}：先确认彼此的步调，再一起出发`, ["T+5 / C+5", "完成 D 事件", "旗标 nine_day21_done"]);
+      return done(next, `${nameOf(id)}：先确认彼此的步调，再一起出发`, ["信任 +5", "完成 D 事件", "旗标 nine_day21_done"]);
     }
     case "lock_single": {
       const next = advanceSolo(chooseSingleRoute(rel), "独自保留旅行路线");
@@ -181,17 +181,17 @@ export function applyLateChoice(scene: LateScene, choice: LateChoice, rel: Relat
         next = adjustRelation(next, id, { pivotalChoice: "exclusivity_confirmed" });
         next = addFlag(next, "exclusivity_confirmed");
       }
-      return done(next, choice.text, [`A+3 / T+${t} / C+3`, `旗标 nine_route_day_${scene.day}`, scene.day === 27 ? "排他确认已记录" : ""]);
+      return done(next, choice.text, [`好感 +3 / 信任 +${t}`, `旗标 nine_route_day_${scene.day}`, scene.day === 27 ? "排他确认已记录" : ""]);
     }
     case "route_pause": {
       const id = choice.leadId!;
       let next = adjustRelation(rel, id, { trust: 2, pivotalChoice: scene.day === 27 ? "exclusivity_paused" : `route_pause_${scene.day}` });
       next = addFlag(next, `nine_route_day_${scene.day}`);
-      return done(next, choice.text, ["T+2", `旗标 nine_route_day_${scene.day}`, ...(scene.day === 27 ? ["本日未记录排他同意"] : [])]);
+      return done(next, choice.text, ["信任 +2", `旗标 nine_route_day_${scene.day}`, ...(scene.day === 27 ? ["本日未记录排他同意"] : [])]);
     }
     case "route_single_record": {
       const next = advanceSolo(rel, `独行 · ${SINGLE_ROUTE_LINES[(scene.day ?? 22) - 22] ?? ""}`);
-      return done(next, "诚实记录此刻的选择", ["S+4 / I+4", `旗标 nine_route_day_${scene.day}`, `独行进度 ${next.soloProgress}`]);
+      return done(next, "诚实记录此刻的选择", [`旗标 nine_route_day_${scene.day}`, `独行进度 ${next.soloProgress}`]);
     }
     case "final_commit": {
       const next = finalizeEnding(addFlag(rel, "final_commit"));
@@ -204,9 +204,9 @@ export function applyLateChoice(scene: LateScene, choice: LateChoice, rel: Relat
     }
     case "final_self": {
       let next = addFlag(rel, "final_self");
-      next = advanceSolo(adjustRelation(next, "solo", { affinity: 8, trust: 8 }), "独自完成返程");
+      next = advanceSolo(next, "独自完成返程");
       next = finalizeEnding(next);
-      return done(next, "独自完成返程", ["旗标 final_self", "S+8 / I+8", `结局判定：${next.endingId}`], "nine_day30_ending");
+      return done(next, "独自完成返程", ["旗标 final_self", `独行进度 ${next.soloProgress}`, `结局判定：${next.endingId}`], "nine_day30_ending");
     }
   }
 }

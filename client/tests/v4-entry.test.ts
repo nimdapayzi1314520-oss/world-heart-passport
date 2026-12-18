@@ -129,7 +129,7 @@ describe("V4.0 入口优先 · 版本升级与回退", () => {
     expect(slot.data.unlock.stamps).toContain("纽约 · 戴维斯");
     expect(slot.data.free.affinity.davis).toBe(12);
     expect(slot.data.playerName).toBe("旅人");
-    expect(slot.data.intro.completed).toBe(false);
+    expect(slot.data.intro.completed).toBe(true); // Day6 旧档无 intro 字段，按已完成开场读入，不锁回开场
     expect(s.getItem(V3_LEGACY_KEY)).toBe(legacy);
   });
 

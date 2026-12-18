@@ -35,6 +35,8 @@ export interface DayScene {
   text: string;
   choices: readonly DayChoice[];
   source: "restored";
+  /** 远程事件（如 Day7 Davis 通话）：不占行程，玩家留在当前城市即可完成。 */
+  remote?: boolean;
 }
 
 export const DAY_CHOICES: readonly DayChoice[] = [
@@ -54,15 +56,18 @@ export function buildDayScenes(day: number): readonly DayScene[] {
   const pairs = TIMELINE_PAIRS[day] ?? [];
   return pairs.map(([leadId, type]) => {
     const lead = getLead(leadId);
+    // Day7 Davis B 的恢复文本是远程通话，不要求玩家身在纽约。
+    const remote = day === 7 && leadId === "davis" && type === "B";
     return {
       id: mainEventId(day, leadId, type),
       day, leadId, type,
-      location: day >= 18 ? "新加坡 · 转运节点" : `${lead?.country ?? ""} · ${lead?.city ?? ""}`,
+      location: remote ? "远程通话" : day >= 18 ? "新加坡 · 转运节点" : `${lead?.country ?? ""} · ${lead?.city ?? ""}`,
       period: type === "B" ? "夜晚" : "下午",
       speaker: lead?.name ?? leadId,
       text: lead?.themes[type] ?? "",
       choices: DAY_CHOICES,
       source: "restored",
+      ...(remote ? { remote: true } : {}),
     };
   });
 }
@@ -97,7 +102,8 @@ export function applyDayChoice(scene: DayScene, choiceIndex: number, unlock: Unl
   if (choice.quality === "distant") {
     addAffinity(-3);
     energy = Math.min(20, energy + 2);
-    lines.push(`T -3（好感度 ${affinity[scene.leadId]}）`, "自主 S +2", "完成核心事件", "解锁回忆「保留距离」");
+    // 只报告实际落盘的数值：信任 -3（关系层）、精力 +2。S 无存储字段，不再宣称。
+    lines.push("信任 -3", "精力 +2", "完成核心事件", "解锁回忆「保留距离」");
   } else {
     const v = baseEffects(scene.type);
     const values = choice.quality === "steady"
@@ -105,7 +111,8 @@ export function applyDayChoice(scene: DayScene, choiceIndex: number, unlock: Unl
       : v;
     // 历史 A/T 提升作用于角色；此处统一映射到 UI 的 affinity，并保留 T 作为主要增量
     addAffinity(values.T);
-    lines.push(`A +${values.A} / T +${values.T} / C +${values.C}`, `好感度 ${affinity[scene.leadId]}`);
+    // 报告关系层实际写入的好感/信任；C 无存储字段，不再宣称。
+    lines.push(`好感 +${values.A} / 信任 +${values.T}`);
     if (choice.quality === "positive") {
       const index = scene.type === "M" ? 0 : scene.type === "C" ? 1 : 2;
       const flag = lead.keyFlags.positive[index];

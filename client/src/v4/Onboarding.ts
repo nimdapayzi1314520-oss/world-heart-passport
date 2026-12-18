@@ -157,7 +157,7 @@ export function applyIntroChoice(data: GameData, choiceIndex: number): IntroResu
 /** 步骤 4 备选路径：在纽约真实探索并盖下第一枚印章。 */
 export function grantFirstStampByExploring(data: GameData): IntroResult {
   if (data.intro.step !== 4) return unchanged(data, "当前不在印章步骤");
-  const r = explorePlace(data.free, 0, "observe");
+  const r = explorePlace(data.free, 0, "observe", data.unlock);
   if (!r.ok) return { ok: false, data: { ...data, free: r.state }, lines: [], message: r.message };
   const unlock = syncUnlock(data.unlock, r.unlockDelta);
   const stamp = r.state.stamps[0] ?? null;

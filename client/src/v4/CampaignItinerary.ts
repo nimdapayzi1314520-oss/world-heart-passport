@@ -5,7 +5,7 @@ import { syncUnlock } from "../v3/systems/FreeRoam";
 import type { GameData } from "./SaveSystem";
 import { chooseLate, currentLateScene, recordEarlyRelationship } from "./StoryFlow";
 
-export interface StoryDestination { cityId: string; cityName: string; sceneId: string }
+export interface StoryDestination { cityId: string; cityName: string; sceneId: string; remote?: boolean }
 
 /** The first unfinished scene is the next stop, including multi-person days. */
 export function nextStoryDestination(data: GameData): StoryDestination | null {
@@ -17,6 +17,11 @@ export function nextStoryDestination(data: GameData): StoryDestination | null {
   const late = day > 20 ? currentLateScene(data) : null;
   const sceneId = early?.id ?? late?.id;
   if (!sceneId) return null;
+  // 远程事件（Day7 Davis 通话）不占行程：目的地就是玩家当前城市。
+  if (early?.remote) {
+    const city = CITIES.find(item => item.id === data.free.cityId);
+    return city ? { cityId: city.id, cityName: city.nameZh, sceneId, remote: true } : null;
+  }
   const cityId = day >= 18 ? "singapore_city" : getLead(early?.leadId ?? "")?.cityId;
   const city = CITIES.find(item => item.id === cityId);
   return city ? { cityId: city.id, cityName: city.nameZh, sceneId } : null;
@@ -26,6 +31,7 @@ export function nextStoryDestination(data: GameData): StoryDestination | null {
 export function travelToNextStory(data: GameData) {
   const destination = nextStoryDestination(data);
   if (!destination) return { ok: false, data, message: "当前没有待前往的主线地点" };
+  if (destination.remote) return { ok: true, data, message: "这是远程通话，不需要前往其他城市" };
   if (data.free.cityId === destination.cityId) return { ok: true, data, message: `已经抵达${destination.cityName}` };
   const stamp = `${destination.cityName} · 到访`;
   const stamps = data.free.stamps.includes(stamp) ? data.free.stamps : [...data.free.stamps, stamp];

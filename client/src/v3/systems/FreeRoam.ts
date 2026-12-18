@@ -13,7 +13,7 @@ import {
   exploreDataForCity, NEW_YORK_NPCS, NEW_YORK_RANDOM_EVENTS, NEW_YORK_VENUES,
   TIMES_OF_DAY, type ExploreChoice, type ExplorePlace, type TimeOfDay, type Venue,
 } from "../codex/WorldAtlas";
-import type { UnlockState } from "./ChapterUnlock";
+import { hasMetLead, type UnlockState } from "./ChapterUnlock";
 
 export const MAX_EXPLORE_PER_DAY = 2;
 export const MAX_ENERGY = 20;
@@ -121,11 +121,14 @@ export function restAtVenue(s: FreeRoamState): ActionResult {
 export function talkToNpc(s: FreeRoamState, npcId: string): ActionResult {
   const npc = NEW_YORK_NPCS.find((n) => n.id === npcId);
   if (!npc) return fail(s, `NPC ${npcId} 不存在`);
+  if (npc.cityId !== s.cityId) return fail(s, `${npc.name} 不在当前城市`);
   if (s.venueId !== npc.venueId) return fail(s, `需要先进入 ${NEW_YORK_VENUES.find((v) => v.id === npc.venueId)?.name ?? npc.venueId} 才能遇到 ${npc.name}`);
   const delta: NonNullable<ActionResult["unlockDelta"]> = {};
-  let next: FreeRoamState = { ...s, npcTalks: s.npcTalks.includes(npcId) ? s.npcTalks : [...s.npcTalks, npcId] };
-  let suffix = "";
-  if (npc.id === "davis_encounter") {
+  const alreadyTalked = s.npcTalks.includes(npcId);
+  let next: FreeRoamState = { ...s, npcTalks: alreadyTalked ? s.npcTalks : [...s.npcTalks, npcId] };
+  let suffix = alreadyTalked ? "（已经聊过）" : "";
+  // Davis 书店偶遇的好感/隐藏地点只发一次，重复对话不再刷数值或切换同行者。
+  if (npc.id === "davis_encounter" && !alreadyTalked) {
     const value = (next.affinity.davis ?? 0) + 2;
     next = { ...next, activeLeadId: "davis", affinity: { ...next.affinity, davis: value } };
     delta.affinity = { davis: value };
@@ -165,6 +168,8 @@ export function deterministicEvent(s: FreeRoamState): typeof NEW_YORK_RANDOM_EVE
 }
 
 export function triggerRandomEvent(s: FreeRoamState): ActionResult {
+  // 事件池是纽约专属内容（印章册/夜班司机等），不能在其他城市触发。
+  if (s.cityId !== "new_york") return fail(s, "当前城市没有可触发的随机事件");
   const ev = deterministicEvent(s);
   if (s.seenEvents.includes(ev.id)) {
     return fail({ ...s, eventCursor: s.eventCursor + 1 }, `随机事件「${ev.title}」今天已经触发过，继续寻找下一段空白`);
@@ -189,7 +194,7 @@ export function triggerRandomEvent(s: FreeRoamState): ActionResult {
  * 探索历史地点：应用 index.html 的真实 choice.effects，受每日 2 次上限约束。
  * 返回地点文本与结果文本，供 UI 实际呈现（不是静态截图/空按钮）。
  */
-export function explorePlace(s: FreeRoamState, placeIndex: number, choiceId: ExploreChoice["id"]): ActionResult & { place?: ExplorePlace; choice?: ExploreChoice } {
+export function explorePlace(s: FreeRoamState, placeIndex: number, choiceId: ExploreChoice["id"], unlock?: UnlockState): ActionResult & { place?: ExplorePlace; choice?: ExploreChoice } {
   const data = exploreDataForCity(s.cityId);
   if (!data) return fail(s, "当前城市没有探索地点");
   const used = s.exploreCountByDay[s.day] ?? 0;
@@ -198,14 +203,21 @@ export function explorePlace(s: FreeRoamState, placeIndex: number, choiceId: Exp
   if (!p) return { ...fail(s, `探索地点 ${placeIndex} 不存在`), place: undefined, choice: undefined };
   const c = p.choices.find((x) => x.id === choiceId);
   if (!c) return { ...fail(s, `选项 ${choiceId} 不存在`), place: undefined, choice: undefined };
+  // 偶遇以主线初遇为门槛：未登场角色不能被「熟悉的背影」提前召唤。
+  // 无 unlock 证据时按未初遇处理，调用方须传入真实解锁状态。
+  if (p.encounterId && c.id === "talk" && !(unlock && hasMetLead(unlock, p.encounterId))) {
+    return { ...fail(s, "你们还没有正式认识，先完成他的初遇剧情"), place: p, choice: c };
+  }
   if (s.energy < 2) return { ...fail(s, "精力不足，需要至少 2 点"), place: p, choice: c };
 
   let next: FreeRoamState = { ...s, energy: Math.max(0, s.energy - 2), exploreCountByDay: { ...s.exploreCountByDay, [s.day]: used + 1 } };
   const delta: NonNullable<ActionResult["unlockDelta"]> = {};
-  // 历史 effects：E 精力 / S 自主 / I 诚实 / A、T 角色数值
+  // 历史 effects 中只有 E（精力）与 A（好感）有实际存储字段并在此生效；
+  // S/I/T 无存储，界面文案也不再宣称它们提升（见 WorldAtlas 预览文案）。
   next = { ...next, energy: Math.min(MAX_ENERGY, next.energy + (c.effects.E ?? 0)) };
   if (!next.souvenirs.includes(p.keepsake)) next = { ...next, souvenirs: [...next.souvenirs, p.keepsake] };
-  if (p.encounterId) {
+  // 只有主动走近交谈才算偶遇：观察/休息不切换同行者、不加好感。
+  if (p.encounterId && c.id === "talk") {
     const value = (next.affinity[p.encounterId] ?? 0) + (c.effects.A ?? 0);
     next = { ...next, activeLeadId: p.encounterId, affinity: { ...next.affinity, [p.encounterId]: value } };
     delta.affinity = { [p.encounterId]: value };

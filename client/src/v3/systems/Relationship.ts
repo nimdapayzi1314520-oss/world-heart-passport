@@ -33,6 +33,8 @@ export interface RelationshipState {
   lockedLeadId: string | null;
   flags: readonly string[];
   soloProgress: number;
+  /** 独行路线的记忆（不挂在任何角色名下）；旧存档无此字段时按空数组读入。 */
+  soloMemories: readonly string[];
   endingId: EndingId | null;
   endingLocked: boolean;
 }
@@ -56,7 +58,7 @@ function emptyRelation(): LeadRelation {
 export function initialRelationshipState(): RelationshipState {
   const leads: Record<string, LeadRelation> = {};
   for (const l of NINE_LEADS) leads[l.id] = emptyRelation();
-  return { schemaVersion: 1, leads, lockedLeadId: null, flags: [], soloProgress: 0, endingId: null, endingLocked: false };
+  return { schemaVersion: 1, leads, lockedLeadId: null, flags: [], soloProgress: 0, soloMemories: [], endingId: null, endingLocked: false };
 }
 
 function uniq<T>(a: readonly T[], b?: readonly T[]): T[] { return Array.from(new Set([...a, ...(b ?? [])])); }
@@ -112,11 +114,13 @@ export function addFlag(s: RelationshipState, flag: string): RelationshipState {
   return { ...s, flags: uniq(s.flags, [flag]) };
 }
 
-/** 独行进度（用于 single_he 判定，独行是完整路线而非残缺路线）。 */
+/** 独行进度（用于 single_he 判定，独行是完整路线而非残缺路线）。记忆写入 soloMemories 落盘。 */
 export function advanceSolo(s: RelationshipState, memory?: string): RelationshipState {
-  const id = s.lockedLeadId ?? "solo";
-  const next = memory ? adjustRelation(s, id, { memory }) : s;
-  return { ...next, soloProgress: next.soloProgress + 1 };
+  return {
+    ...s,
+    soloProgress: s.soloProgress + 1,
+    soloMemories: memory ? uniq(s.soloMemories ?? [], [memory]) : (s.soloMemories ?? []),
+  };
 }
 
 export interface EndingResult {
@@ -199,7 +203,7 @@ export function validateRelationshipState(input: unknown): { ok: boolean; state:
   const locked = typeof v.lockedLeadId === "string" && getLead(v.lockedLeadId) ? v.lockedLeadId : null;
   return {
     ok: true,
-    state: { schemaVersion: 1, leads, lockedLeadId: locked, flags: strArr(v.flags), soloProgress: Math.max(0, num(v.soloProgress)), endingId, endingLocked: v.endingLocked === true },
+    state: { schemaVersion: 1, leads, lockedLeadId: locked, flags: strArr(v.flags), soloProgress: Math.max(0, num(v.soloProgress)), soloMemories: strArr(v.soloMemories), endingId, endingLocked: v.endingLocked === true },
     reason: "有效",
   };
 }

@@ -401,7 +401,7 @@ export default function V3Playtest() {
                   <div className="v3-chips">
                     {p.choices.map((c) => (
                       <button key={c.id} onClick={() => {
-                        const r = explorePlace(free, i, c.id);
+                        const r = explorePlace(free, i, c.id, unlock);
                         applyFree(r);
                         if (r.ok && r.choice) notify(`✓ ${p.name} · ${r.choice.outcome}`);
                       }}>{c.text}<small>{c.preview}</small></button>

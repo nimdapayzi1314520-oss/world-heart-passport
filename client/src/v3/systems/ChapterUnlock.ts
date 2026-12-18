@@ -86,6 +86,11 @@ export function mainEventId(day: number, leadId: string, type: string): string {
   return `nine_day${day}_${leadId}_${type.toLowerCase()}`;
 }
 
+/** 是否已完成与该角色的初遇（M）主线。支线/偶遇/约会都以此为登场门槛。 */
+export function hasMetLead(unlock: UnlockState, leadId: string): boolean {
+  return unlock.completedMain.some((id) => /^nine_day\d+_/.test(id) && id.endsWith(`_${leadId}_m`));
+}
+
 /**
  * 生成 30 天章节定义。
  * - Day1-20：主线条件来自历史 TIMELINE_PAIRS，并附加替代解锁路径（支线/印章/探索/隐藏事件/独行挑战）。
