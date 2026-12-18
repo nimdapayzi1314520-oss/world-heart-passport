@@ -1,0 +1,772 @@
+{
+  "babylon": "9.22.2",
+  "engine": "NullEngine",
+  "tests": {
+    "day2": {
+      "lh_in_left_handed": {
+        "meshes": 51,
+        "materials": 50,
+        "triangles": 21608,
+        "bbox": {
+          "min": [
+            -16,
+            -1,
+            -7
+          ],
+          "max": [
+            6.07,
+            9,
+            9
+          ]
+        },
+        "anchorCheck": {
+          "ANCHOR_spawn": {
+            "expected": [
+              0,
+              -4.1
+            ],
+            "got": [
+              0,
+              -4.1
+            ],
+            "match": true
+          },
+          "ANCHOR_studio_editing_desk": {
+            "expected": [
+              -2.7,
+              1.9
+            ],
+            "got": [
+              -2.7,
+              1.9
+            ],
+            "match": true
+          },
+          "ANCHOR_studio_schedule": {
+            "expected": [
+              1.7,
+              3.6
+            ],
+            "got": [
+              1.7,
+              3.6
+            ],
+            "match": true
+          },
+          "ANCHOR_studio_release_folder": {
+            "expected": [
+              3.35,
+              -0.5
+            ],
+            "got": [
+              3.35,
+              -0.5
+            ],
+            "match": true
+          },
+          "ANCHOR_davis_workstation": {
+            "expected": [
+              -2,
+              2.25
+            ],
+            "got": [
+              -2,
+              2.25
+            ],
+            "match": true
+          }
+        },
+        "allAnchorsMatch": true,
+        "colliders": [
+          {
+            "name": "COLLIDER_edit_desk",
+            "minX": -4.525,
+            "maxX": -0.8750000000000002,
+            "minZ": 2.575,
+            "maxZ": 3.825
+          },
+          {
+            "name": "COLLIDER_release_cabinet",
+            "minX": 4.005,
+            "maxX": 5.3549999999999995,
+            "minZ": -1.17,
+            "maxZ": 0.17000000000000004
+          }
+        ]
+      },
+      "rh_in_right_handed": {
+        "meshes": 51,
+        "materials": 50,
+        "triangles": 21608,
+        "bbox": {
+          "min": [
+            -16,
+            -1,
+            -7
+          ],
+          "max": [
+            6.07,
+            9,
+            9
+          ]
+        },
+        "anchorCheck": {
+          "ANCHOR_spawn": {
+            "expected": [
+              0,
+              -4.1
+            ],
+            "got": [
+              0,
+              -4.1
+            ],
+            "match": true
+          },
+          "ANCHOR_studio_editing_desk": {
+            "expected": [
+              -2.7,
+              1.9
+            ],
+            "got": [
+              -2.7,
+              1.9
+            ],
+            "match": true
+          },
+          "ANCHOR_studio_schedule": {
+            "expected": [
+              1.7,
+              3.6
+            ],
+            "got": [
+              1.7,
+              3.6
+            ],
+            "match": true
+          },
+          "ANCHOR_studio_release_folder": {
+            "expected": [
+              3.35,
+              -0.5
+            ],
+            "got": [
+              3.35,
+              -0.5
+            ],
+            "match": true
+          },
+          "ANCHOR_davis_workstation": {
+            "expected": [
+              -2,
+              2.25
+            ],
+            "got": [
+              -2,
+              2.25
+            ],
+            "match": true
+          }
+        },
+        "allAnchorsMatch": true,
+        "colliders": [
+          {
+            "name": "COLLIDER_edit_desk",
+            "minX": -4.525,
+            "maxX": -0.8750000000000002,
+            "minZ": 2.575,
+            "maxZ": 3.825
+          },
+          {
+            "name": "COLLIDER_release_cabinet",
+            "minX": 4.005,
+            "maxX": 5.3549999999999995,
+            "minZ": -1.17,
+            "maxZ": 0.17000000000000004
+          }
+        ]
+      },
+      "original_in_left_handed": {
+        "meshes": 466,
+        "materials": 50,
+        "triangles": 21608,
+        "bbox": {
+          "min": [
+            -6.07,
+            -1,
+            -7
+          ],
+          "max": [
+            16,
+            9,
+            9
+          ]
+        },
+        "anchorCheck": {
+          "ANCHOR_spawn": {
+            "expected": [
+              0,
+              -4.1
+            ],
+            "got": [
+              0,
+              -4.1
+            ],
+            "match": true
+          },
+          "ANCHOR_studio_editing_desk": {
+            "expected": [
+              -2.7,
+              1.9
+            ],
+            "got": [
+              2.7,
+              1.9
+            ],
+            "match": false
+          },
+          "ANCHOR_studio_schedule": {
+            "expected": [
+              1.7,
+              3.6
+            ],
+            "got": [
+              -1.7,
+              3.6
+            ],
+            "match": false
+          },
+          "ANCHOR_studio_release_folder": {
+            "expected": [
+              3.35,
+              -0.5
+            ],
+            "got": [
+              -3.35,
+              -0.5
+            ],
+            "match": false
+          },
+          "ANCHOR_davis_workstation": {
+            "expected": [
+              -2,
+              2.25
+            ],
+            "got": [
+              2,
+              2.25
+            ],
+            "match": false
+          }
+        },
+        "allAnchorsMatch": false,
+        "colliders": [
+          {
+            "name": "COLLIDER_edit_desk",
+            "minX": -4.525,
+            "maxX": -0.8750000000000002,
+            "minZ": 2.575,
+            "maxZ": 3.825
+          },
+          {
+            "name": "COLLIDER_release_cabinet",
+            "minX": 4.005,
+            "maxX": 5.3549999999999995,
+            "minZ": -1.17,
+            "maxZ": 0.17000000000000004
+          }
+        ]
+      },
+      "route_from_spawn_lh": {
+        "ANCHOR_spawn": {
+          "reachable": true,
+          "path_m": 0,
+          "anchor_inside_collider": false
+        },
+        "ANCHOR_studio_editing_desk": {
+          "reachable": true,
+          "path_m": 8.7,
+          "anchor_inside_collider": false
+        },
+        "ANCHOR_studio_schedule": {
+          "reachable": true,
+          "path_m": 9.4,
+          "anchor_inside_collider": false
+        },
+        "ANCHOR_studio_release_folder": {
+          "reachable": true,
+          "path_m": 7,
+          "anchor_inside_collider": false
+        },
+        "ANCHOR_davis_workstation": {
+          "reachable": true,
+          "path_m": 8.4,
+          "anchor_inside_collider": false
+        }
+      },
+      "collider_extras_lh": [
+        {
+          "name": "COLLIDER_edit_desk",
+          "minX": -4.525,
+          "maxX": -0.8750000000000002,
+          "minZ": 2.575,
+          "maxZ": 3.825
+        },
+        {
+          "name": "COLLIDER_release_cabinet",
+          "minX": 4.005,
+          "maxX": 5.3549999999999995,
+          "minZ": -1.17,
+          "maxZ": 0.17000000000000004
+        }
+      ]
+    },
+    "day3": {
+      "lh_in_left_handed": {
+        "meshes": 41,
+        "materials": 40,
+        "triangles": 16868,
+        "bbox": {
+          "min": [
+            -6.07,
+            -0.1,
+            -5.07
+          ],
+          "max": [
+            6.07,
+            3.62,
+            5.07
+          ]
+        },
+        "anchorCheck": {
+          "ANCHOR_spawn": {
+            "expected": [
+              0,
+              -4.1
+            ],
+            "got": [
+              0,
+              -4.1
+            ],
+            "match": true
+          },
+          "ANCHOR_screening_projection": {
+            "expected": [
+              0,
+              3.35
+            ],
+            "got": [
+              0,
+              3.35
+            ],
+            "match": true
+          },
+          "ANCHOR_screening_notes": {
+            "expected": [
+              0,
+              0.15
+            ],
+            "got": [
+              0,
+              0.15
+            ],
+            "match": true
+          },
+          "ANCHOR_screening_consent_file": {
+            "expected": [
+              3.95,
+              -2.2
+            ],
+            "got": [
+              3.95,
+              -2.2
+            ],
+            "match": true
+          }
+        },
+        "allAnchorsMatch": true,
+        "colliders": [
+          {
+            "name": "COLLIDER_stage",
+            "minX": -4.35,
+            "maxX": 4.35,
+            "minZ": 3.925,
+            "maxZ": 4.835
+          },
+          {
+            "name": "COLLIDER_seats_L1",
+            "minX": -3.715,
+            "maxX": -1.2449999999999999,
+            "minZ": -2.415,
+            "maxZ": -1.585
+          },
+          {
+            "name": "COLLIDER_seats_L2",
+            "minX": -3.715,
+            "maxX": -1.2449999999999999,
+            "minZ": -0.9849999999999999,
+            "maxZ": -0.15499999999999997
+          },
+          {
+            "name": "COLLIDER_seats_L3",
+            "minX": -3.715,
+            "maxX": -1.2449999999999999,
+            "minZ": 0.445,
+            "maxZ": 1.275
+          },
+          {
+            "name": "COLLIDER_seats_R1",
+            "minX": 1.2449999999999999,
+            "maxX": 3.715,
+            "minZ": -2.415,
+            "maxZ": -1.585
+          },
+          {
+            "name": "COLLIDER_seats_R2",
+            "minX": 1.2449999999999999,
+            "maxX": 3.715,
+            "minZ": -0.9849999999999999,
+            "maxZ": -0.15499999999999997
+          },
+          {
+            "name": "COLLIDER_seats_R3",
+            "minX": 1.2449999999999999,
+            "maxX": 3.715,
+            "minZ": 0.445,
+            "maxZ": 1.275
+          },
+          {
+            "name": "COLLIDER_consent_desk",
+            "minX": 4.475,
+            "maxX": 5.6850000000000005,
+            "minZ": -2.8000000000000003,
+            "maxZ": -1.6
+          }
+        ]
+      },
+      "rh_in_right_handed": {
+        "meshes": 41,
+        "materials": 40,
+        "triangles": 16868,
+        "bbox": {
+          "min": [
+            -6.07,
+            -0.1,
+            -5.07
+          ],
+          "max": [
+            6.07,
+            3.62,
+            5.07
+          ]
+        },
+        "anchorCheck": {
+          "ANCHOR_spawn": {
+            "expected": [
+              0,
+              -4.1
+            ],
+            "got": [
+              0,
+              -4.1
+            ],
+            "match": true
+          },
+          "ANCHOR_screening_projection": {
+            "expected": [
+              0,
+              3.35
+            ],
+            "got": [
+              0,
+              3.35
+            ],
+            "match": true
+          },
+          "ANCHOR_screening_notes": {
+            "expected": [
+              0,
+              0.15
+            ],
+            "got": [
+              0,
+              0.15
+            ],
+            "match": true
+          },
+          "ANCHOR_screening_consent_file": {
+            "expected": [
+              3.95,
+              -2.2
+            ],
+            "got": [
+              3.95,
+              -2.2
+            ],
+            "match": true
+          }
+        },
+        "allAnchorsMatch": true,
+        "colliders": [
+          {
+            "name": "COLLIDER_stage",
+            "minX": -4.35,
+            "maxX": 4.35,
+            "minZ": 3.925,
+            "maxZ": 4.835
+          },
+          {
+            "name": "COLLIDER_seats_L1",
+            "minX": -3.715,
+            "maxX": -1.2449999999999999,
+            "minZ": -2.415,
+            "maxZ": -1.585
+          },
+          {
+            "name": "COLLIDER_seats_L2",
+            "minX": -3.715,
+            "maxX": -1.2449999999999999,
+            "minZ": -0.9849999999999999,
+            "maxZ": -0.15499999999999997
+          },
+          {
+            "name": "COLLIDER_seats_L3",
+            "minX": -3.715,
+            "maxX": -1.2449999999999999,
+            "minZ": 0.445,
+            "maxZ": 1.275
+          },
+          {
+            "name": "COLLIDER_seats_R1",
+            "minX": 1.2449999999999999,
+            "maxX": 3.715,
+            "minZ": -2.415,
+            "maxZ": -1.585
+          },
+          {
+            "name": "COLLIDER_seats_R2",
+            "minX": 1.2449999999999999,
+            "maxX": 3.715,
+            "minZ": -0.9849999999999999,
+            "maxZ": -0.15499999999999997
+          },
+          {
+            "name": "COLLIDER_seats_R3",
+            "minX": 1.2449999999999999,
+            "maxX": 3.715,
+            "minZ": 0.445,
+            "maxZ": 1.275
+          },
+          {
+            "name": "COLLIDER_consent_desk",
+            "minX": 4.475,
+            "maxX": 5.6850000000000005,
+            "minZ": -2.8000000000000003,
+            "maxZ": -1.6
+          }
+        ]
+      },
+      "original_in_left_handed": {
+        "meshes": 551,
+        "materials": 40,
+        "triangles": 16868,
+        "bbox": {
+          "min": [
+            -6.07,
+            -0.1,
+            -5.07
+          ],
+          "max": [
+            6.07,
+            3.62,
+            5.07
+          ]
+        },
+        "anchorCheck": {
+          "ANCHOR_spawn": {
+            "expected": [
+              0,
+              -4.1
+            ],
+            "got": [
+              0,
+              -4.1
+            ],
+            "match": true
+          },
+          "ANCHOR_screening_projection": {
+            "expected": [
+              0,
+              3.35
+            ],
+            "got": [
+              0,
+              3.35
+            ],
+            "match": true
+          },
+          "ANCHOR_screening_notes": {
+            "expected": [
+              0,
+              0.15
+            ],
+            "got": [
+              0,
+              0.15
+            ],
+            "match": true
+          },
+          "ANCHOR_screening_consent_file": {
+            "expected": [
+              3.95,
+              -2.2
+            ],
+            "got": [
+              -3.95,
+              -2.2
+            ],
+            "match": false
+          }
+        },
+        "allAnchorsMatch": false,
+        "colliders": [
+          {
+            "name": "COLLIDER_stage",
+            "minX": -4.35,
+            "maxX": 4.35,
+            "minZ": 3.925,
+            "maxZ": 4.835
+          },
+          {
+            "name": "COLLIDER_seats_L1",
+            "minX": -3.715,
+            "maxX": -1.2449999999999999,
+            "minZ": -2.415,
+            "maxZ": -1.585
+          },
+          {
+            "name": "COLLIDER_seats_L2",
+            "minX": -3.715,
+            "maxX": -1.2449999999999999,
+            "minZ": -0.9849999999999999,
+            "maxZ": -0.15499999999999997
+          },
+          {
+            "name": "COLLIDER_seats_L3",
+            "minX": -3.715,
+            "maxX": -1.2449999999999999,
+            "minZ": 0.445,
+            "maxZ": 1.275
+          },
+          {
+            "name": "COLLIDER_seats_R1",
+            "minX": 1.2449999999999999,
+            "maxX": 3.715,
+            "minZ": -2.415,
+            "maxZ": -1.585
+          },
+          {
+            "name": "COLLIDER_seats_R2",
+            "minX": 1.2449999999999999,
+            "maxX": 3.715,
+            "minZ": -0.9849999999999999,
+            "maxZ": -0.15499999999999997
+          },
+          {
+            "name": "COLLIDER_seats_R3",
+            "minX": 1.2449999999999999,
+            "maxX": 3.715,
+            "minZ": 0.445,
+            "maxZ": 1.275
+          },
+          {
+            "name": "COLLIDER_consent_desk",
+            "minX": 4.475,
+            "maxX": 5.6850000000000005,
+            "minZ": -2.8000000000000003,
+            "maxZ": -1.6
+          }
+        ]
+      },
+      "route_from_spawn_lh": {
+        "ANCHOR_spawn": {
+          "reachable": true,
+          "path_m": 0,
+          "anchor_inside_collider": false
+        },
+        "ANCHOR_screening_projection": {
+          "reachable": true,
+          "path_m": 7.5,
+          "anchor_inside_collider": false
+        },
+        "ANCHOR_screening_notes": {
+          "reachable": true,
+          "path_m": 4.3,
+          "anchor_inside_collider": false
+        },
+        "ANCHOR_screening_consent_file": {
+          "reachable": true,
+          "path_m": 5.9,
+          "anchor_inside_collider": false
+        }
+      },
+      "collider_extras_lh": [
+        {
+          "name": "COLLIDER_stage",
+          "minX": -4.35,
+          "maxX": 4.35,
+          "minZ": 3.925,
+          "maxZ": 4.835
+        },
+        {
+          "name": "COLLIDER_seats_L1",
+          "minX": -3.715,
+          "maxX": -1.2449999999999999,
+          "minZ": -2.415,
+          "maxZ": -1.585
+        },
+        {
+          "name": "COLLIDER_seats_L2",
+          "minX": -3.715,
+          "maxX": -1.2449999999999999,
+          "minZ": -0.9849999999999999,
+          "maxZ": -0.15499999999999997
+        },
+        {
+          "name": "COLLIDER_seats_L3",
+          "minX": -3.715,
+          "maxX": -1.2449999999999999,
+          "minZ": 0.445,
+          "maxZ": 1.275
+        },
+        {
+          "name": "COLLIDER_seats_R1",
+          "minX": 1.2449999999999999,
+          "maxX": 3.715,
+          "minZ": -2.415,
+          "maxZ": -1.585
+        },
+        {
+          "name": "COLLIDER_seats_R2",
+          "minX": 1.2449999999999999,
+          "maxX": 3.715,
+          "minZ": -0.9849999999999999,
+          "maxZ": -0.15499999999999997
+        },
+        {
+          "name": "COLLIDER_seats_R3",
+          "minX": 1.2449999999999999,
+          "maxX": 3.715,
+          "minZ": 0.445,
+          "maxZ": 1.275
+        },
+        {
+          "name": "COLLIDER_consent_desk",
+          "minX": 4.475,
+          "maxX": 5.6850000000000005,
+          "minZ": -2.8000000000000003,
+          "maxZ": -1.6
+        }
+      ]
+    }
+  }
+}

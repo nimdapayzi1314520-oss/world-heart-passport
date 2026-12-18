@@ -1,0 +1,288 @@
+[
+  {
+    "file": "nyc_day2_brooklyn_studio.glb",
+    "sha256": "2f219fc2b46873d66cbab3919c92db202d2d446a929370bba7993db9c0fd575b",
+    "bytes": 2286868,
+    "triangles": 21608,
+    "textures": [
+      {
+        "name": "wood_floor",
+        "size": 27469
+      },
+      {
+        "name": "wall_studio",
+        "size": 83831
+      },
+      {
+        "name": "wood_desk",
+        "size": 18233
+      },
+      {
+        "name": "wall_teal",
+        "size": 84194
+      },
+      {
+        "name": "rug_teal",
+        "size": 266586
+      },
+      {
+        "name": "edit_screen_timeline",
+        "size": 25902
+      },
+      {
+        "name": "edit_screen_color",
+        "size": 24575
+      },
+      {
+        "name": "screening_notes",
+        "size": 35034
+      },
+      {
+        "name": "book_spines",
+        "size": 1624
+      },
+      {
+        "name": "folder_archive",
+        "size": 16338
+      },
+      {
+        "name": "whiteboard_schedule",
+        "size": 48185
+      },
+      {
+        "name": "poster_morning_city",
+        "size": 18910
+      },
+      {
+        "name": "corkboard",
+        "size": 234194
+      },
+      {
+        "name": "window_morning",
+        "size": 10702
+      },
+      {
+        "name": "folder_release",
+        "size": 15618
+      },
+      {
+        "name": "consent_paper",
+        "size": 21426
+      }
+    ],
+    "anchors": [
+      {
+        "name": "ANCHOR_spawn",
+        "id": "spawn",
+        "position": [
+          0,
+          0,
+          -4.1
+        ],
+        "title": "出生点"
+      },
+      {
+        "name": "ANCHOR_studio_editing_desk",
+        "id": "studio_editing_desk",
+        "position": [
+          -2.7,
+          0,
+          1.9
+        ],
+        "title": "剪辑工作台"
+      },
+      {
+        "name": "ANCHOR_studio_schedule",
+        "id": "studio_schedule",
+        "position": [
+          1.7,
+          0,
+          3.6
+        ],
+        "title": "排期白板"
+      },
+      {
+        "name": "ANCHOR_studio_release_folder",
+        "id": "studio_release_folder",
+        "position": [
+          3.35,
+          0,
+          -0.5
+        ],
+        "title": "授权工作夹"
+      }
+    ],
+    "colliders": [
+      {
+        "name": "COLLIDER_edit_desk",
+        "minX": -4.525,
+        "maxX": -0.875,
+        "minZ": 2.575,
+        "maxZ": 3.825
+      },
+      {
+        "name": "COLLIDER_release_cabinet",
+        "minX": 4.005,
+        "maxX": 5.355,
+        "minZ": -1.17,
+        "maxZ": 0.17
+      }
+    ],
+    "status": "FORMAL_CANDIDATE",
+    "notes": "Brooklyn documentary studio, morning, warm wood + teal; loft window on left wall. Coordinates identical to greybox (x right, z toward back wall, y up, metres); verify glTF->Babylon z-axis convention on import, anchor/collider extras authoritative."
+  },
+  {
+    "file": "nyc_day3_screening_room.glb",
+    "sha256": "c0098509612634e1f6f7cf1e6e460042e9a057119bbacae7926099b2996723d4",
+    "bytes": 1939336,
+    "triangles": 16868,
+    "textures": [
+      {
+        "name": "wood_dark_floor",
+        "size": 26591
+      },
+      {
+        "name": "wall_purple",
+        "size": 85611
+      },
+      {
+        "name": "wall_purple_dark",
+        "size": 85909
+      },
+      {
+        "name": "aisle_carpet",
+        "size": 233092
+      },
+      {
+        "name": "film_screen",
+        "size": 35742
+      },
+      {
+        "name": "wood_desk",
+        "size": 18233
+      },
+      {
+        "name": "screening_notes",
+        "size": 35034
+      },
+      {
+        "name": "poster_night_reel",
+        "size": 13049
+      },
+      {
+        "name": "consent_paper",
+        "size": 21426
+      },
+      {
+        "name": "poster_morning_city",
+        "size": 18910
+      },
+      {
+        "name": "exit_sign",
+        "size": 3191
+      }
+    ],
+    "anchors": [
+      {
+        "name": "ANCHOR_spawn",
+        "id": "spawn",
+        "position": [
+          0,
+          0,
+          -4.1
+        ],
+        "title": "出生点"
+      },
+      {
+        "name": "ANCHOR_screening_projection",
+        "id": "screening_projection",
+        "position": [
+          0,
+          0,
+          3.35
+        ],
+        "title": "放映幕前"
+      },
+      {
+        "name": "ANCHOR_screening_notes",
+        "id": "screening_notes",
+        "position": [
+          0,
+          0,
+          0.15
+        ],
+        "title": "试映座位与记录"
+      },
+      {
+        "name": "ANCHOR_screening_consent_file",
+        "id": "screening_consent_file",
+        "position": [
+          3.95,
+          0,
+          -2.2
+        ],
+        "title": "受访者授权文件"
+      }
+    ],
+    "colliders": [
+      {
+        "name": "COLLIDER_stage",
+        "minX": -4.35,
+        "maxX": 4.35,
+        "minZ": 3.925,
+        "maxZ": 4.835
+      },
+      {
+        "name": "COLLIDER_seats_L1",
+        "minX": -3.715,
+        "maxX": -1.245,
+        "minZ": -2.415,
+        "maxZ": -1.585
+      },
+      {
+        "name": "COLLIDER_seats_L2",
+        "minX": -3.715,
+        "maxX": -1.245,
+        "minZ": -0.985,
+        "maxZ": -0.155
+      },
+      {
+        "name": "COLLIDER_seats_L3",
+        "minX": -3.715,
+        "maxX": -1.245,
+        "minZ": 0.445,
+        "maxZ": 1.275
+      },
+      {
+        "name": "COLLIDER_seats_R1",
+        "minX": 1.245,
+        "maxX": 3.715,
+        "minZ": -2.415,
+        "maxZ": -1.585
+      },
+      {
+        "name": "COLLIDER_seats_R2",
+        "minX": 1.245,
+        "maxX": 3.715,
+        "minZ": -0.985,
+        "maxZ": -0.155
+      },
+      {
+        "name": "COLLIDER_seats_R3",
+        "minX": 1.245,
+        "maxX": 3.715,
+        "minZ": 0.445,
+        "maxZ": 1.275
+      },
+      {
+        "name": "COLLIDER_consent_desk",
+        "minX": 4.475,
+        "maxX": 5.685,
+        "minZ": -2.8,
+        "maxZ": -1.6
+      }
+    ],
+    "status": "FORMAL_CANDIDATE",
+    "notes": "Manhattan screening room, dark purple + amber; screen on back wall, translucent projector beam. Coordinates identical to greybox (x right, z toward back wall, y up, metres); verify glTF->Babylon z-axis convention on import, anchor/collider extras authoritative."
+  }
+]

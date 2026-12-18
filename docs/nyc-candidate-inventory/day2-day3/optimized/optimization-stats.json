@@ -1,0 +1,66 @@
+[
+  {
+    "file": "nyc_day2_brooklyn_studio.glb (original)",
+    "bytes": 2286868,
+    "sha256": "2f219fc2b46873d66cbab3919c92db202d2d446a929370bba7993db9c0fd575b",
+    "meshes": 465,
+    "materials": 50,
+    "nodes": 482,
+    "triangles": 21608,
+    "draw_calls_estimate": 465
+  },
+  {
+    "file": "nyc_day2_brooklyn_studio_rh.glb",
+    "bytes": 1902132,
+    "sha256": "3bee688362529c14878948c8c7f6242378b4ff18183924d00417ad395cf6f023",
+    "meshes": 50,
+    "materials": 50,
+    "nodes": 67,
+    "semantic_nodes": 17,
+    "triangles": 21608,
+    "draw_calls_estimate": 50
+  },
+  {
+    "file": "nyc_day2_brooklyn_studio_lh.glb",
+    "bytes": 1902236,
+    "sha256": "d8cdaa2434f253c65e9e369504dbaf842c035bfff5d51d4d95d8ad464f8f4f93",
+    "meshes": 50,
+    "materials": 50,
+    "nodes": 67,
+    "semantic_nodes": 17,
+    "triangles": 21608,
+    "draw_calls_estimate": 50
+  },
+  {
+    "file": "nyc_day3_screening_room.glb (original)",
+    "bytes": 1939336,
+    "sha256": "c0098509612634e1f6f7cf1e6e460042e9a057119bbacae7926099b2996723d4",
+    "meshes": 550,
+    "materials": 40,
+    "nodes": 571,
+    "triangles": 16868,
+    "draw_calls_estimate": 550
+  },
+  {
+    "file": "nyc_day3_screening_room_rh.glb",
+    "bytes": 1466768,
+    "sha256": "e7f71dec62a9d567af48bc7021c3c32a15fdb2ac7fcdf66e8feb0c853d793b84",
+    "meshes": 40,
+    "materials": 40,
+    "nodes": 61,
+    "semantic_nodes": 21,
+    "triangles": 16868,
+    "draw_calls_estimate": 40
+  },
+  {
+    "file": "nyc_day3_screening_room_lh.glb",
+    "bytes": 1466900,
+    "sha256": "ede44f6564393e82d47873603f08083049b4f331c8f06d66f4c2a52d1b851cb5",
+    "meshes": 40,
+    "materials": 40,
+    "nodes": 61,
+    "semantic_nodes": 21,
+    "triangles": 16868,
+    "draw_calls_estimate": 40
+  }
+]

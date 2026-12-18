@@ -1,0 +1,68 @@
+[
+  {
+    "name": "day2_desktop_lh",
+    "file": "nyc_day2_brooklyn_studio_lh.glb",
+    "view": "day2_normal",
+    "viewport": "1280x720",
+    "version": "9.22.2",
+    "meshes": 51,
+    "loadMs": 518,
+    "fps": 3,
+    "err": []
+  },
+  {
+    "name": "day2_board_lh",
+    "file": "nyc_day2_brooklyn_studio_lh.glb",
+    "view": "day2_board",
+    "viewport": "1280x720",
+    "version": "9.22.2",
+    "meshes": 51,
+    "loadMs": 453,
+    "fps": 4,
+    "err": []
+  },
+  {
+    "name": "day2_mobile_lh",
+    "file": "nyc_day2_brooklyn_studio_lh.glb",
+    "view": "day2_normal",
+    "viewport": "390x844",
+    "version": "9.22.2",
+    "meshes": 51,
+    "loadMs": 341,
+    "fps": 4,
+    "err": []
+  },
+  {
+    "name": "day3_desktop_lh",
+    "file": "nyc_day3_screening_room_lh.glb",
+    "view": "day3_normal",
+    "viewport": "1280x720",
+    "version": "9.22.2",
+    "meshes": 41,
+    "loadMs": 352,
+    "fps": 12,
+    "err": []
+  },
+  {
+    "name": "day3_mobile_lh",
+    "file": "nyc_day3_screening_room_lh.glb",
+    "view": "day3_normal",
+    "viewport": "390x844",
+    "version": "9.22.2",
+    "meshes": 41,
+    "loadMs": 277,
+    "fps": 4,
+    "err": []
+  },
+  {
+    "name": "day2_desktop_rh_ref",
+    "file": "nyc_day2_brooklyn_studio_rh.glb",
+    "view": "day2_normal",
+    "viewport": "1280x720",
+    "version": "9.22.2",
+    "meshes": 51,
+    "loadMs": 434,
+    "fps": 3,
+    "err": []
+  }
+]
