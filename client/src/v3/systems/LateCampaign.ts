@@ -12,7 +12,7 @@
 import { NINE_LEADS, SINGLE_ROUTE_LINES, getLead } from "../codex/NineLeads";
 import { ROUTE_DAYS } from "../codex/WorldAtlas";
 import {
-  addFlag, advanceSolo, adjustRelation, canLockRoute, chooseSingleRoute, finalizeEnding, lockRoute,
+  addFlag, advanceSolo, adjustRelation, canLockRoute, chooseSingleRoute, finalizeEnding, lockRequirementSummary, lockRoute,
   type RelationshipState,
 } from "./Relationship";
 
@@ -64,7 +64,7 @@ export function buildLateScenes(day: number, rel: RelationshipState): readonly L
       speaker: "世界心动护照", text: "九段联系在终端上依次亮起。锁线不是奖杯，而是你愿意与谁继续承担现实。",
       source: "restored",
       choices: [
-        ...NINE_LEADS.map((l) => ({ id: `lock_${l.id}`, text: `选择 ${l.name}`, preview: l.themes.D, kind: "lock_lead" as const, leadId: l.id })),
+        ...NINE_LEADS.map((l) => ({ id: `lock_${l.id}`, text: `选择 ${l.name}`, preview: `${l.themes.D}｜${lockRequirementSummary(rel, l.id)}`, kind: "lock_lead" as const, leadId: l.id })),
         { id: "lock_single", text: "不选择任何人", preview: "保留自己的旅行路线", kind: "lock_single" },
       ],
     }];

@@ -81,15 +81,38 @@ export function adjustRelation(s: RelationshipState, leadId: string, d: Relation
   return { ...s, leads: { ...s.leads, [leadId]: next } };
 }
 
-/** Day21 锁线：只有达到历史要求（A60/T55/S35、至少一枚正向核心旗标、边界 0）才能锁线。 */
+/**
+ * Day21 锁线门槛（gg 2026-12-18 拍板降低，取代历史 A60/T55）：
+ * 九人主线 M/C/B 全 positive 均为好感 16 / 信任 22，一次正式约会
+ * 好感 +9~10 / 信任 +8~10。门槛 24/28 使认真走主线 + 1 次约会即可
+ * 锁线并留余量（最差组合 25/30），主线 alone 或 distant 为主达不到。
+ * 正向旗标、边界 0 等其他条件不变。
+ */
+export const LOCK_AFFINITY_THRESHOLD = 24;
+export const LOCK_TRUST_THRESHOLD = 28;
+
+/** 锁线门槛与当前差距的界面文案（选择处明示，玩家知道还差多少、约会可补）。 */
+export function lockRequirementSummary(s: RelationshipState, leadId: string): string {
+  const lead = getLead(leadId);
+  if (!lead) return "角色不存在";
+  const r = s.leads[leadId] ?? emptyRelation();
+  const base = `好感 ${r.affinity}/${LOCK_AFFINITY_THRESHOLD} · 信任 ${r.trust}/${LOCK_TRUST_THRESHOLD}`;
+  const gaps: string[] = [];
+  if (r.affinity < LOCK_AFFINITY_THRESHOLD) gaps.push(`好感还差 ${LOCK_AFFINITY_THRESHOLD - r.affinity}`);
+  if (r.trust < LOCK_TRUST_THRESHOLD) gaps.push(`信任还差 ${LOCK_TRUST_THRESHOLD - r.trust}`);
+  if (!lead.keyFlags.positive.some((f) => r.positiveFlags.includes(f))) gaps.push("缺少正向核心旗标（主线主动靠近可得）");
+  if (r.boundaryBrokenCount > 0) gaps.push("存在越界记录");
+  return gaps.length === 0 ? `${base} · 已满足锁线条件` : `${base} · ${gaps.join("、")}，约会可提升好感与信任`;
+}
+
 export function canLockRoute(s: RelationshipState, leadId: string): { ok: boolean; reason: string } {
   const lead = getLead(leadId);
   if (!lead) return { ok: false, reason: "角色不存在" };
   if (s.lockedLeadId) return { ok: false, reason: "已经锁定路线" };
   const r = s.leads[leadId] ?? emptyRelation();
   const hasPositive = lead.keyFlags.positive.some((f) => r.positiveFlags.includes(f));
-  if (r.affinity < 60) return { ok: false, reason: `好感度 ${r.affinity} / 60，未达到锁线要求` };
-  if (r.trust < 55) return { ok: false, reason: `信任度 ${r.trust} / 55，未达到锁线要求` };
+  if (r.affinity < LOCK_AFFINITY_THRESHOLD) return { ok: false, reason: `好感度 ${r.affinity} / ${LOCK_AFFINITY_THRESHOLD}，还差 ${LOCK_AFFINITY_THRESHOLD - r.affinity}（约会可提升）` };
+  if (r.trust < LOCK_TRUST_THRESHOLD) return { ok: false, reason: `信任度 ${r.trust} / ${LOCK_TRUST_THRESHOLD}，还差 ${LOCK_TRUST_THRESHOLD - r.trust}（约会可提升）` };
   if (!hasPositive) return { ok: false, reason: "缺少至少一枚正向核心旗标" };
   if (r.boundaryBrokenCount > 0) return { ok: false, reason: "存在越界记录，不能锁线" };
   return { ok: true, reason: "满足锁线条件" };
