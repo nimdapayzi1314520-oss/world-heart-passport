@@ -15,7 +15,7 @@ import { buildDayScenes } from "../client/src/v3/systems/DayScene";
 /** 主线全 positive（16/22）+ 2 次 share 约会（+10/+8）→ 可锁线。 */
 function readyToLock(leadId: string): RelationshipState {
   let rel = initialRelationshipState();
-  for (let day = 1; day <= 20; day++) {
+  for (let day = 1; day <= 22; day++) {
     for (const scene of buildDayScenes(day)) {
       if (scene.leadId === leadId) rel = recordEarlyRelationship(rel, scene, 0);
     }
@@ -24,14 +24,14 @@ function readyToLock(leadId: string): RelationshipState {
   return rel;
 }
 
-/** Day21 锁线 → D clear → Day22–29 路线全 clear，停在 Day30 选择前。 */
-function lockedAtDay30(leadId: string): RelationshipState {
+/** Day23 锁线 → D clear → Day24–31 路线全 clear，停在 Day32 选择前。 */
+function lockedAtDay32(leadId: string): RelationshipState {
   let next = readyToLock(leadId);
-  const lockScene = buildLateScenes(21, next)[0];
+  const lockScene = buildLateScenes(23, next)[0];
   next = applyLateChoice(lockScene, lockScene.choices.find((c) => c.id === `lock_${leadId}`)!, next).rel;
-  const dScene = buildLateScenes(21, next)[0];
+  const dScene = buildLateScenes(23, next)[0];
   next = applyLateChoice(dScene, dScene.choices.find((c) => c.id === "clear")!, next).rel;
-  for (let day = 22; day <= 29; day++) {
+  for (let day = 24; day <= 31; day++) {
     const hub = buildLateScenes(day, next)[0];
     const detail = routeDetailScene(day, next, hub.choices[0])!;
     next = applyLateChoice(detail, detail.choices.find((c) => c.id === "clear")!, next).rel;
@@ -40,10 +40,10 @@ function lockedAtDay30(leadId: string): RelationshipState {
 }
 
 describe("锁线后改独行：好好告别 + 按独行完整度判定（gg 2026-12-18）", () => {
-  it("Day30 选项文案明示好好告别与独行完整度结算", () => {
-    const rel = lockedAtDay30("davis");
+  it("Day32 选项文案明示好好告别与独行完整度结算", () => {
+    const rel = lockedAtDay32("davis");
     const name = getLead("davis")!.name;
-    const self = buildLateScenes(30, rel)[0].choices.find((c) => c.kind === "final_self")!;
+    const self = buildLateScenes(32, rel)[0].choices.find((c) => c.kind === "final_self")!;
     expect(self.text).toBe(`与 ${name} 好好告别后独自返程`);
     expect(self.preview).toContain("当面好好告别");
     expect(self.preview).toContain("独行完整度");
@@ -51,10 +51,10 @@ describe("锁线后改独行：好好告别 + 按独行完整度判定（gg 2026
   });
 
   it("锁线 + final_self + 独行完整度低 → ne（非 single_he、非 BE），告别落盘", () => {
-    const rel = lockedAtDay30("davis");
+    const rel = lockedAtDay32("davis");
     const name = getLead("davis")!.name;
     expect(rel.soloProgress).toBe(0);
-    const finalScene = buildLateScenes(30, rel)[0];
+    const finalScene = buildLateScenes(32, rel)[0];
     const r = applyLateChoice(finalScene, finalScene.choices.find((c) => c.kind === "final_self")!, rel);
     expect(r.ok).toBe(true);
     expect(r.rel.soloProgress).toBe(1);
@@ -75,9 +75,9 @@ describe("锁线后改独行：好好告别 + 按独行完整度判定（gg 2026
   });
 
   it("锁线 + final_self + 独行完整度达到阈值 → single_he", () => {
-    let rel = lockedAtDay30("luca");
+    let rel = lockedAtDay32("luca");
     for (let i = 0; i < SINGLE_HE_PROGRESS_THRESHOLD - 1; i++) rel = advanceSolo(rel, `solo${i}`);
-    const finalScene = buildLateScenes(30, rel)[0];
+    const finalScene = buildLateScenes(32, rel)[0];
     const self = finalScene.choices.find((c) => c.kind === "final_self")!;
     expect(self.preview).toContain(`${SINGLE_HE_PROGRESS_THRESHOLD} / ${SINGLE_HE_PROGRESS_THRESHOLD}`);
     const r = applyLateChoice(finalScene, self, rel);
@@ -93,17 +93,17 @@ describe("锁线后改独行：好好告别 + 按独行完整度判定（gg 2026
     expect(resolveEnding(s).id).toBe("single_he");
   });
 
-  it("Day21 起独行线正常路径不回归：Day30 final_self → single_he", () => {
+  it("Day23 起独行线正常路径不回归：Day32 final_self → single_he", () => {
     let next = initialRelationshipState();
-    const lockScene = buildLateScenes(21, next)[0];
+    const lockScene = buildLateScenes(23, next)[0];
     next = applyLateChoice(lockScene, lockScene.choices.find((c) => c.id === "lock_single")!, next).rel;
-    for (let day = 22; day <= 29; day++) {
+    for (let day = 24; day <= 31; day++) {
       const hub = buildLateScenes(day, next)[0];
       const detail = routeDetailScene(day, next, hub.choices[0])!;
       next = applyLateChoice(detail, detail.choices[0], next).rel;
     }
     expect(next.soloProgress).toBe(9);
-    const finalScene = buildLateScenes(30, next)[0];
+    const finalScene = buildLateScenes(32, next)[0];
     const self = finalScene.choices.find((c) => c.kind === "final_self")!;
     expect(self.text).toBe("独自完成返程");
     const r = applyLateChoice(finalScene, self, next);

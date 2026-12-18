@@ -15,7 +15,7 @@ const DATE_LISTEN = { affinity: 9, trust: 10 };
 /** 用真实主线场景与关系写入，模拟某角色 M/C/B 三场同一质量选择。 */
 function mainline(leadId: string, choiceIndex: number): RelationshipState {
   let rel = initialRelationshipState();
-  for (let day = 1; day <= 20; day++) {
+  for (let day = 1; day <= 22; day++) {
     for (const scene of buildDayScenes(day)) {
       if (scene.leadId === leadId) rel = recordEarlyRelationship(rel, scene, choiceIndex);
     }
@@ -73,7 +73,7 @@ describe("锁线门槛（gg 2026-12-18 降低：好感 24 / 信任 28）", () =>
     expect(summary).toContain("好感 16/24");
     expect(summary).toContain("信任 22/28");
     expect(summary).toContain("约会可提升");
-    const scene = buildLateScenes(21, rel)[0];
+    const scene = buildLateScenes(23, rel)[0];
     const davisChoice = scene.choices.find((c) => c.id === "lock_davis")!;
     expect(davisChoice.preview).toContain("好感 16/24");
     expect(davisChoice.preview).toContain("信任 22/28");

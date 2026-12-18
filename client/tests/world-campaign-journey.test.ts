@@ -14,9 +14,9 @@ describe("nine-lead campaign progression", () => {
     expect(r.place?.name).toBe("滨海花园空中步道");
     expect(r.state.stamps).toContain("新加坡 · 观察");
   });
-  it.each([...NINE_LEADS.map(l => l.id), "solo"])("completes thirty days for %s with save and reload", (target) => {
+  it.each([...NINE_LEADS.map(l => l.id), "solo"])("completes thirty-two days for %s with save and reload", (target) => {
     let data = initialGameData("旅人");
-    for (let day = 1; day <= 20; day++) {
+    for (let day = 1; day <= 22; day++) {
       for (const scene of buildDayScenes(day)) {
         const r = applyDayChoice(scene, 0, data.unlock, data.free);
         expect(r.ok).toBe(true);
@@ -49,14 +49,14 @@ describe("nine-lead campaign progression", () => {
     };
     select(target === "solo" ? "lock_single" : `lock_${target}`);
     if (target !== "solo") select("clear");
-    for (let day = 22; day <= 30; day++) {
+    for (let day = 24; day <= 32; day++) {
       const next = advanceStory(data);
       expect(next.ok, next.reason).toBe(true);
       data = { ...data, unlock: next.state, free: { ...data.free, day } };
       const restored = validateGameData(JSON.parse(JSON.stringify(data)));
       expect(restored.ok, restored.reason).toBe(true);
       data = restored.data;
-      if (day === 30) select(target === "solo" ? "final_self" : `commit_${target}`);
+      if (day === 32) select(target === "solo" ? "final_self" : `commit_${target}`);
       else { select(target === "solo" ? "route_single" : `route_${target}`); select(target === "solo" ? "record" : "clear"); }
     }
     expect(data.rel.endingId).toBe(target === "solo" ? "single_he" : "he");

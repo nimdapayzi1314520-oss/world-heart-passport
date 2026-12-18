@@ -163,14 +163,14 @@ describe("12 类支线玩法", () => {
 
 describe("V4.0 支线模板补完（节日 / 隐藏恋爱 / 特殊相遇）", () => {
   it("节日活动：按 Day 开放、消耗资金精力、真实写入纪念品与印章且不重复", () => {
-    const fr = { ...initialFreeRoamState(), day: 5, cityId: "rio" };
+    const fr = { ...initialFreeRoamState(), day: 6, cityId: "rio" };
     const r = runSideActivity("festival", fr, initialUnlockState());
     expect(r.ok).toBe(true);
     expect(r.freeRoam.funds).toBe(100);
     expect(r.freeRoam.energy).toBeLessThan(fr.energy);
     expect(r.freeRoam.souvenirs).toContain("里约街头色彩节 · 限定纪念");
     expect(r.freeRoam.stamps).toContain("里约热内卢 · 里约街头色彩节");
-    expect(r.unlock.completedSides).toContain("festival_day5");
+    expect(r.unlock.completedSides).toContain("festival_day6");
     expect(runSideActivity("festival", r.freeRoam, r.unlock).ok).toBe(false);
     expect(runSideActivity("festival", initialFreeRoamState(), initialUnlockState()).ok).toBe(false); // Day1 无节日
   });
@@ -188,7 +188,7 @@ describe("V4.0 支线模板补完（节日 / 隐藏恋爱 / 特殊相遇）", ()
     expect(r.rel.leads.davis.affinity).toBe(53);
     expect(r.rel.leads.davis.dates).toBe(1);
     expect(r.rel.leads.davis.memories.some((m) => m.includes("隐藏恋爱剧情"))).toBe(true);
-    expect(r.rel.leads.davis.positiveFlags).toContain("truth_over_comfort");
+    expect(r.rel.leads.davis.positiveFlags).toEqual(["truth_over_comfort", "honest_cut"]); // 隐藏剧情不补发第三枚旗标
     expect(r.unlock.hiddenEvents).toContain("hidden_romance_davis");
     expect(runSideActivity("hidden_romance", r.freeRoam, r.unlock, {}, r.rel).ok).toBe(false); // 已发生，不重复
   });

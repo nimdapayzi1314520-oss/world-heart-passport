@@ -6,7 +6,7 @@
  * 「待扩展」而不是假装完成。绝不把模板冒充已完成的系统。
  */
 
-import { DATE_SPOTS, exploreDataForCity } from "../codex/WorldAtlas";
+import { DATE_SPOTS, FINAL_DAY, exploreDataForCity } from "../codex/WorldAtlas";
 import { NINE_LEADS, getLead } from "../codex/NineLeads";
 import type { FreeRoamState } from "./FreeRoam";
 import { syncUnlock, type ActionResult } from "./FreeRoam";
@@ -35,7 +35,7 @@ export const SIDE_ACTIVITIES: readonly SideActivityDef[] = [
   { kind: "travel_challenge", title: "旅行挑战", description: "完成独行旅行挑战，作为多条件章节解锁的一条路径。", status: "playable", source: "new-design" },
   { kind: "social_event", title: "多人社交事件", description: "与多位男主/居民共同参与的社交事件，不进入排他关系。", status: "playable", source: "new-design" },
   { kind: "hidden_achievement", title: "隐藏成就与纪念品", description: "汇总已达成的隐藏成就与全部旅行纪念品。", status: "playable", source: "new-design" },
-  { kind: "post_game_free_roam", title: "通关后的自由探索", description: "Day 30 之后继续自由探索，不影响已判定结局。", status: "playable", source: "new-design" },
+  { kind: "post_game_free_roam", title: "通关后的自由探索", description: "Day 32 之后继续自由探索，不影响已判定结局。", status: "playable", source: "new-design" },
   { kind: "festival", title: "节日活动", description: "按旅程日期开放在地节日，消耗资金与精力换取限定纪念品与护照印章（V4.0 新设计）。", status: "playable", source: "new-design" },
   { kind: "hidden_romance", title: "隐藏恋爱剧情", description: "需要正向旗标、好感度与隐藏地点；满足条件后触发专属隐藏剧情（V4.0 新设计）。", status: "playable", source: "new-design" },
   { kind: "special_encounter", title: "特殊人物相遇事件", description: "探索达到 3 处后确定性遭遇未锁线男主，写入人物记忆（V4.0 新设计）。", status: "playable", source: "new-design" },
@@ -153,7 +153,7 @@ function runSideActivityCore(kind: SideActivityKind, freeRoam: FreeRoamState, un
       return { ok: true, freeRoam: pushLog(freeRoam, `○ 隐藏成就 ${freeRoam.achievements.length} 项 / 纪念品 ${freeRoam.souvenirs.length} 件`), unlock,
         message: `已达成隐藏成就 ${freeRoam.achievements.length} 项，收藏纪念品 ${freeRoam.souvenirs.length} 件` };
     case "post_game_free_roam": {
-      if (freeRoam.day < 30) return { ok: false, freeRoam, unlock, message: "通关后自由探索需到达 Day 30" };
+      if (freeRoam.day < FINAL_DAY) return { ok: false, freeRoam, unlock, message: `通关后自由探索需到达 Day ${FINAL_DAY}` };
       return { ok: true, freeRoam: pushLog(freeRoam, "○ 通关后自由探索：继续按自己的节奏行走，结局判定不再改变"), unlock,
         message: "已进入通关后自由探索" };
     }
@@ -166,14 +166,18 @@ function runSideActivityCore(kind: SideActivityKind, freeRoam: FreeRoamState, un
 // V4.0：原 3 个模板补成真实可玩内容（全部 new-design，不冒充历史）
 // ---------------------------------------------------------------------------
 
-/** 节日日程：V4.0 新设计，按 Day 开放不同城市的在地节庆。日期随排期再定，本批只加城市校验。 */
+/**
+ * 节日日程：V4.0 新设计，按 32 天排期开放（城市校验保持）：
+ * 纽约冬夜市集 Day2（纽约段）、里约 Day6、首尔 Day10、巴塞罗那 Day16、
+ * 新加坡夜灯 Day22、护照终章夜 Day32（新加坡）。
+ */
 export const FESTIVALS: Readonly<Record<number, { name: string; city: string; cityId: string; note: string }>> = {
-  5: { name: "里约街头色彩节", city: "里约热内卢", cityId: "rio", note: "彩色石阶被雨水洗亮，鼓点从坡道另一侧传来。" },
+  2: { name: "纽约冬夜市集", city: "纽约", cityId: "new_york", note: "热饮摊在街角冒着白气，陌生人共用一张长桌。" },
+  6: { name: "里约街头色彩节", city: "里约热内卢", cityId: "rio", note: "彩色石阶被雨水洗亮，鼓点从坡道另一侧传来。" },
   10: { name: "首尔汉江灯光节", city: "首尔", cityId: "seoul", note: "河岸灯串沿着步道亮起，便利店露台上有人分食夜宵。" },
-  15: { name: "巴塞罗那秋夜剧场节", city: "巴塞罗那", cityId: "barcelona", note: "旧城广场的露天舞台没有检票口，谁都可以停下。" },
-  20: { name: "新加坡夜灯转运节", city: "新加坡", cityId: "singapore_city", note: "终点与起点在同一座城市相遇，灯把每个人的影子拉长。" },
-  25: { name: "纽约冬夜市集", city: "纽约", cityId: "new_york", note: "热饮摊在街角冒着白气，陌生人共用一张长桌。" },
-  30: { name: "护照终章夜", city: "新加坡", cityId: "singapore_city", note: "所有印章汇成最后一页，节日为你一个人亮灯。" },
+  16: { name: "巴塞罗那秋夜剧场节", city: "巴塞罗那", cityId: "barcelona", note: "旧城广场的露天舞台没有检票口，谁都可以停下。" },
+  22: { name: "新加坡夜灯转运节", city: "新加坡", cityId: "singapore_city", note: "终点与起点在同一座城市相遇，灯把每个人的影子拉长。" },
+  32: { name: "护照终章夜", city: "新加坡", cityId: "singapore_city", note: "所有印章汇成最后一页，节日为你一个人亮灯。" },
 };
 
 function runFestival(free: FreeRoamState, unlock: UnlockState, rel: RelationshipState): SideResult {
@@ -211,9 +215,10 @@ function runHiddenRomance(free: FreeRoamState, unlock: UnlockState, rel: Relatio
   if (free.hiddenPlaces.length === 0) return { ok: false, freeRoam: free, unlock, rel, message: "尚未发现隐藏地点，无法触发隐藏剧情" };
   if (r.affinity < 40) return { ok: false, freeRoam: free, unlock, rel, message: `好感度 ${r.affinity} / 40，不足以触发隐藏剧情` };
   if (r.positiveFlags.length < 2) return { ok: false, freeRoam: free, unlock, rel, message: `正向旗标 ${r.positiveFlags.length} / 2，不足` };
+  // 隐藏剧情不补发正向核心旗标（守不补发原则）：旗标只能由主线认真回应获得。
   const nextRel = adjustRelation(rel, id, {
     affinity: 8, trust: 6, date: true, memory,
-    positiveFlag: lead.routeTheme, pivotalChoice: "hidden_romance_triggered",
+    pivotalChoice: "hidden_romance_triggered",
   });
   const nextFree = pushLog({ ...free, souvenirs: free.souvenirs.includes(`${lead.localizedName} · 未公开的一页`)
     ? free.souvenirs : [...free.souvenirs, `${lead.localizedName} · 未公开的一页`] },

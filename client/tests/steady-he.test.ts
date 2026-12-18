@@ -19,9 +19,10 @@ const DATE_LISTEN = { affinity: 9, trust: 10 };
 function mainline(leadId: string, choices: readonly number[]): RelationshipState {
   let rel = initialRelationshipState();
   let i = 0;
-  for (let day = 1; day <= 20; day++) {
+  for (let day = 1; day <= 22; day++) {
     for (const scene of buildDayScenes(day)) {
-      if (scene.leadId === leadId) rel = recordEarlyRelationship(rel, scene, choices[i++]);
+      // 只模拟 M/C/B 数值场；T/R 零数值场不占选择序列。
+      if (scene.leadId === leadId && scene.numeric) rel = recordEarlyRelationship(rel, scene, choices[i++]);
     }
   }
   expect(i).toBe(3);
@@ -34,7 +35,7 @@ function date(rel: RelationshipState, leadId: string, gain: typeof DATE_SHARE, t
   return next;
 }
 
-/** Day21 锁线 → D 事件 → Day22–29 路线 → Day30 共同继续，全部走真实场景函数。 */
+/** Day23 锁线 → D 事件 → Day24–31 路线 → Day32 共同继续，全部走真实场景函数。 */
 function playLate(
   rel: RelationshipState,
   leadId: string,
@@ -42,18 +43,18 @@ function playLate(
   routeChoices: Readonly<Record<number, "clear" | "pause">>,
 ): RelationshipState {
   let next = rel;
-  const lockScene = buildLateScenes(21, next)[0];
+  const lockScene = buildLateScenes(23, next)[0];
   const lockResult = applyLateChoice(lockScene, lockScene.choices.find((c) => c.id === `lock_${leadId}`)!, next);
   expect(lockResult.ok).toBe(true);
   next = lockResult.rel;
-  const dScene = buildLateScenes(21, next)[0];
+  const dScene = buildLateScenes(23, next)[0];
   next = applyLateChoice(dScene, dScene.choices.find((c) => c.id === dChoice)!, next).rel;
-  for (let day = 22; day <= 29; day++) {
+  for (let day = 24; day <= 31; day++) {
     const hub = buildLateScenes(day, next)[0];
     const detail = routeDetailScene(day, next, hub.choices[0])!;
     next = applyLateChoice(detail, detail.choices.find((c) => c.id === (routeChoices[day] ?? "clear"))!, next).rel;
   }
-  const finalScene = buildLateScenes(30, next)[0];
+  const finalScene = buildLateScenes(32, next)[0];
   next = applyLateChoice(finalScene, finalScene.choices.find((c) => c.kind === "final_commit")!, next).rel;
   return next;
 }
@@ -82,7 +83,7 @@ describe("稳妥选择也能拿好结局（gg 2026-12-18）", () => {
   it("全 steady 主线 + 2 次约会 + D steady + 路线 7 clear/1 pause → HE（51/63）", () => {
     let rel = date(mainline("mikkel", [1, 1, 1]), "mikkel", DATE_SHARE, 2);
     expect(canLockRoute(rel, "mikkel").ok).toBe(true);
-    rel = playLate(rel, "mikkel", "steady", { 22: "pause" });
+    rel = playLate(rel, "mikkel", "steady", { 24: "pause" });
     expect(rel.leads.mikkel.affinity).toBe(51);
     expect(rel.leads.mikkel.trust).toBe(63);
     expect(rel.endingId).toBe("he");
@@ -96,7 +97,7 @@ describe("稳妥选择也能拿好结局（gg 2026-12-18）", () => {
   });
 
   it("多次 steady 混合主线（steady/steady/positive）+ 2 次约会 + D steady + 路线 6 clear/2 pause → HE（50/63）", () => {
-    const rel = playLate(date(mainline("davis", [1, 1, 0]), "davis", DATE_SHARE, 2), "davis", "steady", { 22: "pause", 23: "pause" });
+    const rel = playLate(date(mainline("davis", [1, 1, 0]), "davis", DATE_SHARE, 2), "davis", "steady", { 24: "pause", 25: "pause" });
     expect(rel.leads.davis.affinity).toBe(50);
     expect(rel.leads.davis.trust).toBe(63);
     expect(rel.endingId).toBe("he");
@@ -122,10 +123,10 @@ describe("稳妥选择也能拿好结局（gg 2026-12-18）", () => {
   });
 
   it("路线 pause-到底达不到 HE（数值不足且排他暂缓，暂缓规则未改）", () => {
-    const pauseAll = Object.fromEntries([22, 23, 24, 25, 26, 27, 28, 29].map((d) => [d, "pause" as const]));
+    const pauseAll = Object.fromEntries([24, 25, 26, 27, 28, 29, 30, 31].map((d) => [d, "pause" as const]));
     const rel = playLate(date(mainline("davis", [0, 0, 0]), "davis", DATE_SHARE, 2), "davis", "clear", pauseAll);
     expect(rel.leads.davis.affinity).toBe(41);
-    expect(rel.flags).toContain("nine_route_day_27");
+    expect(rel.flags).toContain("nine_route_day_29");
     expect(rel.endingId).not.toBe("he");
     expect(rel.endingId).toBe("ne");
   });

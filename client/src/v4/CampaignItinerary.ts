@@ -1,4 +1,4 @@
-import { CITIES } from "../v3/codex/WorldAtlas";
+import { CITIES, EARLY_END_DAY, FINAL_DAY, LOCK_DAY, ROUTE_END_DAY, ROUTE_START_DAY, SINGAPORE_START_DAY } from "../v3/codex/WorldAtlas";
 import { getLead } from "../v3/codex/NineLeads";
 import { applyDayChoice, buildDayScenes } from "../v3/systems/DayScene";
 import { syncUnlock } from "../v3/systems/FreeRoam";
@@ -11,10 +11,10 @@ export interface StoryDestination { cityId: string; cityName: string; sceneId: s
 export function nextStoryDestination(data: GameData): StoryDestination | null {
   if (!data.intro.completed || data.rel.endingLocked) return null;
   const day = data.unlock.currentDay;
-  const early = day <= 20
+  const early = day <= EARLY_END_DAY
     ? buildDayScenes(day).find(scene => !data.unlock.completedMain.includes(scene.id))
     : undefined;
-  const late = day > 20 ? currentLateScene(data) : null;
+  const late = day > EARLY_END_DAY ? currentLateScene(data) : null;
   const sceneId = early?.id ?? late?.id;
   if (!sceneId) return null;
   // 远程事件（Day7 Davis 通话）不占行程：目的地就是玩家当前城市。
@@ -22,7 +22,13 @@ export function nextStoryDestination(data: GameData): StoryDestination | null {
     const city = CITIES.find(item => item.id === data.free.cityId);
     return city ? { cityId: city.id, cityName: city.nameZh, sceneId, remote: true } : null;
   }
-  const cityId = day >= 18 ? "singapore_city" : getLead(early?.leadId ?? "")?.cityId;
+  // 汇合段（Day20-22）与锁线日（Day23）在新加坡；路线段（Day24-31）回锁线
+  // 角色的城市（独行留新加坡）；结局 Day32 回新加坡最终门站。
+  const cityId = day >= SINGAPORE_START_DAY && day <= LOCK_DAY ? "singapore_city"
+    : day >= ROUTE_START_DAY && day <= ROUTE_END_DAY
+      ? (data.rel.lockedLeadId ? getLead(data.rel.lockedLeadId)?.cityId : "singapore_city")
+      : day === FINAL_DAY ? "singapore_city"
+      : getLead(early?.leadId ?? "")?.cityId;
   const city = CITIES.find(item => item.id === cityId);
   return city ? { cityId: city.id, cityName: city.nameZh, sceneId } : null;
 }
@@ -37,8 +43,14 @@ export function travelToNextStory(data: GameData) {
   const stamps = data.free.stamps.includes(stamp) ? data.free.stamps : [...data.free.stamps, stamp];
   const free = { ...data.free, cityId: destination.cityId, venueId: null, stamps,
     log: [...data.free.log.slice(-60), `主线行程抵达${destination.cityName}`] };
+  const day = data.unlock.currentDay;
+  const transition = day === ROUTE_START_DAY && data.rel.lockedLeadId
+    ? `回程航班落地${destination.cityName}，路线段从这里继续。`
+    : day === FINAL_DAY
+      ? "回到新加坡的最终门站，护照翻到最后一页。"
+      : `主线行程已抵达${destination.cityName}，护照记录了这次到访。`;
   return { ok: true, data: { ...data, free, unlock: syncUnlock(data.unlock, { stamps: [stamp], exploredCities: [destination.cityId] }) },
-    message: `主线行程已抵达${destination.cityName}，护照记录了这次到访。` };
+    message: transition };
 }
 
 export function chooseItineraryScene(data: GameData, sceneId: string, choice: number | string) {
@@ -47,7 +59,14 @@ export function chooseItineraryScene(data: GameData, sceneId: string, choice: nu
     return { ok: false, data, message: "请先完成当前的主线事件", lines: [] as readonly string[] };
   if (data.free.cityId !== destination.cityId)
     return { ok: false, data, message: `请先前往${destination.cityName}`, lines: [] as readonly string[] };
-  if (typeof choice === "string") return chooseLate(data, sceneId, choice);
+  if (typeof choice === "string") {
+    const result = chooseLate(data, sceneId, choice);
+    // 锁线时同步同行者：路线段的节日/偶遇/约会都以锁线角色为同行者。
+    if (result.ok && result.data.rel.lockedLeadId && result.data.free.activeLeadId !== result.data.rel.lockedLeadId) {
+      return { ...result, data: { ...result.data, free: { ...result.data.free, activeLeadId: result.data.rel.lockedLeadId } } };
+    }
+    return result;
+  }
   const scene = buildDayScenes(data.unlock.currentDay).find(item => item.id === sceneId);
   if (!scene) return { ok: false, data, message: "当前剧情不存在", lines: [] as readonly string[] };
   const result = applyDayChoice(scene, choice, data.unlock, data.free);

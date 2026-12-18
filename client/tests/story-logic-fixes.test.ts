@@ -79,9 +79,9 @@ describe("P-05 支线/偶遇的城市与初遇校验", () => {
   });
 
   it("节日不能异国参加；同行好感只给已初遇且在场的人", () => {
-    const day5ny = { ...initialFreeRoamState(), day: 5 }; // 里约节，人却在纽约
+    const day5ny = { ...initialFreeRoamState(), day: 6 }; // 里约节，人却在纽约
     expect(runSideActivity("festival", day5ny, met("luca")).ok).toBe(false);
-    const day5rioDavis = { ...initialFreeRoamState(), day: 5, cityId: "rio", activeLeadId: "davis" };
+    const day5rioDavis = { ...initialFreeRoamState(), day: 6, cityId: "rio", activeLeadId: "davis" };
     const r = runSideActivity("festival", day5rioDavis, met("davis", "luca"), {}, initialRelationshipState());
     expect(r.ok).toBe(true);
     expect(r.rel.leads.davis.affinity).toBe(0); // Davis 不在里约，不加分
@@ -103,7 +103,7 @@ describe("P-05 支线/偶遇的城市与初遇校验", () => {
 
 describe("Day7 Davis 远程通话脱离行程", () => {
   it("场景标记远程且地点不再写纽约", () => {
-    const scene = buildDayScenes(7)[0];
+    const scene = buildDayScenes(7).find((x) => x.leadId === "davis")!;
     expect(scene.remote).toBe(true);
     expect(scene.location).toBe("远程通话");
   });
@@ -113,7 +113,7 @@ describe("Day7 Davis 远程通话脱离行程", () => {
     const data = {
       ...base,
       intro: { ...base.intro, step: 5, completed: true },
-      unlock: { ...base.unlock, currentDay: 7 },
+      unlock: { ...base.unlock, currentDay: 7, completedMain: ["nine_day7_luca_c"] }, // 下午 Luca C 已完成，夜里 Davis 远程
       free: { ...base.free, day: 7, cityId: "rio" },
     };
     const dest = nextStoryDestination(data);
@@ -210,7 +210,7 @@ describe("P-09 界面数值与实际存储对齐", () => {
 
   it("独行记录只报告独行进度，不报 S/I", () => {
     const rel = chooseSingleRoute(initialRelationshipState());
-    const scene = routeDetailScene(22, rel, { id: "route_single", text: "", preview: "", kind: "route_single", day: 22 })!;
+    const scene = routeDetailScene(24, rel, { id: "route_single", text: "", preview: "", kind: "route_single", day: 24 })!;
     expect(scene.choices[0].preview).not.toMatch(/[SI]\+/);
     const r = applyLateChoice(scene, scene.choices[0], rel);
     expect(r.effectLines.join(" ")).not.toMatch(/[SI]\+/);

@@ -12,11 +12,14 @@
  */
 
 import { NINE_LEADS, getLead } from "../codex/NineLeads";
-import { TIMELINE_PAIRS } from "../codex/WorldAtlas";
+import {
+  B_PERIODS, CONVERGENCE_INTRO, SINGAPORE_START_DAY, SPECIAL_SCENES, TIMELINE_PAIRS,
+  type TimelineEventType,
+} from "../codex/WorldAtlas";
 import { mainEventId, withCompletedMain, type UnlockState } from "./ChapterUnlock";
 import type { FreeRoamState } from "./FreeRoam";
 
-export type EventType = "M" | "C" | "B";
+export type EventType = TimelineEventType;
 
 export interface DayChoice {
   text: string;
@@ -34,9 +37,11 @@ export interface DayScene {
   speaker: string;
   text: string;
   choices: readonly DayChoice[];
-  source: "restored";
+  source: "restored" | "new-design";
   /** 远程事件（如 Day7 Davis 通话）：不占行程，玩家留在当前城市即可完成。 */
   remote?: boolean;
+  /** false = 零数值零旗标零印章（Day3 T / Day20 R），只有选择与记忆差异。 */
+  numeric: boolean;
 }
 
 export const DAY_CHOICES: readonly DayChoice[] = [
@@ -46,28 +51,55 @@ export const DAY_CHOICES: readonly DayChoice[] = [
 ];
 
 function baseEffects(type: EventType): { A: number; T: number; C: number } {
+  // T/R 零数值场不走这里（applyDayChoice 提前分支）；保留兜底避免误发数值。
+  if (type === "T" || type === "R") return { A: 0, T: 0, C: 0 };
   if (type === "M") return { A: 6, T: 6, C: 4 };
   if (type === "C") return { A: 6, T: 8, C: 6 };
   return { A: 4, T: 8, C: 6 };
 }
 
-/** 生成某一天的全部核心场景（历史时间线）。 */
+/** T/R 两场专属选项（new-design）：有选择、有记忆差异，零数值零旗标零印章。 */
+const SPECIAL_CHOICES: Readonly<Record<string, readonly DayChoice[]>> = {
+  T: [
+    { text: "当面告诉他：下一站想去看看温哥华的山海", preview: "把启程说出口", quality: "positive" },
+    { text: "先听他说完素材的故事，再道别", preview: "稳妥告别", quality: "steady" },
+    { text: "只说一句再见，不解释接下来的行程", preview: "保留距离", quality: "distant" },
+  ],
+  R: [
+    { text: "走近他：这一格，我愿意当面补上", preview: "当面重逢", quality: "positive" },
+    { text: "先陪他把栈道走完，再慢慢说", preview: "稳妥重逢", quality: "steady" },
+    { text: "远远点头，今晚先不靠近", preview: "保留距离", quality: "distant" },
+  ],
+};
+
+/** 生成某一天的全部核心场景（32 天时间线）。 */
 export function buildDayScenes(day: number): readonly DayScene[] {
   const pairs = TIMELINE_PAIRS[day] ?? [];
-  return pairs.map(([leadId, type]) => {
+  return pairs.map(([leadId, type], index) => {
     const lead = getLead(leadId);
+    const special = SPECIAL_SCENES[`${day}:${leadId}:${type}`];
     // Day7 Davis B 的恢复文本是远程通话，不要求玩家身在纽约。
-    const remote = day === 7 && leadId === "davis" && type === "B";
+    const remote = special?.remote ?? (day === 7 && leadId === "davis" && type === "B");
+    const convergence = type === "B" && day >= SINGAPORE_START_DAY ? lead?.convergence : undefined;
+    // 汇合交代（new-design 前缀）：Day20 首场先共享交代，逐人再交代来新加坡的原因；
+    // 历史 B 主题文本逐字保留在前缀之后，不改动 restored themes。
+    const prefix = convergence
+      ? `${day === SINGAPORE_START_DAY && index === 0 ? `${CONVERGENCE_INTRO}\n` : ""}${convergence.reason}\n`
+      : "";
     return {
       id: mainEventId(day, leadId, type),
       day, leadId, type,
-      location: remote ? "远程通话" : day >= 18 ? "新加坡 · 转运节点" : `${lead?.country ?? ""} · ${lead?.city ?? ""}`,
-      period: type === "B" ? "夜晚" : "下午",
+      location: special?.location ?? (remote ? "远程通话"
+        : convergence ? convergence.venue
+        : day >= SINGAPORE_START_DAY ? "新加坡 · 汇合节点"
+        : `${lead?.country ?? ""} · ${lead?.city ?? ""}`),
+      period: special?.period ?? (type === "B" ? B_PERIODS[Math.min(index, B_PERIODS.length - 1)] : "下午"),
       speaker: lead?.name ?? leadId,
-      text: lead?.themes[type] ?? "",
-      choices: DAY_CHOICES,
-      source: "restored",
+      text: prefix + (special?.text ?? (type === "M" || type === "C" || type === "B" ? lead?.themes[type] ?? "" : "")),
+      choices: SPECIAL_CHOICES[type] ?? DAY_CHOICES,
+      source: special?.text ? "new-design" : "restored",
       ...(remote ? { remote: true } : {}),
+      numeric: special?.numeric ?? true,
     };
   });
 }
@@ -99,7 +131,10 @@ export function applyDayChoice(scene: DayScene, choiceIndex: number, unlock: Unl
   let nextUnlock = withCompletedMain(unlock, scene.id);
   const addAffinity = (v: number) => { affinity[scene.leadId] = (affinity[scene.leadId] ?? 0) + v; };
 
-  if (choice.quality === "distant") {
+  if (!scene.numeric) {
+    // Day3 T / Day20 R（new-design）：零数值零旗标零印章，只记录选择本身。
+    lines.push("完成过渡剧情", "好感 / 信任 / 旗标 / 印章均不变");
+  } else if (choice.quality === "distant") {
     addAffinity(-3);
     energy = Math.min(20, energy + 2);
     // 只报告实际落盘的数值：信任 -3（关系层）、精力 +2。S 无存储字段，不再宣称。
