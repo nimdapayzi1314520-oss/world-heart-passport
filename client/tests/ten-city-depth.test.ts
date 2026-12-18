@@ -16,7 +16,7 @@ import {
   enterVenue, initialFreeRoamState, talkToNpc, triggerRandomEvent, type FreeRoamState,
 } from "../client/src/v3/systems/FreeRoam";
 import { FESTIVALS, runSideActivity } from "../client/src/v3/systems/SideActivities";
-import { beginDate, chooseDate, dateSpotFor } from "../client/src/v3/systems/Dates";
+import { CONVERGENCE_DATE_SPOT, beginDate, chooseDate, dateSpotFor } from "../client/src/v3/systems/Dates";
 import { adjustRelation, initialRelationshipState } from "../client/src/v3/systems/Relationship";
 import { createNineRouteVenue, nineRouteVenueDefinition } from "../client/src/v4/NineRouteVenue";
 import { LEAD_FIGURE_PARAMS } from "../client/src/v4/LeadFigure";
@@ -167,6 +167,33 @@ describe("约会同日 token 统一（正式约会与副本不能同日各刷一
     expect(beginDate({ free: dungeon.freeRoam, unlock: dungeon.unlock, rel: dungeon.rel }, "davis", dateSpotFor("davis")!).ok).toBe(false);
     const legacy = { ...w, unlock: { ...w.unlock, completedSides: ["date_dungeon_day2_davis"] } };
     expect(beginDate(legacy, "davis", dateSpotFor("davis")!).ok).toBe(false);
+  });
+});
+
+describe("汇合段约会与通用支线每日上限", () => {
+  it("新加坡汇合 Day20–23 可约正式约会与副本，汇合外不可", () => {
+    const free = inCity("singapore_city", { day: 21 });
+    const unlock = { ...met("davis"), currentDay: 21 };
+    const rel = adjustRelation(initialRelationshipState(), "davis", { trust: 10 });
+    expect(beginDate({ free, unlock, rel }, "davis", CONVERGENCE_DATE_SPOT).ok).toBe(true);
+    const dungeon = runSideActivity("date_dungeon", free, unlock, { leadId: "davis" }, rel);
+    expect(dungeon.ok).toBe(true);
+    expect(dungeon.freeRoam.souvenirs.join()).toContain("海边夜间栈道");
+    const before = { ...unlock, currentDay: 19 };
+    expect(beginDate({ free: { ...free, day: 19 }, unlock: before, rel }, "davis", CONVERGENCE_DATE_SPOT).ok).toBe(false);
+  });
+
+  it("健身/兼职/美食每日各一次，防精力资金互刷", () => {
+    let free = inCity("tokyo", { day: 8 });
+    let unlock = { ...met("minato"), currentDay: 8 };
+    for (const kind of ["fitness", "part_time_job", "food_exploration"] as const) {
+      const first = runSideActivity(kind, free, unlock, {}, initialRelationshipState());
+      expect(first.ok, kind).toBe(true);
+      const second = runSideActivity(kind, first.freeRoam, first.unlock, {}, initialRelationshipState());
+      expect(second.ok, kind).toBe(false);
+      free = first.freeRoam; unlock = first.unlock;
+    }
+    expect(free.souvenirs.join()).toContain("东京在地小食");
   });
 });
 

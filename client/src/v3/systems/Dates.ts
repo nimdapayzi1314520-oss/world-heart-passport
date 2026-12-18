@@ -52,10 +52,17 @@ export function dateView(s: DateSession) {
   };
 }
 
+/** 新加坡汇合段（Day20–23 锁线前）九人都在同一座城市，可在汇合地点约会。 */
+export const CONVERGENCE_DATE_SPOT = "新加坡 · 海边夜间栈道";
+export function inConvergence(w: { free: FreeRoamState; unlock: UnlockState }): boolean {
+  return w.free.cityId === "singapore_city" && w.unlock.currentDay >= 20 && w.unlock.currentDay <= 23;
+}
+
 function unavailable(w: DateWorld, leadId: string, spot: string): string | null {
-  if (!getLead(leadId) || !DATE_SPOTS[leadId]?.includes(spot)) return "没有这场约会";
+  const convergence = inConvergence(w);
+  if (!getLead(leadId) || !(DATE_SPOTS[leadId]?.includes(spot) || (convergence && spot === CONVERGENCE_DATE_SPOT))) return "没有这场约会";
   if (w.rel.endingLocked || w.rel.flags.includes("single_route") || (w.rel.lockedLeadId && w.rel.lockedLeadId !== leadId)) return "当前路线不接受这场约会";
-  if (!CITIES.some(c => c.id === w.free.cityId && c.characterIds.includes(leadId))) return "先前往对方所在的城市";
+  if (!convergence && !CITIES.some(c => c.id === w.free.cityId && c.characterIds.includes(leadId))) return "先前往对方所在的城市";
   if (!hasMetLead(w.unlock, leadId)) return "先完成与他的初遇剧情";
   if (hasDatedToday(w.unlock.completedSides, w.unlock.currentDay, leadId)) return "今天已经和他约过会了";
   if (w.free.energy < 2) return "至少需要 2 点精力";

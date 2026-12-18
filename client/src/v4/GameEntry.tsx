@@ -22,7 +22,7 @@ import {
 import { NINE_LEADS } from "../v3/codex/NineLeads";
 import { getLore } from "../v3/codex/CharacterLore";
 import {
-  CITIES, DAY_COUNT, EARLY_END_DAY, EXPLORE_DATA, exploreDataForCity, unlockTravelCities, TIMES_OF_DAY,
+  CITIES, DATE_SPOTS, DAY_COUNT, EARLY_END_DAY, exploreDataForCity, unlockTravelCities, TIMES_OF_DAY,
 } from "../v3/codex/WorldAtlas";
 import { npcsForCity, venueById, venuesForCity } from "../v3/codex/CityDepth";
 import { CHAPTERS, evaluateChapter } from "../v3/systems/ChapterUnlock";
@@ -35,7 +35,7 @@ import { PLAYABLE_COUNT, SIDE_ACTIVITIES, TEMPLATE_COUNT, runSideActivity, type 
 import { type LateScene } from "../v3/systems/LateCampaign";
 import { advanceStory, currentLateScene, lateDayDone } from "./StoryFlow";
 import { chooseItineraryScene, nextStoryDestination, travelToNextStory } from "./CampaignItinerary";
-import { beginDate, chooseDate, dateSpotFor, dateView, type DateSession } from "../v3/systems/Dates";
+import { CONVERGENCE_DATE_SPOT, beginDate, chooseDate, dateView, inConvergence, type DateSession } from "../v3/systems/Dates";
 import { phoneContact, replyToContact } from "./PhoneChat";
 import { exploreWorldPoint, worldVenueKey } from "./WorldExploreBridge";
 import { resolveEnding } from "../v3/systems/Relationship";
@@ -204,8 +204,8 @@ export default function GameEntry() {
     notify(`${r.ok ? "✓" : "✗"} ${r.reason}`);
   }, [data, notify]);
 
-  const applySide = useCallback((kind: SideActivityKind) => {
-    const r = runSideActivity(kind, data.free, data.unlock, { leadId: data.free.activeLeadId ?? "davis" }, data.rel);
+  const applySide = useCallback((kind: SideActivityKind, payload: Record<string, unknown> = {}) => {
+    const r = runSideActivity(kind, data.free, data.unlock, { leadId: data.free.activeLeadId ?? "davis", ...payload }, data.rel);
     setData({ ...data, free: r.freeRoam, unlock: r.unlock, rel: r.rel });
     notify(`${r.ok ? "✓" : "○"} ${r.message}`);
   }, [data, notify]);
@@ -231,9 +231,7 @@ export default function GameEntry() {
   const unlockedCityIds = useMemo(() =>
     unlockTravelCities(data.unlock.currentDay, [...data.free.stamps, ...data.unlock.stamps], data.unlock.exploredCities),
     [data.unlock.currentDay, data.free.stamps, data.unlock.stamps, data.unlock.exploredCities]);
-  const beginLeadDate = (leadId: string) => {
-    const spot = dateSpotFor(leadId);
-    if (!spot) { notify("该地点尚未开放约会"); return; }
+  const beginLeadDate = (leadId: string, spot: string) => {
     const r = beginDate(data, leadId, spot);
     setDateSession(r.session); notify(r.message);
   };
@@ -472,7 +470,7 @@ export default function GameEntry() {
   const destination = nextStoryDestination(data);
   const activeLateScene = currentLateScene(data);
   const lateScenes = activeLateScene ? [activeLateScene] : [];
-  const currentExplore = exploreDataForCity(data.free.cityId) ?? EXPLORE_DATA.davis;
+  const currentExplore = exploreDataForCity(data.free.cityId);
   const ending = resolveEnding(data.rel);
   const intro = introStepContent(Math.min(data.intro.step, INTRO_STEP_COUNT - 1), data);
 
@@ -568,10 +566,11 @@ export default function GameEntry() {
                 </button>
               ))}
             </div>
-            {worldVenueKey(data.free.cityId) && <div className="v4-actions"><button className="primary" onClick={() => setScreen("world")}>进入当前城市的 3D 探索</button></div>}
+            {worldVenueKey(data.free.cityId) && <div className="v4-actions"><button className="primary" onClick={() => setScreen("world")}>进入当前城市的 3D 探索（开发缩景）</button></div>}
             {!worldVenueKey(data.free.cityId) && <p className="v4-hint">当前城市的三维探索场景还在制作，可先使用下方地点互动。</p>}
-            <h3 className="v4-sub">历史探索地点 · {currentExplore.country} · {currentExplore.city} <SourceTag tag="restored" show={settings.showSource} /></h3>
-            {currentExplore.places.map((p, i) => (
+            <h3 className="v4-sub">历史探索地点{currentExplore ? ` · ${currentExplore.country} · ${currentExplore.city}` : ""} <SourceTag tag="restored" show={settings.showSource} /></h3>
+            {!currentExplore && <p className="v4-hint">当前城市暂无探索地点数据。</p>}
+            {(currentExplore?.places ?? []).map((p, i) => (
               <article className="v4-place" key={i}>
                 <h3>{p.name} <small>{p.encounterId ? `可偶遇 ${p.encounterId}` : "在地生活"}</small></h3>
                 <p className="v4-hint">{p.opening} 纪念品：{p.keepsake}</p>
@@ -586,11 +585,27 @@ export default function GameEntry() {
             ))}
             <h3 className="v4-sub">支线玩法（{PLAYABLE_COUNT} 项可运行 / {TEMPLATE_COUNT} 项框架）</h3>
             <div className="v4-cards">
-              {SIDE_ACTIVITIES.map((a) => (
-                <button key={a.kind} className={a.status === "template" ? "tpl" : ""} onClick={() => applySide(a.kind)}>
-                  <strong>{a.title}</strong><small>{a.status === "template" ? "框架 · 内容待扩展" : "可实际运行"}</small><span>{a.description}</span>
-                </button>
-              ))}
+              {SIDE_ACTIVITIES.map((a) => {
+                // 约会副本/寻宝可选地点（此前 UI 恒为第 1 个，其余地点不可达）。
+                const choices = a.kind === "date_dungeon"
+                  ? (DATE_SPOTS[data.free.activeLeadId ?? "davis"] ?? []).map((spot, i) => ({ label: spot, payload: { placeIndex: i } }))
+                  : a.kind === "city_treasure"
+                    ? (currentExplore?.places ?? []).map((place, i) => ({ label: place.name, payload: { placeIndex: i } }))
+                    : null;
+                if (choices) return (
+                  <article key={a.kind} className="v4-place">
+                    <strong>{a.title}</strong><small>可实际运行 · 选择地点</small><span>{a.description}</span>
+                    <div className="v4-chips">{choices.map((c) => (
+                      <button key={c.label} onClick={() => applySide(a.kind, c.payload)}>{c.label}</button>
+                    ))}</div>
+                  </article>
+                );
+                return (
+                  <button key={a.kind} className={a.status === "template" ? "tpl" : ""} onClick={() => applySide(a.kind)}>
+                    <strong>{a.title}</strong><small>{a.status === "template" ? "框架 · 内容待扩展" : "可实际运行"}</small><span>{a.description}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         );
@@ -640,7 +655,9 @@ export default function GameEntry() {
                       return <div>
                         {contact.history.map((m, i) => <p key={i}>{m.sender === "lead" ? l.localizedName : "我"} · {m.text}</p>)}
                         {contact.choices.map(c => <button key={c.id} onClick={() => replyToLead(l.id, c.id)}>{c.text}</button>)}
-                        <button onClick={() => beginLeadDate(l.id)}>在当地邀请约会</button>
+                        {(inConvergence(data) ? [CONVERGENCE_DATE_SPOT] : (DATE_SPOTS[l.id] ?? [])).map((spot) => (
+                          <button key={spot} onClick={() => beginLeadDate(l.id, spot)}>邀请约会 · {spot}</button>
+                        ))}
                       </div>;
                     })()}
                     <p className="v4-hint">记忆：{r.memories.length ? r.memories.join(" · ") : "尚未建立"}</p>
