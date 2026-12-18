@@ -494,7 +494,7 @@ export default function GameEntry() {
             <h2>人物互动与纽约自由探索 <SourceTag tag="new-design" show={settings.showSource} /></h2>
             <p className="v4-hint">当前：{venueLabel(data.free)} · {timeLabel(data.free.timeOfDay)} · 精力 {data.free.energy} · 今日探索 {data.free.exploreCountByDay[data.free.day] ?? 0} / 2 次</p>
             <div className="v4-actions">
-              <button onClick={() => applyFree(advanceTime(data.free))}>推进时段</button>
+              <button disabled={data.free.timeOfDay === "night"} onClick={() => applyFree(advanceTime(data.free))}>推进时段</button>{data.free.timeOfDay === "night" && <span>请完成当天剧情后推进到下一天</span>}
               <button onClick={() => applyFree(restAtVenue(data.free))}>休息 +3 精力</button>
               <button onClick={() => applyFree(triggerRandomEvent(data.free))}>随机事件</button>
               <button onClick={() => applyFree(takePhoto(data.free, venueLabel(data.free)))}>拍照打卡</button>
@@ -579,7 +579,7 @@ export default function GameEntry() {
                 return (
                   <article className="v4-rel" key={l.id}>
                     <h3>{l.localizedName} <small>{l.englishName} · {l.city}</small></h3>
-                    <p className="v4-hint">{l.occupation} · 阶段 {r.stage} · 好感 {data.free.affinity[l.id] ?? 0} / 信任 {r.trust} · 约会 {r.dates}</p>
+                    <p className="v4-hint">{l.occupation} · 阶段 {r.stage} · 好感 {r.affinity} / 信任 {r.trust} · 约会 {r.dates}</p>
                     <div className="v4-bars">
                       <div><span>好感 {r.affinity}</span><i style={{ width: `${Math.min(100, r.affinity)}%` }} /></div>
                       <div><span>信任 {r.trust}</span><i style={{ width: `${Math.min(100, r.trust)}%` }} /></div>
