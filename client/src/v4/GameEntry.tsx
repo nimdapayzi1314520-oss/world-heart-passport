@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import "./v4.css";
 import {
   AUTOSAVE_KEY, BOOT_STEP_LABELS, SHOW_SOURCE_KEY, runBootChecks,
@@ -35,9 +35,12 @@ import { type LateScene } from "../v3/systems/LateCampaign";
 import { advanceStory, chooseLate, currentLateScene, recordEarlyRelationship } from "./StoryFlow";
 import { beginDate, chooseDate, dateView, type DateSession } from "../v3/systems/Dates";
 import { phoneContact, replyToContact } from "./PhoneChat";
+import { exploreWorldPoint, worldVenueKey } from "./WorldExploreBridge";
 import { resolveEnding } from "../v3/systems/Relationship";
 
-type Screen = "boot" | "menu" | "profile" | "game" | "slots" | "passport" | "settings" | "help" | "changelog" | "devpanel";
+const NineWorldTour = lazy(() => import("./NineWorldTour"));
+
+type Screen = "world" | "boot" | "menu" | "profile" | "game" | "slots" | "passport" | "settings" | "help" | "changelog" | "devpanel";
 type Panel = "story" | "interact" | "map" | "phone" | "passport" | "quest" | "relation" | "menu";
 
 const STORAGE: StorageLike | null = typeof window !== "undefined" ? window.localStorage : null;
@@ -91,7 +94,7 @@ export default function GameEntry() {
 
   // 任务 5 / 6：自动存档在每次真实状态变化后写入
   useEffect(() => {
-    if (screen !== "game" || !settings.autosave || !STORAGE) return;
+    if ((screen !== "game" && screen !== "world") || !settings.autosave || !STORAGE) return;
     const r = writeSlot(STORAGE, "autosave", data);
     if (r.ok) setSlots(listSlots(STORAGE));
   }, [data, screen, settings.autosave]);
@@ -427,6 +430,19 @@ export default function GameEntry() {
     );
   }
 
+  if (screen === "world") {
+    const venueKey = worldVenueKey(data.free.cityId);
+    if (!venueKey) return <ScreenShell title="城市探索" subtitle="当前城市的三维场景尚在制作" onBack={() => setScreen("game")}><p>你可以先在地图返回已经开放的城市。</p></ScreenShell>;
+    return <Suspense fallback={<div>正在加载城市…</div>}>
+      <NineWorldTour initialCity={venueKey} onExit={() => setScreen("game")}
+        onExplore={(key, index, choice) => {
+          const result = exploreWorldPoint(data, key, index, choice);
+          if (result.ok) { setData(result.data); setEffects([result.message, result.outcome]); }
+          return result.ok ? result.outcome : result.message;
+        }} />
+    </Suspense>;
+  }
+
   // ============================ 游戏主界面 ============================
   const objective = currentObjective(data);
   const weather = weatherFor(data.unlock.currentDay, data.free.cityId, data.free.timeOfDay);
@@ -520,6 +536,8 @@ export default function GameEntry() {
                 </button>
               ))}
             </div>
+            {worldVenueKey(data.free.cityId) && <div className="v4-actions"><button className="primary" onClick={() => setScreen("world")}>进入当前城市的 3D 探索</button></div>}
+            {!worldVenueKey(data.free.cityId) && <p className="v4-hint">当前城市的三维探索场景还在制作，可先使用下方地点互动。</p>}
             <h3 className="v4-sub">历史探索地点 · {currentExplore.country} · {currentExplore.city} <SourceTag tag="restored" show={settings.showSource} /></h3>
             {currentExplore.places.map((p, i) => (
               <article className="v4-place" key={i}>
