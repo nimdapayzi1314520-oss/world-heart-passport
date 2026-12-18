@@ -117,12 +117,31 @@ describe("Day 21–30 真实剧情场景", () => {
     expect(detail.text).toBe("确认排他而不占有彼此");
   });
 
-  it("Day30 最终章：共同继续 / 和平告别 / 独自返程三条真实选项", () => {
+  it("Day30 最终章：共同继续 / 就此别过 / 独自返程三条真实选项，文案明示后果", () => {
     const s = locked("davis");
     const final = buildLateScenes(30, s)[0];
     expect(final.id).toBe("nine_day30_final");
     expect(final.text).toContain("所有印章汇成最后一页");
     expect(final.choices.map((c) => c.kind)).toEqual(["final_commit", "final_part", "final_self"]);
+    const commit = final.choices.find((c) => c.kind === "final_commit")!;
+    const part = final.choices.find((c) => c.kind === "final_part")!;
+    const self = final.choices.find((c) => c.kind === "final_self")!;
+    expect(commit.text).toContain("共同继续");
+    expect(commit.preview).toContain("继续这段关系");
+    // gg 2026-12-18 拍板：final_part 仍判 BE，文案须在选择前明示就此分开、关系结束。
+    expect(part.text).toContain("就此别过");
+    expect(part.text).toContain("结束这段关系");
+    expect(part.text).not.toContain("和平告别");
+    expect(part.preview).toContain("两人分开");
+    expect(part.preview).toContain("不再共同继续");
+    expect(part.preview).toContain("离别结局（BE）");
+    expect(self.text).toContain("独自完成返程");
+    expect(self.preview).toContain("不进入共同继续");
+    const parted = applyLateChoice(final, part, s);
+    expect(parted.message).toContain("就此别过");
+    expect(parted.effectLines.join(" ")).toContain("两人分开");
+    expect(parted.rel.endingId).toBe("be");
+    expect(resolveEnding(parted.rel).description).toContain("主动选择就此别过");
     expect(ENDING_SCENE.text).toContain("护照完成结算");
   });
 });

@@ -156,7 +156,7 @@ export interface EndingResult {
 
 const ENDING_META: Record<EndingId, { name: string; description: string }> = {
   he: { name: "同行", description: "数值、核心正向旗标和边界都成立。结局由判定器给出，不写在剧情选项上。" },
-  be: { name: "离别", description: "关键负向旗标或越界记录压过了关系。" },
+  be: { name: "离别", description: "这段关系已经结束：可能是主动选择就此别过，也可能是关键负向旗标或越界记录压过了关系。" },
   ne: { name: "普通旅行结局", description: "旅程完成，关系停在尚未明确的位置。" },
   single_he: { name: "独行好结局", description: "不进入排他关系，也完整走完属于自己的旅程。" },
   memory_burn: { name: "记忆燃尽", description: "明确的 memory_burn 旗标触发的隐藏结局。" },
@@ -245,5 +245,5 @@ export function validateRelationshipState(input: unknown): { ok: boolean; state:
 
 export const RELATIONSHIP_SOURCE = {
   restored: ["结局优先级与五类结局 id", "三枚正向/负向核心旗标", "boundaryBrokenCount", "final_commit / final_part / final_self", "nine_day21_done / single_route"],
-  "new-design": ["信任度 trust", "关系阶段细化", "人物记忆", "约会计数", "独行好结局 5 段阈值", "锁线门槛的 trust 映射", "gg 2026-12-18 下调锁线/HE 门槛、steady 获得正向核心旗标"],
+  "new-design": ["信任度 trust", "关系阶段细化", "人物记忆", "约会计数", "独行好结局 5 段阈值", "锁线门槛的 trust 映射", "gg 2026-12-18 下调锁线/HE 门槛、steady 获得正向核心旗标、final_part 文案改明示就此别过（判定不变）"],
 } as const;

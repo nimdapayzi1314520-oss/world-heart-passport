@@ -7,6 +7,9 @@
  *   - day30Scenes.nine_day30_final / nine_day30_ending
  *   - routeLines[id][day-22] 与 singleLines[day-22]
  * 引导语与选项未新编；只有引擎状态映射是 V4.0 新设计。
+ * 例外（gg 2026-12-18 拍板）：Day30 final_part 判定不变（仍为 BE），但历史选项
+ * “和平告别”容易被误解为温暖告别，故选项标签、preview 与选择后提示改为
+ * 明示“就此别过、关系结束”；共同继续 / 独自返程的 preview 同步说清后果。
  */
 
 import { NINE_LEADS, SINGLE_ROUTE_LINES, getLead } from "../codex/NineLeads";
@@ -89,10 +92,10 @@ export function buildLateScenes(day: number, rel: RelationshipState): readonly L
       speaker: "世界心动护照", text: "所有印章汇成最后一页。你必须决定如何带着这段旅程回到现实。", source: "restored",
       choices: [
         ...(rel.lockedLeadId ? [
-          { id: `commit_${rel.lockedLeadId}`, text: `与 ${nameOf(rel.lockedLeadId)} 共同继续`, preview: "final_commit", kind: "final_commit" as const, leadId: rel.lockedLeadId },
-          { id: `part_${rel.lockedLeadId}`, text: `与 ${nameOf(rel.lockedLeadId)} 和平告别`, preview: "final_part", kind: "final_part" as const, leadId: rel.lockedLeadId },
+          { id: `commit_${rel.lockedLeadId}`, text: `与 ${nameOf(rel.lockedLeadId)} 共同继续`, preview: "继续这段关系，共同回到现实；具体结局仍按关系状态判定", kind: "final_commit" as const, leadId: rel.lockedLeadId },
+          { id: `part_${rel.lockedLeadId}`, text: `与 ${nameOf(rel.lockedLeadId)} 就此别过，结束这段关系`, preview: "两人分开，不再共同继续；进入离别结局（BE）", kind: "final_part" as const, leadId: rel.lockedLeadId },
         ] : []),
-        { id: "final_self", text: "独自完成返程", preview: "final_self", kind: "final_self" },
+        { id: "final_self", text: "独自完成返程", preview: "独自返程，不进入共同继续；按独行路线结算", kind: "final_self" },
       ],
     }];
   }
@@ -196,17 +199,17 @@ export function applyLateChoice(scene: LateScene, choice: LateChoice, rel: Relat
     case "final_commit": {
       const next = finalizeEnding(addFlag(rel, "final_commit"));
       const result = next.endingId;
-      return done(next, `与 ${nameOf(choice.leadId!)} 共同继续`, ["旗标 final_commit", `结局判定：${result}`], "nine_day30_ending");
+      return done(next, `与 ${nameOf(choice.leadId!)} 共同继续`, ["继续这段关系，共同回到现实", "旗标 final_commit", `结局判定：${result}`], "nine_day30_ending");
     }
     case "final_part": {
       const next = finalizeEnding(addFlag(rel, "final_part"));
-      return done(next, `与 ${nameOf(choice.leadId!)} 和平告别`, ["旗标 final_part（阻断 HE）", `结局判定：${next.endingId}`], "nine_day30_ending");
+      return done(next, `与 ${nameOf(choice.leadId!)} 就此别过，结束这段关系`, ["两人分开，不再共同继续", "旗标 final_part（阻断 HE）", `结局判定：${next.endingId}（离别）`], "nine_day30_ending");
     }
     case "final_self": {
       let next = addFlag(rel, "final_self");
       next = advanceSolo(next, "独自完成返程");
       next = finalizeEnding(next);
-      return done(next, "独自完成返程", ["旗标 final_self", `独行进度 ${next.soloProgress}`, `结局判定：${next.endingId}`], "nine_day30_ending");
+      return done(next, "独自完成返程", ["独自返程，不进入共同继续", "旗标 final_self", `独行进度 ${next.soloProgress}`, `结局判定：${next.endingId}`], "nine_day30_ending");
     }
   }
 }
