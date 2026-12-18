@@ -12,7 +12,7 @@
 import { NINE_LEADS, SINGLE_ROUTE_LINES, getLead } from "../codex/NineLeads";
 import { ROUTE_DAYS } from "../codex/WorldAtlas";
 import {
-  addFlag, advanceSolo, adjustRelation, canLockRoute, finalizeEnding, lockRoute,
+  addFlag, advanceSolo, adjustRelation, canLockRoute, chooseSingleRoute, finalizeEnding, lockRoute,
   type RelationshipState,
 } from "./Relationship";
 
@@ -107,8 +107,8 @@ export function routeDetailScene(day: number, rel: RelationshipState, choice: La
       id: `nine_day${day}_${choice.leadId}_route`, day, location: `新加坡 · ${title}`, period: "傍晚",
       speaker: nameOf(choice.leadId), text: getLead(choice.leadId)?.routeLines[day - 22] ?? "", source: "restored",
       choices: [
-        { id: "clear", text: "把问题说清楚，继续共同决定", preview: "关系推进", kind: "route_clear", leadId: choice.leadId, day },
-        { id: "pause", text: "请求暂停，但承诺稍后继续谈", preview: "尊重节奏", kind: "route_pause", leadId: choice.leadId, day },
+        { id: "clear", text: day === 27 ? "我明确同意我们建立排他关系" : "把问题说清楚，继续共同决定", preview: day === 27 ? "确认双方边界" : "关系推进", kind: "route_clear", leadId: choice.leadId, day },
+        { id: "pause", text: day === 27 ? "我暂不确认排他关系" : "请求暂停，但承诺稍后继续谈", preview: "尊重节奏", kind: "route_pause", leadId: choice.leadId, day },
       ],
     };
   }
@@ -165,7 +165,7 @@ export function applyLateChoice(scene: LateScene, choice: LateChoice, rel: Relat
       return done(next, `${nameOf(id)}：先确认彼此的步调，再一起出发`, ["T+5 / C+5", "完成 D 事件", "旗标 nine_day21_done"]);
     }
     case "lock_single": {
-      const next = advanceSolo(addFlag(rel, "single_route"), "独自保留旅行路线");
+      const next = advanceSolo(chooseSingleRoute(rel), "独自保留旅行路线");
       return done(next, "不选择任何人：保留自己的旅行路线", ["旗标 nine_day21_done / single_route", "独行进度 +1"]);
     }
     case "route_lead":
@@ -181,13 +181,13 @@ export function applyLateChoice(scene: LateScene, choice: LateChoice, rel: Relat
         next = adjustRelation(next, id, { pivotalChoice: "exclusivity_confirmed" });
         next = addFlag(next, "exclusivity_confirmed");
       }
-      return done(next, "把问题说清楚，继续共同决定", [`A+3 / T+${t} / C+3`, `旗标 nine_route_day_${scene.day}`, scene.day === 27 ? "排他确认已记录" : ""]);
+      return done(next, choice.text, [`A+3 / T+${t} / C+3`, `旗标 nine_route_day_${scene.day}`, scene.day === 27 ? "排他确认已记录" : ""]);
     }
     case "route_pause": {
       const id = choice.leadId!;
-      let next = adjustRelation(rel, id, { trust: 2, pivotalChoice: "exclusivity_paused" });
+      let next = adjustRelation(rel, id, { trust: 2, pivotalChoice: scene.day === 27 ? "exclusivity_paused" : `route_pause_${scene.day}` });
       next = addFlag(next, `nine_route_day_${scene.day}`);
-      return done(next, "请求暂停，但承诺稍后继续谈", [`T+2`, `旗标 nine_route_day_${scene.day}`, "exclusivity_paused（阻断 HE）"]);
+      return done(next, choice.text, ["T+2", `旗标 nine_route_day_${scene.day}`, ...(scene.day === 27 ? ["本日未记录排他同意"] : [])]);
     }
     case "route_single_record": {
       const next = advanceSolo(rel, `独行 · ${SINGLE_ROUTE_LINES[(scene.day ?? 22) - 22] ?? ""}`);

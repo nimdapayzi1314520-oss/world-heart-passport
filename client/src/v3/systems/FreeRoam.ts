@@ -10,7 +10,7 @@
  */
 
 import {
-  EXPLORE_DATA, NEW_YORK_NPCS, NEW_YORK_RANDOM_EVENTS, NEW_YORK_VENUES,
+  exploreDataForCity, NEW_YORK_NPCS, NEW_YORK_RANDOM_EVENTS, NEW_YORK_VENUES,
   TIMES_OF_DAY, type ExploreChoice, type ExplorePlace, type TimeOfDay, type Venue,
 } from "../codex/WorldAtlas";
 import type { UnlockState } from "./ChapterUnlock";
@@ -190,7 +190,8 @@ export function triggerRandomEvent(s: FreeRoamState): ActionResult {
  * 返回地点文本与结果文本，供 UI 实际呈现（不是静态截图/空按钮）。
  */
 export function explorePlace(s: FreeRoamState, placeIndex: number, choiceId: ExploreChoice["id"]): ActionResult & { place?: ExplorePlace; choice?: ExploreChoice } {
-  const data = EXPLORE_DATA[s.activeLeadId ?? "davis"] ?? EXPLORE_DATA.davis;
+  const data = exploreDataForCity(s.cityId);
+  if (!data) return fail(s, "当前城市没有探索地点");
   const used = s.exploreCountByDay[s.day] ?? 0;
   if (used >= MAX_EXPLORE_PER_DAY) return { ...fail(s, `今日自由探索已达上限 ${MAX_EXPLORE_PER_DAY} 次`), place: undefined, choice: undefined };
   const p = data.places[placeIndex];

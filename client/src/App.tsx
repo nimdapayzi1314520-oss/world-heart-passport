@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import GameCanvas from "./components/GameCanvas";
 import V3Playtest from "./v3/V3Playtest";
@@ -18,11 +19,13 @@ function mode(): string {
   return "entry";
 }
 
+const NineWorldTour = lazy(() => import("./v4/NineWorldTour"));
+
 function App() {
   const m = mode();
   return (
     <ErrorBoundary>
-      {m === "3d" ? <GameCanvas /> : m === "v3" ? <V3Playtest /> : <GameEntry />}
+      {m === "world" ? <Suspense fallback={<div>正在加载城市…</div>}><NineWorldTour /></Suspense> : m === "3d" ? <GameCanvas /> : m === "v3" ? <V3Playtest /> : <GameEntry />}
     </ErrorBoundary>
   );
 }
