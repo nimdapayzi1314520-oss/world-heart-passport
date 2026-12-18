@@ -1,4 +1,6 @@
-# nyc-art 审阅页 5 图补齐候选（CANDIDATE 新补）
+# nyc-art 审阅页 6 图补齐候选（CANDIDATE 新补）
+
+六张候选图（departure / harbor / midtown / lobby / room / study）已随 PR #5 放在本候选目录 `client/public/assets/dev-candidates/nyc-art/`。
 
 状态：全部 **CANDIDATE**。由现有纽约场景软件渲染截图裁切生成（去底部说明条、居中裁 16:9、放大至 1280×720），**不冒名替代原图**——原审阅页静帧为「新绘候选，非实机截图」，本批是场景截图顶替，画质为软件渲染纯色近似，不代表引擎画质。
 

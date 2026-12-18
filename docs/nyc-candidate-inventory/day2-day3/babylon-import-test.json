@@ -1,0 +1,452 @@
+{
+  "nyc_day2_brooklyn_studio.glb": {
+    "meshes": 466,
+    "transformNodes": 17,
+    "anchors": {
+      "ANCHOR_spawn": {
+        "pos": [
+          0,
+          0,
+          -4.1
+        ],
+        "extras": {
+          "id": "spawn",
+          "title": "出生点"
+        }
+      },
+      "ANCHOR_studio_editing_desk": {
+        "pos": [
+          -2.7,
+          0,
+          1.9
+        ],
+        "extras": {
+          "id": "studio_editing_desk",
+          "title": "剪辑工作台"
+        }
+      },
+      "ANCHOR_studio_schedule": {
+        "pos": [
+          1.7,
+          0,
+          3.6
+        ],
+        "extras": {
+          "id": "studio_schedule",
+          "title": "排期白板"
+        }
+      },
+      "ANCHOR_studio_release_folder": {
+        "pos": [
+          3.35,
+          0,
+          -0.5
+        ],
+        "extras": {
+          "id": "studio_release_folder",
+          "title": "授权工作夹"
+        }
+      },
+      "ANCHOR_davis_workstation": {
+        "pos": [
+          -2,
+          0,
+          2.25
+        ],
+        "extras": {
+          "id": "davis_workstation",
+          "title": "Davis 工作站位",
+          "status": "CANDIDATE_PENDING_ID_CONFIRMATION",
+          "facing": "+z toward editing desk"
+        }
+      },
+      "PLAYER_SPAWN": {
+        "pos": [
+          0,
+          0,
+          -4.1
+        ],
+        "extras": {
+          "id": "spawn",
+          "alias_of": "ANCHOR_spawn"
+        }
+      },
+      "WALKABLE": {
+        "pos": [
+          0,
+          0,
+          0
+        ],
+        "extras": {
+          "minX": -5.7,
+          "maxX": 5.7,
+          "minZ": -4.7,
+          "maxZ": 4.7,
+          "alias_of": "BOUNDS_walkable"
+        }
+      },
+      "COLLISION_ROOT": {
+        "pos": [
+          0,
+          0,
+          0
+        ],
+        "extras": {
+          "note": "COLLIDER_* nodes are collision AABBs in extras"
+        }
+      },
+      "INTERACTION_ANCHOR_studio_editing_desk": {
+        "pos": [
+          -2.7,
+          0,
+          1.9
+        ],
+        "extras": {
+          "id": "studio_editing_desk",
+          "alias_of": "ANCHOR_studio_editing_desk"
+        }
+      },
+      "INTERACTION_ANCHOR_studio_schedule": {
+        "pos": [
+          1.7,
+          0,
+          3.6
+        ],
+        "extras": {
+          "id": "studio_schedule",
+          "alias_of": "ANCHOR_studio_schedule"
+        }
+      },
+      "INTERACTION_ANCHOR_studio_release_folder": {
+        "pos": [
+          3.35,
+          0,
+          -0.5
+        ],
+        "extras": {
+          "id": "studio_release_folder",
+          "alias_of": "ANCHOR_studio_release_folder"
+        }
+      },
+      "INTERACTION_ANCHOR_davis_workstation": {
+        "pos": [
+          -2,
+          0,
+          2.25
+        ],
+        "extras": {
+          "id": "davis_workstation",
+          "alias_of": "ANCHOR_davis_workstation"
+        }
+      },
+      "CAMERA_SAFE_RANGE": {
+        "pos": [
+          0,
+          0,
+          0
+        ],
+        "extras": {
+          "minX": -5.2,
+          "maxX": 5.2,
+          "minZ": -4.2,
+          "maxZ": 4.2,
+          "minY": 0.4,
+          "maxY": 3.1,
+          "farPlaneMin": 40,
+          "note": "camera target/position clamp candidate; exterior backdrop at x=-16"
+        }
+      },
+      "BOUNDS_walkable": {
+        "pos": [
+          0,
+          0,
+          0
+        ],
+        "extras": {
+          "minX": -5.7,
+          "maxX": 5.7,
+          "minZ": -4.7,
+          "maxZ": 4.7
+        }
+      },
+      "COLLIDER_edit_desk": {
+        "pos": [
+          -2.7,
+          0,
+          3.2
+        ],
+        "extras": {
+          "minX": -4.525,
+          "maxX": -0.8750000000000002,
+          "minZ": 2.575,
+          "maxZ": 3.825
+        }
+      },
+      "COLLIDER_release_cabinet": {
+        "pos": [
+          4.68,
+          0,
+          -0.5
+        ],
+        "extras": {
+          "minX": 4.005,
+          "maxX": 5.3549999999999995,
+          "minZ": -1.17,
+          "maxZ": 0.17000000000000004
+        }
+      }
+    }
+  },
+  "nyc_day3_screening_room.glb": {
+    "meshes": 551,
+    "transformNodes": 21,
+    "anchors": {
+      "ANCHOR_spawn": {
+        "pos": [
+          0,
+          0,
+          -4.1
+        ],
+        "extras": {
+          "id": "spawn",
+          "title": "出生点"
+        }
+      },
+      "ANCHOR_screening_projection": {
+        "pos": [
+          0,
+          0,
+          3.35
+        ],
+        "extras": {
+          "id": "screening_projection",
+          "title": "放映幕前"
+        }
+      },
+      "ANCHOR_screening_notes": {
+        "pos": [
+          0,
+          0,
+          0.15
+        ],
+        "extras": {
+          "id": "screening_notes",
+          "title": "试映座位与记录"
+        }
+      },
+      "ANCHOR_screening_consent_file": {
+        "pos": [
+          3.95,
+          0,
+          -2.2
+        ],
+        "extras": {
+          "id": "screening_consent_file",
+          "title": "受访者授权文件"
+        }
+      },
+      "PLAYER_SPAWN": {
+        "pos": [
+          0,
+          0,
+          -4.1
+        ],
+        "extras": {
+          "id": "spawn",
+          "alias_of": "ANCHOR_spawn"
+        }
+      },
+      "WALKABLE": {
+        "pos": [
+          0,
+          0,
+          0
+        ],
+        "extras": {
+          "minX": -5.7,
+          "maxX": 5.7,
+          "minZ": -4.7,
+          "maxZ": 4.7,
+          "alias_of": "BOUNDS_walkable"
+        }
+      },
+      "COLLISION_ROOT": {
+        "pos": [
+          0,
+          0,
+          0
+        ],
+        "extras": {
+          "note": "COLLIDER_* nodes are collision AABBs in extras"
+        }
+      },
+      "INTERACTION_ANCHOR_screening_projection": {
+        "pos": [
+          0,
+          0,
+          3.35
+        ],
+        "extras": {
+          "id": "screening_projection",
+          "alias_of": "ANCHOR_screening_projection"
+        }
+      },
+      "INTERACTION_ANCHOR_screening_notes": {
+        "pos": [
+          0,
+          0,
+          0.15
+        ],
+        "extras": {
+          "id": "screening_notes",
+          "alias_of": "ANCHOR_screening_notes"
+        }
+      },
+      "INTERACTION_ANCHOR_screening_consent_file": {
+        "pos": [
+          3.95,
+          0,
+          -2.2
+        ],
+        "extras": {
+          "id": "screening_consent_file",
+          "alias_of": "ANCHOR_screening_consent_file"
+        }
+      },
+      "CAMERA_SAFE_RANGE": {
+        "pos": [
+          0,
+          0,
+          0
+        ],
+        "extras": {
+          "minX": -5.2,
+          "maxX": 5.2,
+          "minZ": -4.2,
+          "maxZ": 4.2,
+          "minY": 0.4,
+          "maxY": 3.1,
+          "farPlaneMin": 30,
+          "note": "camera clamp candidate; central aisle x in [-1.24,1.24] kept clear"
+        }
+      },
+      "BOUNDS_walkable": {
+        "pos": [
+          0,
+          0,
+          0
+        ],
+        "extras": {
+          "minX": -5.7,
+          "maxX": 5.7,
+          "minZ": -4.7,
+          "maxZ": 4.7
+        }
+      },
+      "COLLIDER_stage": {
+        "pos": [
+          0,
+          0,
+          4.38
+        ],
+        "extras": {
+          "minX": -4.35,
+          "maxX": 4.35,
+          "minZ": 3.925,
+          "maxZ": 4.835
+        }
+      },
+      "COLLIDER_seats_L1": {
+        "pos": [
+          -2.48,
+          0,
+          -2
+        ],
+        "extras": {
+          "minX": -3.715,
+          "maxX": -1.2449999999999999,
+          "minZ": -2.415,
+          "maxZ": -1.585
+        }
+      },
+      "COLLIDER_seats_L2": {
+        "pos": [
+          -2.48,
+          0,
+          -0.57
+        ],
+        "extras": {
+          "minX": -3.715,
+          "maxX": -1.2449999999999999,
+          "minZ": -0.9849999999999999,
+          "maxZ": -0.15499999999999997
+        }
+      },
+      "COLLIDER_seats_L3": {
+        "pos": [
+          -2.48,
+          0,
+          0.86
+        ],
+        "extras": {
+          "minX": -3.715,
+          "maxX": -1.2449999999999999,
+          "minZ": 0.445,
+          "maxZ": 1.275
+        }
+      },
+      "COLLIDER_seats_R1": {
+        "pos": [
+          2.48,
+          0,
+          -2
+        ],
+        "extras": {
+          "minX": 1.2449999999999999,
+          "maxX": 3.715,
+          "minZ": -2.415,
+          "maxZ": -1.585
+        }
+      },
+      "COLLIDER_seats_R2": {
+        "pos": [
+          2.48,
+          0,
+          -0.57
+        ],
+        "extras": {
+          "minX": 1.2449999999999999,
+          "maxX": 3.715,
+          "minZ": -0.9849999999999999,
+          "maxZ": -0.15499999999999997
+        }
+      },
+      "COLLIDER_seats_R3": {
+        "pos": [
+          2.48,
+          0,
+          0.86
+        ],
+        "extras": {
+          "minX": 1.2449999999999999,
+          "maxX": 3.715,
+          "minZ": 0.445,
+          "maxZ": 1.275
+        }
+      },
+      "COLLIDER_consent_desk": {
+        "pos": [
+          5.08,
+          0,
+          -2.2
+        ],
+        "extras": {
+          "minX": 4.475,
+          "maxX": 5.6850000000000005,
+          "minZ": -2.8000000000000003,
+          "maxZ": -1.6
+        }
+      }
+    }
+  }
+}

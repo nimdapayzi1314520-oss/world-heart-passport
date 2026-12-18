@@ -1,0 +1,755 @@
+{
+  "generated_by": "validate_scenes.py (independent GLB parser; no engine test performed)",
+  "all_passed": true,
+  "files": [
+    {
+      "file": "nyc_day2_brooklyn_studio.glb",
+      "passed": true,
+      "checks": [
+        {
+          "check": "glb_magic",
+          "passed": true,
+          "detail": "0x46546c67"
+        },
+        {
+          "check": "glb_version_2",
+          "passed": true,
+          "detail": "2"
+        },
+        {
+          "check": "glb_length_matches_file",
+          "passed": true,
+          "detail": "2286868 vs 2286868"
+        },
+        {
+          "check": "json_chunk_type",
+          "passed": true,
+          "detail": "0x4e4f534a"
+        },
+        {
+          "check": "bin_chunk_type",
+          "passed": true,
+          "detail": "0x4e4942"
+        },
+        {
+          "check": "bin_chunk_fits_file",
+          "passed": true,
+          "detail": "2286868 vs 2286868"
+        },
+        {
+          "check": "buffer_bytelength",
+          "passed": true,
+          "detail": "1844050"
+        },
+        {
+          "check": "asset_version_2.0",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "bufferviews_in_range",
+          "passed": true,
+          "detail": "1876 views"
+        },
+        {
+          "check": "accessors_valid",
+          "passed": true,
+          "detail": "1860 accessors"
+        },
+        {
+          "check": "node_names_unique",
+          "passed": true,
+          "detail": "482 nodes"
+        },
+        {
+          "check": "root_node",
+          "passed": true,
+          "detail": "NYC_Day2_BrooklynStudio"
+        },
+        {
+          "check": "anchor_ANCHOR_spawn",
+          "passed": true,
+          "detail": "translation=[0.0, 0.0, -4.1] extras={'id': 'spawn', 'title': '出生点'}"
+        },
+        {
+          "check": "anchor_ANCHOR_studio_editing_desk",
+          "passed": true,
+          "detail": "translation=[-2.7, 0.0, 1.9] extras={'id': 'studio_editing_desk', 'title': '剪辑工作台'}"
+        },
+        {
+          "check": "anchor_ANCHOR_studio_schedule",
+          "passed": true,
+          "detail": "translation=[1.7, 0.0, 3.6] extras={'id': 'studio_schedule', 'title': '排期白板'}"
+        },
+        {
+          "check": "anchor_ANCHOR_studio_release_folder",
+          "passed": true,
+          "detail": "translation=[3.35, 0.0, -0.5] extras={'id': 'studio_release_folder', 'title': '授权工作夹'}"
+        },
+        {
+          "check": "bounds_walkable_extras",
+          "passed": true,
+          "detail": "{'minX': -5.7, 'maxX': 5.7, 'minZ': -4.7, 'maxZ': 4.7}"
+        },
+        {
+          "check": "collider_COLLIDER_edit_desk",
+          "passed": true,
+          "detail": "{'minX': -4.525, 'maxX': -0.8750000000000002, 'minZ': 2.575, 'maxZ': 3.825}"
+        },
+        {
+          "check": "collider_COLLIDER_release_cabinet",
+          "passed": true,
+          "detail": "{'minX': 4.005, 'maxX': 5.3549999999999995, 'minZ': -1.17, 'maxZ': 0.17000000000000004}"
+        },
+        {
+          "check": "mesh_names_semantic",
+          "passed": true,
+          "detail": "465 meshes"
+        },
+        {
+          "check": "triangles_positive",
+          "passed": true,
+          "detail": "21608"
+        },
+        {
+          "check": "extents_x_within_walls",
+          "passed": true,
+          "detail": "x -6.07..6.07"
+        },
+        {
+          "check": "extents_z_within_walls",
+          "passed": true,
+          "detail": "z -5.07..5.07"
+        },
+        {
+          "check": "extents_height",
+          "passed": true,
+          "detail": "y -0.10..3.62"
+        },
+        {
+          "check": "materials_pbr",
+          "passed": true,
+          "detail": "50 materials"
+        },
+        {
+          "check": "textures_embedded_png",
+          "passed": true,
+          "detail": "16 textures"
+        },
+        {
+          "check": "textures_referenced",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "screenshot_day2_01_entrance.png",
+          "passed": true,
+          "detail": "44740"
+        },
+        {
+          "check": "screenshot_day2_02_editing_desk.png",
+          "passed": true,
+          "detail": "43413"
+        },
+        {
+          "check": "screenshot_day2_03_schedule_and_cabinet.png",
+          "passed": true,
+          "detail": "41035"
+        },
+        {
+          "check": "screenshot_day2_04_plan.png",
+          "passed": true,
+          "detail": "36795"
+        }
+      ],
+      "triangles": 21608,
+      "mesh_nodes": 465,
+      "materials": 50,
+      "textures": [
+        {
+          "name": "wood_floor",
+          "size": 27469,
+          "width": 512,
+          "height": 512,
+          "png": true
+        },
+        {
+          "name": "wall_studio",
+          "size": 83831,
+          "width": 512,
+          "height": 512,
+          "png": true
+        },
+        {
+          "name": "wood_desk",
+          "size": 18233,
+          "width": 512,
+          "height": 512,
+          "png": true
+        },
+        {
+          "name": "wall_teal",
+          "size": 84194,
+          "width": 512,
+          "height": 512,
+          "png": true
+        },
+        {
+          "name": "rug_teal",
+          "size": 266586,
+          "width": 512,
+          "height": 512,
+          "png": true
+        },
+        {
+          "name": "edit_screen_timeline",
+          "size": 25902,
+          "width": 1024,
+          "height": 576,
+          "png": true
+        },
+        {
+          "name": "edit_screen_color",
+          "size": 24575,
+          "width": 1024,
+          "height": 576,
+          "png": true
+        },
+        {
+          "name": "screening_notes",
+          "size": 35034,
+          "width": 512,
+          "height": 640,
+          "png": true
+        },
+        {
+          "name": "book_spines",
+          "size": 1624,
+          "width": 512,
+          "height": 256,
+          "png": true
+        },
+        {
+          "name": "folder_archive",
+          "size": 16338,
+          "width": 512,
+          "height": 640,
+          "png": true
+        },
+        {
+          "name": "whiteboard_schedule",
+          "size": 48185,
+          "width": 1024,
+          "height": 640,
+          "png": true
+        },
+        {
+          "name": "poster_morning_city",
+          "size": 18910,
+          "width": 512,
+          "height": 720,
+          "png": true
+        },
+        {
+          "name": "corkboard",
+          "size": 234194,
+          "width": 640,
+          "height": 480,
+          "png": true
+        },
+        {
+          "name": "window_morning",
+          "size": 10702,
+          "width": 768,
+          "height": 640,
+          "png": true
+        },
+        {
+          "name": "folder_release",
+          "size": 15618,
+          "width": 512,
+          "height": 640,
+          "png": true
+        },
+        {
+          "name": "consent_paper",
+          "size": 21426,
+          "width": 640,
+          "height": 800,
+          "png": true
+        }
+      ],
+      "extents": {
+        "min": [
+          -6.07,
+          -0.1,
+          -5.07
+        ],
+        "max": [
+          6.07,
+          3.62,
+          5.07
+        ]
+      },
+      "anchors": [
+        {
+          "name": "ANCHOR_spawn",
+          "id": "spawn",
+          "position": [
+            0,
+            0,
+            -4.1
+          ],
+          "title": "出生点"
+        },
+        {
+          "name": "ANCHOR_studio_editing_desk",
+          "id": "studio_editing_desk",
+          "position": [
+            -2.7,
+            0,
+            1.9
+          ],
+          "title": "剪辑工作台"
+        },
+        {
+          "name": "ANCHOR_studio_schedule",
+          "id": "studio_schedule",
+          "position": [
+            1.7,
+            0,
+            3.6
+          ],
+          "title": "排期白板"
+        },
+        {
+          "name": "ANCHOR_studio_release_folder",
+          "id": "studio_release_folder",
+          "position": [
+            3.35,
+            0,
+            -0.5
+          ],
+          "title": "授权工作夹"
+        }
+      ],
+      "colliders": [
+        {
+          "name": "COLLIDER_edit_desk",
+          "minX": -4.525,
+          "maxX": -0.875,
+          "minZ": 2.575,
+          "maxZ": 3.825
+        },
+        {
+          "name": "COLLIDER_release_cabinet",
+          "minX": 4.005,
+          "maxX": 5.355,
+          "minZ": -1.17,
+          "maxZ": 0.17
+        }
+      ],
+      "bounds": {
+        "minX": -5.7,
+        "maxX": 5.7,
+        "minZ": -4.7,
+        "maxZ": 4.7
+      },
+      "bytes": 2286868,
+      "sha256": "2f219fc2b46873d66cbab3919c92db202d2d446a929370bba7993db9c0fd575b"
+    },
+    {
+      "file": "nyc_day3_screening_room.glb",
+      "passed": true,
+      "checks": [
+        {
+          "check": "glb_magic",
+          "passed": true,
+          "detail": "0x46546c67"
+        },
+        {
+          "check": "glb_version_2",
+          "passed": true,
+          "detail": "2"
+        },
+        {
+          "check": "glb_length_matches_file",
+          "passed": true,
+          "detail": "1939336 vs 1939336"
+        },
+        {
+          "check": "json_chunk_type",
+          "passed": true,
+          "detail": "0x4e4f534a"
+        },
+        {
+          "check": "bin_chunk_type",
+          "passed": true,
+          "detail": "0x4e4942"
+        },
+        {
+          "check": "bin_chunk_fits_file",
+          "passed": true,
+          "detail": "1939336 vs 1939336"
+        },
+        {
+          "check": "buffer_bytelength",
+          "passed": true,
+          "detail": "1419479"
+        },
+        {
+          "check": "asset_version_2.0",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "bufferviews_in_range",
+          "passed": true,
+          "detail": "2211 views"
+        },
+        {
+          "check": "accessors_valid",
+          "passed": true,
+          "detail": "2200 accessors"
+        },
+        {
+          "check": "node_names_unique",
+          "passed": true,
+          "detail": "571 nodes"
+        },
+        {
+          "check": "root_node",
+          "passed": true,
+          "detail": "NYC_Day3_ScreeningRoom"
+        },
+        {
+          "check": "anchor_ANCHOR_spawn",
+          "passed": true,
+          "detail": "translation=[0.0, 0.0, -4.1] extras={'id': 'spawn', 'title': '出生点'}"
+        },
+        {
+          "check": "anchor_ANCHOR_screening_projection",
+          "passed": true,
+          "detail": "translation=[0.0, 0.0, 3.35] extras={'id': 'screening_projection', 'title': '放映幕前'}"
+        },
+        {
+          "check": "anchor_ANCHOR_screening_notes",
+          "passed": true,
+          "detail": "translation=[0.0, 0.0, 0.15] extras={'id': 'screening_notes', 'title': '试映座位与记录'}"
+        },
+        {
+          "check": "anchor_ANCHOR_screening_consent_file",
+          "passed": true,
+          "detail": "translation=[3.95, 0.0, -2.2] extras={'id': 'screening_consent_file', 'title': '受访者授权文件'}"
+        },
+        {
+          "check": "bounds_walkable_extras",
+          "passed": true,
+          "detail": "{'minX': -5.7, 'maxX': 5.7, 'minZ': -4.7, 'maxZ': 4.7}"
+        },
+        {
+          "check": "collider_COLLIDER_stage",
+          "passed": true,
+          "detail": "{'minX': -4.35, 'maxX': 4.35, 'minZ': 3.925, 'maxZ': 4.835}"
+        },
+        {
+          "check": "collider_COLLIDER_seats_L1",
+          "passed": true,
+          "detail": "{'minX': -3.715, 'maxX': -1.2449999999999999, 'minZ': -2.415, 'maxZ': -1.585}"
+        },
+        {
+          "check": "collider_COLLIDER_seats_L2",
+          "passed": true,
+          "detail": "{'minX': -3.715, 'maxX': -1.2449999999999999, 'minZ': -0.9849999999999999, 'maxZ': -0.15499999999999997}"
+        },
+        {
+          "check": "collider_COLLIDER_seats_L3",
+          "passed": true,
+          "detail": "{'minX': -3.715, 'maxX': -1.2449999999999999, 'minZ': 0.445, 'maxZ': 1.275}"
+        },
+        {
+          "check": "collider_COLLIDER_seats_R1",
+          "passed": true,
+          "detail": "{'minX': 1.2449999999999999, 'maxX': 3.715, 'minZ': -2.415, 'maxZ': -1.585}"
+        },
+        {
+          "check": "collider_COLLIDER_seats_R2",
+          "passed": true,
+          "detail": "{'minX': 1.2449999999999999, 'maxX': 3.715, 'minZ': -0.9849999999999999, 'maxZ': -0.15499999999999997}"
+        },
+        {
+          "check": "collider_COLLIDER_seats_R3",
+          "passed": true,
+          "detail": "{'minX': 1.2449999999999999, 'maxX': 3.715, 'minZ': 0.445, 'maxZ': 1.275}"
+        },
+        {
+          "check": "collider_COLLIDER_consent_desk",
+          "passed": true,
+          "detail": "{'minX': 4.475, 'maxX': 5.6850000000000005, 'minZ': -2.8000000000000003, 'maxZ': -1.6}"
+        },
+        {
+          "check": "mesh_names_semantic",
+          "passed": true,
+          "detail": "550 meshes"
+        },
+        {
+          "check": "triangles_positive",
+          "passed": true,
+          "detail": "16868"
+        },
+        {
+          "check": "extents_x_within_walls",
+          "passed": true,
+          "detail": "x -6.07..6.07"
+        },
+        {
+          "check": "extents_z_within_walls",
+          "passed": true,
+          "detail": "z -5.07..5.07"
+        },
+        {
+          "check": "extents_height",
+          "passed": true,
+          "detail": "y -0.10..3.62"
+        },
+        {
+          "check": "materials_pbr",
+          "passed": true,
+          "detail": "40 materials"
+        },
+        {
+          "check": "textures_embedded_png",
+          "passed": true,
+          "detail": "11 textures"
+        },
+        {
+          "check": "textures_referenced",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "screenshot_day3_01_entrance.png",
+          "passed": true,
+          "detail": "41339"
+        },
+        {
+          "check": "screenshot_day3_02_seats_notes.png",
+          "passed": true,
+          "detail": "50473"
+        },
+        {
+          "check": "screenshot_day3_03_consent_desk.png",
+          "passed": true,
+          "detail": "41070"
+        },
+        {
+          "check": "screenshot_day3_04_plan.png",
+          "passed": true,
+          "detail": "40270"
+        }
+      ],
+      "triangles": 16868,
+      "mesh_nodes": 550,
+      "materials": 40,
+      "textures": [
+        {
+          "name": "wood_dark_floor",
+          "size": 26591,
+          "width": 512,
+          "height": 512,
+          "png": true
+        },
+        {
+          "name": "wall_purple",
+          "size": 85611,
+          "width": 512,
+          "height": 512,
+          "png": true
+        },
+        {
+          "name": "wall_purple_dark",
+          "size": 85909,
+          "width": 512,
+          "height": 512,
+          "png": true
+        },
+        {
+          "name": "aisle_carpet",
+          "size": 233092,
+          "width": 512,
+          "height": 512,
+          "png": true
+        },
+        {
+          "name": "film_screen",
+          "size": 35742,
+          "width": 1280,
+          "height": 720,
+          "png": true
+        },
+        {
+          "name": "wood_desk",
+          "size": 18233,
+          "width": 512,
+          "height": 512,
+          "png": true
+        },
+        {
+          "name": "screening_notes",
+          "size": 35034,
+          "width": 512,
+          "height": 640,
+          "png": true
+        },
+        {
+          "name": "poster_night_reel",
+          "size": 13049,
+          "width": 512,
+          "height": 720,
+          "png": true
+        },
+        {
+          "name": "consent_paper",
+          "size": 21426,
+          "width": 640,
+          "height": 800,
+          "png": true
+        },
+        {
+          "name": "poster_morning_city",
+          "size": 18910,
+          "width": 512,
+          "height": 720,
+          "png": true
+        },
+        {
+          "name": "exit_sign",
+          "size": 3191,
+          "width": 384,
+          "height": 128,
+          "png": true
+        }
+      ],
+      "extents": {
+        "min": [
+          -6.07,
+          -0.1,
+          -5.07
+        ],
+        "max": [
+          6.07,
+          3.62,
+          5.07
+        ]
+      },
+      "anchors": [
+        {
+          "name": "ANCHOR_spawn",
+          "id": "spawn",
+          "position": [
+            0,
+            0,
+            -4.1
+          ],
+          "title": "出生点"
+        },
+        {
+          "name": "ANCHOR_screening_projection",
+          "id": "screening_projection",
+          "position": [
+            0,
+            0,
+            3.35
+          ],
+          "title": "放映幕前"
+        },
+        {
+          "name": "ANCHOR_screening_notes",
+          "id": "screening_notes",
+          "position": [
+            0,
+            0,
+            0.15
+          ],
+          "title": "试映座位与记录"
+        },
+        {
+          "name": "ANCHOR_screening_consent_file",
+          "id": "screening_consent_file",
+          "position": [
+            3.95,
+            0,
+            -2.2
+          ],
+          "title": "受访者授权文件"
+        }
+      ],
+      "colliders": [
+        {
+          "name": "COLLIDER_stage",
+          "minX": -4.35,
+          "maxX": 4.35,
+          "minZ": 3.925,
+          "maxZ": 4.835
+        },
+        {
+          "name": "COLLIDER_seats_L1",
+          "minX": -3.715,
+          "maxX": -1.245,
+          "minZ": -2.415,
+          "maxZ": -1.585
+        },
+        {
+          "name": "COLLIDER_seats_L2",
+          "minX": -3.715,
+          "maxX": -1.245,
+          "minZ": -0.985,
+          "maxZ": -0.155
+        },
+        {
+          "name": "COLLIDER_seats_L3",
+          "minX": -3.715,
+          "maxX": -1.245,
+          "minZ": 0.445,
+          "maxZ": 1.275
+        },
+        {
+          "name": "COLLIDER_seats_R1",
+          "minX": 1.245,
+          "maxX": 3.715,
+          "minZ": -2.415,
+          "maxZ": -1.585
+        },
+        {
+          "name": "COLLIDER_seats_R2",
+          "minX": 1.245,
+          "maxX": 3.715,
+          "minZ": -0.985,
+          "maxZ": -0.155
+        },
+        {
+          "name": "COLLIDER_seats_R3",
+          "minX": 1.245,
+          "maxX": 3.715,
+          "minZ": 0.445,
+          "maxZ": 1.275
+        },
+        {
+          "name": "COLLIDER_consent_desk",
+          "minX": 4.475,
+          "maxX": 5.685,
+          "minZ": -2.8,
+          "maxZ": -1.6
+        }
+      ],
+      "bounds": {
+        "minX": -5.7,
+        "maxX": 5.7,
+        "minZ": -4.7,
+        "maxZ": 4.7
+      },
+      "bytes": 1939336,
+      "sha256": "c0098509612634e1f6f7cf1e6e460042e9a057119bbacae7926099b2996723d4"
+    }
+  ]
+}
