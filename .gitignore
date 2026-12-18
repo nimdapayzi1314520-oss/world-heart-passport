@@ -172,3 +172,4 @@ client/public/assets/3d/dev/players/r3-player-candidate-manifest.json
 
 !docs/nyc-candidate-inventory/day2-day3/*.png
 !docs/nyc-candidate-inventory/day2-day3/screenshots-babylon/*.png
+!docs/nyc-candidate-inventory/day2-day3/optimized/screenshots-babylon-9.22.2-lh/*.png
