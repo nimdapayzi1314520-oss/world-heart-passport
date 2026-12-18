@@ -1,0 +1,92 @@
+{
+  "status": "CANDIDATE",
+  "babylon_validated": "9.22.2",
+  "runtime": "left-handed default, use _lh.glb",
+  "files": [
+    {
+      "path": "README-OPTIMIZED-CANDIDATE.md",
+      "bytes": 3385,
+      "sha256": "48ba4311901de20cc5e78edf229dc0152fd36ef534ed9b0e8ff25b4d01d1ee2d"
+    },
+    {
+      "path": "babylon-9.22.2-lh-validation.json",
+      "bytes": 17852,
+      "sha256": "f720c0333dd717dd562ad9e34ee2e676b51fd87292ea910091764d873ab65e43"
+    },
+    {
+      "path": "node-list-optimized-lh.csv",
+      "bytes": 19764,
+      "sha256": "8671c1930d6ba7a0a9f6ba6cf58a2abaec4d628281ccb2666fd1836844b60012"
+    },
+    {
+      "path": "optimization-stats.json",
+      "bytes": 1745,
+      "sha256": "d5f67ca165aed98b34e7ae94214cef55432e1a16f005da03c7b2e740ebac606e"
+    },
+    {
+      "path": "optimize_glb.py",
+      "bytes": 8272,
+      "sha256": "7cd4610c7fe70bf2454633c9521466886d6600e48339245d4bd5c8914ea236de"
+    },
+    {
+      "path": "scenes/nyc_day2_brooklyn_studio_lh.glb",
+      "bytes": 1902236,
+      "sha256": "d8cdaa2434f253c65e9e369504dbaf842c035bfff5d51d4d95d8ad464f8f4f93"
+    },
+    {
+      "path": "scenes/nyc_day2_brooklyn_studio_rh.glb",
+      "bytes": 1902132,
+      "sha256": "3bee688362529c14878948c8c7f6242378b4ff18183924d00417ad395cf6f023"
+    },
+    {
+      "path": "scenes/nyc_day3_screening_room_lh.glb",
+      "bytes": 1466900,
+      "sha256": "ede44f6564393e82d47873603f08083049b4f331c8f06d66f4c2a52d1b851cb5"
+    },
+    {
+      "path": "scenes/nyc_day3_screening_room_rh.glb",
+      "bytes": 1466768,
+      "sha256": "e7f71dec62a9d567af48bc7021c3c32a15fdb2ac7fcdf66e8feb0c853d793b84"
+    },
+    {
+      "path": "screenshots-babylon-9.22.2-lh/day2_board_lh.png",
+      "bytes": 342626,
+      "sha256": "86bd1effb51cd1039762c4e2ae78d1d5799e2b9986bc69de3fdf04c9be1aa660"
+    },
+    {
+      "path": "screenshots-babylon-9.22.2-lh/day2_desktop_lh.png",
+      "bytes": 646908,
+      "sha256": "921c9ad2db1dfee05e6a9c0d3577c9ab087a6b0ddf6d307ce99473d73f57c2a7"
+    },
+    {
+      "path": "screenshots-babylon-9.22.2-lh/day2_desktop_rh_ref.png",
+      "bytes": 647683,
+      "sha256": "e00e8fc3648798a1cd41aa47785efa5d1a7832c5c668d4ee50250cf6e9be099d"
+    },
+    {
+      "path": "screenshots-babylon-9.22.2-lh/day2_mobile_lh.png",
+      "bytes": 229751,
+      "sha256": "8c1843a36a9105c1c79c7b4003d16a5268f6d968bd0eb93c6e7c3c877cf968ab"
+    },
+    {
+      "path": "screenshots-babylon-9.22.2-lh/day3_desktop_lh.png",
+      "bytes": 281597,
+      "sha256": "a6001702553d8f5a38369e84fafc4e26045329ff8d6122a319c1a39ef1075573"
+    },
+    {
+      "path": "screenshots-babylon-9.22.2-lh/day3_mobile_lh.png",
+      "bytes": 100877,
+      "sha256": "fcf8061e558053fb68a427b21f8ec30171996f9ebabe381745f8516e921080ab"
+    },
+    {
+      "path": "screenshots-babylon-9.22.2-lh/shoot-log.json",
+      "bytes": 1390,
+      "sha256": "9ab16f660cac2ced2b212f95a1e9acfa283319f895234d523ebee3e69d013709"
+    },
+    {
+      "path": "validate_lh.mjs",
+      "bytes": 4782,
+      "sha256": "e6da9895fda80df5a6c6c38abe0c46fc538270726ce63b1804c6e9fed70e1b8f"
+    }
+  ]
+}
