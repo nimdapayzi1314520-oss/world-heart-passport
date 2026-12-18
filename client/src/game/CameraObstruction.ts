@@ -11,7 +11,7 @@ const TARGET_CLEARANCE = .55;
 const RADIUS_EPSILON = .001;
 const RELEASE_DELAY = .12;
 
-export type CameraObstructionState = { obstructed: boolean; preferredRadius: number; appliedRadius: number; hitDistance: number | null };
+export type CameraObstructionState = { obstructed: boolean; boundaryClamped: boolean; preferredRadius: number; appliedRadius: number; hitDistance: number | null };
 
 // The walking proxy animates its root vertically. Follow the walking plane
 // independently of that animation, keeping the authored shoulder height.
@@ -65,7 +65,7 @@ export class CameraObstructionController {
     camera.upperBetaLimit = profile.upperBetaLimit;
   }
 
-  update(scene: Scene, camera: ArcRotateCamera, target: Vector3, environmentRoots: readonly TransformNode[], deltaSeconds: number): CameraObstructionState {
+  update(scene: Scene, camera: ArcRotateCamera, target: Vector3, environmentRoots: readonly TransformNode[], deltaSeconds: number, outerRadiusLimit = Number.POSITIVE_INFINITY): CameraObstructionState {
     const profile = this.profile;
     if (!profile) throw new Error("Camera obstruction controller must be reset with a stage profile before update");
 
@@ -91,7 +91,10 @@ export class CameraObstructionController {
       ? scene.pickWithRay(ray, (mesh) => canObstructCamera(mesh, environmentRoots), false)
       : null;
     const hitDistance = pick?.hit ? pick.distance + TARGET_CLEARANCE : null;
-    const safeRadius = safeCameraRadius(this.preferredRadius, hitDistance, profile.obstructionMinimumRadius);
+    const geometrySafeRadius = safeCameraRadius(this.preferredRadius, hitDistance, profile.obstructionMinimumRadius);
+    const safeOuterRadius = Number.isFinite(outerRadiusLimit) ? Math.max(0, outerRadiusLimit) : Number.POSITIVE_INFINITY;
+    const safeRadius = Math.min(geometrySafeRadius, safeOuterRadius);
+    const boundaryClamped = safeOuterRadius < geometrySafeRadius - RADIUS_EPSILON;
     const obstructed = safeRadius < this.preferredRadius - RADIUS_EPSILON;
     const current = this.lastAppliedRadius ?? camera.radius;
     // Clamp immediately on contact. Bridge short gaps at wall edges, then
@@ -110,6 +113,6 @@ export class CameraObstructionController {
     camera.upperRadiusLimit = profile.upperRadiusLimit;
     camera.radius = appliedRadius;
     this.lastAppliedRadius = appliedRadius;
-    return { obstructed, preferredRadius: this.preferredRadius, appliedRadius, hitDistance };
+    return { obstructed, boundaryClamped, preferredRadius: this.preferredRadius, appliedRadius, hitDistance };
   }
 }

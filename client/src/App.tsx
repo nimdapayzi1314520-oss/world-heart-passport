@@ -1,7 +1,10 @@
+import { lazy, Suspense } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import GameCanvas from "./components/GameCanvas";
 import V3Playtest from "./v3/V3Playtest";
 import GameEntry from "./v4/GameEntry";
+
+const NycCandidateReview = lazy(() => import("./game/nyc/NycCandidateReview"));
 
 /**
  * V4.0「入口优先」路由：
@@ -20,9 +23,12 @@ function mode(): string {
 
 function App() {
   const m = mode();
+  const candidateReview = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("candidateReview") : null;
   return (
     <ErrorBoundary>
-      {m === "3d" ? <GameCanvas /> : m === "v3" ? <V3Playtest /> : <GameEntry />}
+      {import.meta.env.DEV && candidateReview === "nyc"
+        ? <Suspense fallback={<div>正在载入纽约候选验收台……</div>}><NycCandidateReview /></Suspense>
+        : m === "3d" ? <GameCanvas /> : m === "v3" ? <V3Playtest /> : <GameEntry />}
     </ErrorBoundary>
   );
 }
