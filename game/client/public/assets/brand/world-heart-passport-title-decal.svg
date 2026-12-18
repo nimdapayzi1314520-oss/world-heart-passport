@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="180" viewBox="0 0 512 180" role="img" aria-labelledby="title desc">
+  <title id="title">世界心动护照 / WORLD HEART PASSPORT</title>
+  <desc id="desc">Canonical vector title decal for the World Heart Passport cover.</desc>
+  <rect width="512" height="180" fill="none"/>
+  <g fill="#C8A46B" text-anchor="middle">
+    <text x="256" y="58" font-family="serif" font-size="34" font-weight="600" letter-spacing="5">世界心动护照</text>
+    <text x="256" y="122" font-family="serif" font-size="25" font-weight="600" letter-spacing="3">WORLD HEART PASSPORT</text>
+  </g>
+</svg>

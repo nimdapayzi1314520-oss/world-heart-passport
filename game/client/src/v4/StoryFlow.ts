@@ -1,0 +1,68 @@
+import { getLead } from "../v3/codex/NineLeads";
+import { advanceChapter, withCompletedMain, type UnlockState } from "../v3/systems/ChapterUnlock";
+import { type DayScene } from "../v3/systems/DayScene";
+import { applyLateChoice, buildLateScenes, routeDetailScene, ENDING_SCENE } from "../v3/systems/LateCampaign";
+import { adjustRelation, type RelationshipState } from "../v3/systems/Relationship";
+import type { GameData } from "./SaveSystem";
+
+export function recordEarlyRelationship(rel: RelationshipState, scene: DayScene, choiceIndex: number) {
+  const choice = scene.choices[choiceIndex];
+  if (!choice) return rel;
+  if (choice.quality === "distant") return adjustRelation(rel, scene.leadId, { trust: -3 });
+  const [affinity, trust, index] = scene.type === "M" ? [6, 6, 0] : scene.type === "C" ? [6, 8, 1] : [4, 8, 2];
+  const steady = choice.quality === "steady";
+  return adjustRelation(rel, scene.leadId, {
+    affinity: steady ? Math.max(2, affinity - 2) : affinity,
+    trust: steady ? Math.max(3, trust - 2) : trust,
+    positiveFlag: steady ? undefined : getLead(scene.leadId)?.keyFlags.positive[index],
+    memory: scene.text,
+    stage: scene.type === "M" ? "familiar" : scene.type === "C" ? "close" : "romantic",
+  });
+}
+
+const HUB = (day: number) => `nine_day${day}_route`;
+const LOCK = "nine_day21_lock";
+const DONE = (day: number) => `v4_late_completed_${day}`;
+export function lateDayDone(unlock: UnlockState) {
+  return unlock.completedMain.includes(DONE(unlock.currentDay));
+}
+
+export function currentLateScene(data: GameData) {
+  const day = data.unlock.currentDay;
+  if (day === 30 && data.rel.endingLocked) return ENDING_SCENE;
+  if (lateDayDone(data.unlock)) return null;
+  const scene = buildLateScenes(day, data.rel)[0];
+  if (scene && day >= 22 && day <= 29 && data.unlock.completedMain.includes(HUB(day))) {
+    const route = scene.choices[0];
+    return route ? routeDetailScene(day, data.rel, route) : null;
+  }
+  return scene ?? null;
+}
+
+export function chooseLate(data: GameData, sceneId: string, choiceId: string) {
+  const scene = currentLateScene(data);
+  const choice = scene?.id === sceneId ? scene.choices.find(c => c.id === choiceId) : undefined;
+  if (!scene || !choice || lateDayDone(data.unlock)) {
+    return { ok: false, data, message: "该选项已经完成或不在当前场景", lines: [] as readonly string[] };
+  }
+  const r = applyLateChoice(scene, choice, data.rel);
+  if (!r.ok) return { ok: false, data, message: r.message, lines: r.effectLines };
+  let unlock = withCompletedMain(data.unlock, scene.id);
+  if (data.unlock.currentDay === 21) unlock = withCompletedMain(unlock, LOCK);
+  if (!r.nextSceneId || r.rel.endingLocked) unlock = withCompletedMain(unlock, DONE(scene.day));
+  return { ok: true, data: { ...data, rel: r.rel, unlock }, message: r.message, lines: r.effectLines };
+}
+
+/** Targets that require their own scene cannot also be prerequisites for entering them. */
+export function advanceStory(data: GameData) {
+  const { unlock } = data;
+  const day = unlock.currentDay;
+  if (day < 20 || day >= 30) return advanceChapter(unlock);
+  if (day === 20 && unlock.stamps.length < 6) {
+    return { ok: false, state: unlock, reason: "Day 21 需要至少 6 枚护照印章，可通过旅行与探索补齐" };
+  }
+  if (day >= 21 && !lateDayDone(unlock)) {
+    return { ok: false, state: unlock, reason: `请先完成 Day ${day} 的当前路线剧情` };
+  }
+  return { ok: true, state: { ...unlock, currentDay: day + 1 }, reason: `推进至 Day ${day + 1}` };
+}

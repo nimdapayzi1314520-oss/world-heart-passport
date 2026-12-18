@@ -1,0 +1,86 @@
+[
+  {
+    "kind": "date_dungeon",
+    "title": "男主专属约会副本",
+    "description": "以历史 DATE_SPOTS 的专属约会地点为入口，推进角色好感度与专属纪念品。",
+    "status": "playable",
+    "source": "new-design"
+  },
+  {
+    "kind": "fitness",
+    "title": "健身及运动互动",
+    "description": "在健身房/公园消耗精力，换取体力上限与角色互动。",
+    "status": "playable",
+    "source": "new-design"
+  },
+  {
+    "kind": "city_treasure",
+    "title": "城市寻宝",
+    "description": "按历史地点线索寻找纪念品，集齐触发隐藏成就。",
+    "status": "playable",
+    "source": "new-design"
+  },
+  {
+    "kind": "part_time_job",
+    "title": "兼职与旅行资金",
+    "description": "消耗精力换取旅行资金，供快速旅行与美食探索使用。",
+    "status": "playable",
+    "source": "new-design"
+  },
+  {
+    "kind": "food_exploration",
+    "title": "美食探索",
+    "description": "花费资金体验在地美食，恢复精力并收藏一条城市注脚。",
+    "status": "playable",
+    "source": "new-design"
+  },
+  {
+    "kind": "travel_challenge",
+    "title": "旅行挑战",
+    "description": "完成独行旅行挑战，作为多条件章节解锁的一条路径。",
+    "status": "playable",
+    "source": "new-design"
+  },
+  {
+    "kind": "social_event",
+    "title": "多人社交事件",
+    "description": "与多位男主/居民共同参与的社交事件，不进入排他关系。",
+    "status": "playable",
+    "source": "new-design"
+  },
+  {
+    "kind": "hidden_achievement",
+    "title": "隐藏成就与纪念品",
+    "description": "汇总已达成的隐藏成就与全部旅行纪念品。",
+    "status": "playable",
+    "source": "new-design"
+  },
+  {
+    "kind": "post_game_free_roam",
+    "title": "通关后的自由探索",
+    "description": "Day 30 之后继续自由探索，不影响已判定结局。",
+    "status": "playable",
+    "source": "new-design"
+  },
+  {
+    "kind": "festival",
+    "title": "节日活动",
+    "description": "按旅程日期开放在地节日，消耗资金与精力换取限定纪念品与护照印章（V4.0 新设计）。",
+    "status": "playable",
+    "source": "new-design"
+  },
+  {
+    "kind": "hidden_romance",
+    "title": "隐藏恋爱剧情",
+    "description": "需要正向旗标、好感度与隐藏地点；满足条件后触发专属隐藏剧情（V4.0 新设计）。",
+    "status": "playable",
+    "source": "new-design"
+  },
+  {
+    "kind": "special_encounter",
+    "title": "特殊人物相遇事件",
+    "description": "探索达到 3 处后确定性遭遇未锁线男主，写入人物记忆（V4.0 新设计）。",
+    "status": "playable",
+    "source": "new-design"
+  }
+]

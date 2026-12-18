@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-08-30",
+  "assetId": "passport",
+  "contract": "assets/3d/FORMAL_VISUAL_IDENTITY_CONTRACT.json",
+  "identityAuthority": "CANONICAL_BRAND_ASSETS.json",
+  "evaluatedArtifact": "assets/3d/source/scenes/butler_study/butler_study_candidate.glb#embedded-passport",
+  "evaluatedSha256": "cc37597adfb72bdaa824cdf459c90135365cab665df2908a1546c630d1e16b4f",
+  "canonicalEmblem": {
+    "path": "assets/brand/world-heart-passport-emblem.svg",
+    "sha256": "a442f4434d6648226e3a2b2087ca085fad8f87c307cd5e53a094bc8cf59f4cff",
+    "viewBox": "0 0 256 256",
+    "singletonCount": 1
+  },
+  "checks": {
+    "exact_chinese_title": "PASS",
+    "exact_english_title": "PASS",
+    "canonical_emblem_singleton": "PASS",
+    "deep_navy_and_passport_gold": "PASS",
+    "vertical_premium_passport_geometry": "PASS",
+    "no_mirrored_stretched_or_clipped_decal": "PASS"
+  },
+  "visualEvidence": [
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/02_passport_interaction.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/11_browser_passport_interaction.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/12_browser_passport_checkpoint_1_of_10.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4C_BUTLER_STUDY/07_formal_passport_interact_35ms.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4C_BUTLER_STUDY/13_formal_passport_interact_final.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4C_BUTLER_STUDY/08_formal_passport_checkpoint_clean.png"
+  ],
+  "result": "PASS_EMBEDDED_STUDY_PROP_IDENTITY",
+  "standaloneProductionSlot": "MISSING_FORMAL",
+  "note": "Identity acceptance applies to the single passport embedded in the accepted Study artifact. No standalone assets/3d/props/world_heart_passport.glb is claimed."
+}

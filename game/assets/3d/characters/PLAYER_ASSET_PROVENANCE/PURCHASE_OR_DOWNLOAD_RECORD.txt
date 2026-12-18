@@ -1,0 +1,12 @@
+Stage 2 local intake date: 2026-08-27
+Purchase price: USD 0; all three retained inputs are official free distributions.
+Payment/marketplace receipt: none applicable.
+
+Retained archives:
+- mpfb2-20260826.zip — official MPFB2 nightly/release package, version 2.0.17
+- makehuman_system_assets_cc0.zip — official MakeHuman system asset pack
+- Universal Animation Library[Standard].zip — Quaternius Standard/free package
+
+The exact browser/CDN transaction receipt was not retained. Authenticity and
+identity are tied to the official source pages, embedded package metadata/license
+text and the SHA-256 values in ORIGINAL_FILE_SHA256.txt and MODIFICATION_LOG.md.

@@ -1,0 +1,526 @@
+{
+  "schemaVersion": 1,
+  "product": "world-heart-passport-nine-leads",
+  "status": "PRODUCTION_SPEC_ONLY",
+  "assets": [
+    {
+      "id": "character:davis",
+      "kind": "character",
+      "path": "delivery/characters/davis.glb",
+      "label": "Davis / 戴维斯",
+      "contextId": "davis",
+      "maxBytes": 25165824,
+      "requiredAnimations": [
+        "Idle",
+        "Walk",
+        "Interact",
+        "Dialogue",
+        "Date"
+      ],
+      "requiredNodes": [
+        "RIG_ROOT",
+        "CHARACTER_ROOT"
+      ]
+    },
+    {
+      "id": "voice:davis",
+      "kind": "voice",
+      "path": "delivery/audio/voice/davis_greeting.ogg",
+      "label": "Davis / 戴维斯 初遇问候",
+      "contextId": "davis",
+      "maxBytes": 4194304
+    },
+    {
+      "id": "character:noah",
+      "kind": "character",
+      "path": "delivery/characters/noah.glb",
+      "label": "Noah / 诺亚",
+      "contextId": "noah",
+      "maxBytes": 25165824,
+      "requiredAnimations": [
+        "Idle",
+        "Walk",
+        "Interact",
+        "Dialogue",
+        "Date"
+      ],
+      "requiredNodes": [
+        "RIG_ROOT",
+        "CHARACTER_ROOT"
+      ]
+    },
+    {
+      "id": "voice:noah",
+      "kind": "voice",
+      "path": "delivery/audio/voice/noah_greeting.ogg",
+      "label": "Noah / 诺亚 初遇问候",
+      "contextId": "noah",
+      "maxBytes": 4194304
+    },
+    {
+      "id": "character:luca",
+      "kind": "character",
+      "path": "delivery/characters/luca.glb",
+      "label": "Luca / 卢卡",
+      "contextId": "luca",
+      "maxBytes": 25165824,
+      "requiredAnimations": [
+        "Idle",
+        "Walk",
+        "Interact",
+        "Dialogue",
+        "Date"
+      ],
+      "requiredNodes": [
+        "RIG_ROOT",
+        "CHARACTER_ROOT"
+      ]
+    },
+    {
+      "id": "voice:luca",
+      "kind": "voice",
+      "path": "delivery/audio/voice/luca_greeting.ogg",
+      "label": "Luca / 卢卡 初遇问候",
+      "contextId": "luca",
+      "maxBytes": 4194304
+    },
+    {
+      "id": "character:minato",
+      "kind": "character",
+      "path": "delivery/characters/minato.glb",
+      "label": "藤原凑",
+      "contextId": "minato",
+      "maxBytes": 25165824,
+      "requiredAnimations": [
+        "Idle",
+        "Walk",
+        "Interact",
+        "Dialogue",
+        "Date"
+      ],
+      "requiredNodes": [
+        "RIG_ROOT",
+        "CHARACTER_ROOT"
+      ]
+    },
+    {
+      "id": "voice:minato",
+      "kind": "voice",
+      "path": "delivery/audio/voice/minato_greeting.ogg",
+      "label": "藤原凑 初遇问候",
+      "contextId": "minato",
+      "maxBytes": 4194304
+    },
+    {
+      "id": "character:jaewon",
+      "kind": "character",
+      "path": "delivery/characters/jaewon.glb",
+      "label": "韩载元",
+      "contextId": "jaewon",
+      "maxBytes": 25165824,
+      "requiredAnimations": [
+        "Idle",
+        "Walk",
+        "Interact",
+        "Dialogue",
+        "Date"
+      ],
+      "requiredNodes": [
+        "RIG_ROOT",
+        "CHARACTER_ROOT"
+      ]
+    },
+    {
+      "id": "voice:jaewon",
+      "kind": "voice",
+      "path": "delivery/audio/voice/jaewon_greeting.ogg",
+      "label": "韩载元 初遇问候",
+      "contextId": "jaewon",
+      "maxBytes": 4194304
+    },
+    {
+      "id": "character:elian",
+      "kind": "character",
+      "path": "delivery/characters/elian.glb",
+      "label": "Élian / 埃利安",
+      "contextId": "elian",
+      "maxBytes": 25165824,
+      "requiredAnimations": [
+        "Idle",
+        "Walk",
+        "Interact",
+        "Dialogue",
+        "Date"
+      ],
+      "requiredNodes": [
+        "RIG_ROOT",
+        "CHARACTER_ROOT"
+      ]
+    },
+    {
+      "id": "voice:elian",
+      "kind": "voice",
+      "path": "delivery/audio/voice/elian_greeting.ogg",
+      "label": "Élian / 埃利安 初遇问候",
+      "contextId": "elian",
+      "maxBytes": 4194304
+    },
+    {
+      "id": "character:conor",
+      "kind": "character",
+      "path": "delivery/characters/conor.glb",
+      "label": "Conor / 康纳",
+      "contextId": "conor",
+      "maxBytes": 25165824,
+      "requiredAnimations": [
+        "Idle",
+        "Walk",
+        "Interact",
+        "Dialogue",
+        "Date"
+      ],
+      "requiredNodes": [
+        "RIG_ROOT",
+        "CHARACTER_ROOT"
+      ]
+    },
+    {
+      "id": "voice:conor",
+      "kind": "voice",
+      "path": "delivery/audio/voice/conor_greeting.ogg",
+      "label": "Conor / 康纳 初遇问候",
+      "contextId": "conor",
+      "maxBytes": 4194304
+    },
+    {
+      "id": "character:mikkel",
+      "kind": "character",
+      "path": "delivery/characters/mikkel.glb",
+      "label": "Mikkel / 米克尔",
+      "contextId": "mikkel",
+      "maxBytes": 25165824,
+      "requiredAnimations": [
+        "Idle",
+        "Walk",
+        "Interact",
+        "Dialogue",
+        "Date"
+      ],
+      "requiredNodes": [
+        "RIG_ROOT",
+        "CHARACTER_ROOT"
+      ]
+    },
+    {
+      "id": "voice:mikkel",
+      "kind": "voice",
+      "path": "delivery/audio/voice/mikkel_greeting.ogg",
+      "label": "Mikkel / 米克尔 初遇问候",
+      "contextId": "mikkel",
+      "maxBytes": 4194304
+    },
+    {
+      "id": "character:alonso",
+      "kind": "character",
+      "path": "delivery/characters/alonso.glb",
+      "label": "Alonso / 阿隆索",
+      "contextId": "alonso",
+      "maxBytes": 25165824,
+      "requiredAnimations": [
+        "Idle",
+        "Walk",
+        "Interact",
+        "Dialogue",
+        "Date"
+      ],
+      "requiredNodes": [
+        "RIG_ROOT",
+        "CHARACTER_ROOT"
+      ]
+    },
+    {
+      "id": "voice:alonso",
+      "kind": "voice",
+      "path": "delivery/audio/voice/alonso_greeting.ogg",
+      "label": "Alonso / 阿隆索 初遇问候",
+      "contextId": "alonso",
+      "maxBytes": 4194304
+    },
+    {
+      "id": "environment:new_york",
+      "kind": "environment",
+      "path": "delivery/environments/new_york.glb",
+      "label": "纽约 核心场所",
+      "contextId": "new_york",
+      "maxBytes": 50331648,
+      "requiredNodes": [
+        "WALKABLE",
+        "COLLISION_ROOT",
+        "PLAYER_SPAWN",
+        "INTERACTION_ANCHOR"
+      ]
+    },
+    {
+      "id": "ambient:new_york",
+      "kind": "ambient",
+      "path": "delivery/audio/ambient/new_york.ogg",
+      "label": "纽约 环境音循环",
+      "contextId": "new_york",
+      "maxBytes": 10485760
+    },
+    {
+      "id": "environment:vancouver",
+      "kind": "environment",
+      "path": "delivery/environments/vancouver.glb",
+      "label": "温哥华 核心场所",
+      "contextId": "vancouver",
+      "maxBytes": 50331648,
+      "requiredNodes": [
+        "WALKABLE",
+        "COLLISION_ROOT",
+        "PLAYER_SPAWN",
+        "INTERACTION_ANCHOR"
+      ]
+    },
+    {
+      "id": "ambient:vancouver",
+      "kind": "ambient",
+      "path": "delivery/audio/ambient/vancouver.ogg",
+      "label": "温哥华 环境音循环",
+      "contextId": "vancouver",
+      "maxBytes": 10485760
+    },
+    {
+      "id": "environment:rio",
+      "kind": "environment",
+      "path": "delivery/environments/rio.glb",
+      "label": "里约热内卢 核心场所",
+      "contextId": "rio",
+      "maxBytes": 50331648,
+      "requiredNodes": [
+        "WALKABLE",
+        "COLLISION_ROOT",
+        "PLAYER_SPAWN",
+        "INTERACTION_ANCHOR"
+      ]
+    },
+    {
+      "id": "ambient:rio",
+      "kind": "ambient",
+      "path": "delivery/audio/ambient/rio.ogg",
+      "label": "里约热内卢 环境音循环",
+      "contextId": "rio",
+      "maxBytes": 10485760
+    },
+    {
+      "id": "environment:tokyo",
+      "kind": "environment",
+      "path": "delivery/environments/tokyo.glb",
+      "label": "东京 核心场所",
+      "contextId": "tokyo",
+      "maxBytes": 50331648,
+      "requiredNodes": [
+        "WALKABLE",
+        "COLLISION_ROOT",
+        "PLAYER_SPAWN",
+        "INTERACTION_ANCHOR"
+      ]
+    },
+    {
+      "id": "ambient:tokyo",
+      "kind": "ambient",
+      "path": "delivery/audio/ambient/tokyo.ogg",
+      "label": "东京 环境音循环",
+      "contextId": "tokyo",
+      "maxBytes": 10485760
+    },
+    {
+      "id": "environment:seoul",
+      "kind": "environment",
+      "path": "delivery/environments/seoul.glb",
+      "label": "首尔 核心场所",
+      "contextId": "seoul",
+      "maxBytes": 50331648,
+      "requiredNodes": [
+        "WALKABLE",
+        "COLLISION_ROOT",
+        "PLAYER_SPAWN",
+        "INTERACTION_ANCHOR"
+      ]
+    },
+    {
+      "id": "ambient:seoul",
+      "kind": "ambient",
+      "path": "delivery/audio/ambient/seoul.ogg",
+      "label": "首尔 环境音循环",
+      "contextId": "seoul",
+      "maxBytes": 10485760
+    },
+    {
+      "id": "environment:geneva",
+      "kind": "environment",
+      "path": "delivery/environments/geneva.glb",
+      "label": "日内瓦 核心场所",
+      "contextId": "geneva",
+      "maxBytes": 50331648,
+      "requiredNodes": [
+        "WALKABLE",
+        "COLLISION_ROOT",
+        "PLAYER_SPAWN",
+        "INTERACTION_ANCHOR"
+      ]
+    },
+    {
+      "id": "ambient:geneva",
+      "kind": "ambient",
+      "path": "delivery/audio/ambient/geneva.ogg",
+      "label": "日内瓦 环境音循环",
+      "contextId": "geneva",
+      "maxBytes": 10485760
+    },
+    {
+      "id": "environment:dublin",
+      "kind": "environment",
+      "path": "delivery/environments/dublin.glb",
+      "label": "都柏林 核心场所",
+      "contextId": "dublin",
+      "maxBytes": 50331648,
+      "requiredNodes": [
+        "WALKABLE",
+        "COLLISION_ROOT",
+        "PLAYER_SPAWN",
+        "INTERACTION_ANCHOR"
+      ]
+    },
+    {
+      "id": "ambient:dublin",
+      "kind": "ambient",
+      "path": "delivery/audio/ambient/dublin.ogg",
+      "label": "都柏林 环境音循环",
+      "contextId": "dublin",
+      "maxBytes": 10485760
+    },
+    {
+      "id": "environment:copenhagen",
+      "kind": "environment",
+      "path": "delivery/environments/copenhagen.glb",
+      "label": "哥本哈根 核心场所",
+      "contextId": "copenhagen",
+      "maxBytes": 50331648,
+      "requiredNodes": [
+        "WALKABLE",
+        "COLLISION_ROOT",
+        "PLAYER_SPAWN",
+        "INTERACTION_ANCHOR"
+      ]
+    },
+    {
+      "id": "ambient:copenhagen",
+      "kind": "ambient",
+      "path": "delivery/audio/ambient/copenhagen.ogg",
+      "label": "哥本哈根 环境音循环",
+      "contextId": "copenhagen",
+      "maxBytes": 10485760
+    },
+    {
+      "id": "environment:barcelona",
+      "kind": "environment",
+      "path": "delivery/environments/barcelona.glb",
+      "label": "巴塞罗那 核心场所",
+      "contextId": "barcelona",
+      "maxBytes": 50331648,
+      "requiredNodes": [
+        "WALKABLE",
+        "COLLISION_ROOT",
+        "PLAYER_SPAWN",
+        "INTERACTION_ANCHOR"
+      ]
+    },
+    {
+      "id": "ambient:barcelona",
+      "kind": "ambient",
+      "path": "delivery/audio/ambient/barcelona.ogg",
+      "label": "巴塞罗那 环境音循环",
+      "contextId": "barcelona",
+      "maxBytes": 10485760
+    },
+    {
+      "id": "environment:singapore_city",
+      "kind": "environment",
+      "path": "delivery/environments/singapore_city.glb",
+      "label": "新加坡 核心场所",
+      "contextId": "singapore_city",
+      "maxBytes": 50331648,
+      "requiredNodes": [
+        "WALKABLE",
+        "COLLISION_ROOT",
+        "PLAYER_SPAWN",
+        "INTERACTION_ANCHOR"
+      ]
+    },
+    {
+      "id": "ambient:singapore_city",
+      "kind": "ambient",
+      "path": "delivery/audio/ambient/singapore_city.ogg",
+      "label": "新加坡 环境音循环",
+      "contextId": "singapore_city",
+      "maxBytes": 10485760
+    },
+    {
+      "id": "music:departure_piano",
+      "kind": "music",
+      "path": "delivery/audio/music/departure_piano.ogg",
+      "label": "出发钢琴主题",
+      "contextId": "departure_piano",
+      "maxBytes": 12582912
+    },
+    {
+      "id": "music:city_night_jazz",
+      "kind": "music",
+      "path": "delivery/audio/music/city_night_jazz.ogg",
+      "label": "城市夜景萨克斯主题",
+      "contextId": "city_night_jazz",
+      "maxBytes": 12582912
+    },
+    {
+      "id": "music:return_home",
+      "kind": "music",
+      "path": "delivery/audio/music/return_home.ogg",
+      "label": "返程主题",
+      "contextId": "return_home",
+      "maxBytes": 12582912
+    },
+    {
+      "id": "sfx:footstep_stone",
+      "kind": "sfx",
+      "path": "delivery/audio/sfx/footstep_stone.ogg",
+      "label": "石地脚步",
+      "contextId": "footstep_stone",
+      "maxBytes": 2097152
+    },
+    {
+      "id": "sfx:footstep_wood",
+      "kind": "sfx",
+      "path": "delivery/audio/sfx/footstep_wood.ogg",
+      "label": "木地板脚步",
+      "contextId": "footstep_wood",
+      "maxBytes": 2097152
+    },
+    {
+      "id": "sfx:interaction",
+      "kind": "sfx",
+      "path": "delivery/audio/sfx/interaction.ogg",
+      "label": "互动反馈",
+      "contextId": "interaction",
+      "maxBytes": 2097152
+    },
+    {
+      "id": "sfx:passport_stamp",
+      "kind": "sfx",
+      "path": "delivery/audio/sfx/passport_stamp.ogg",
+      "label": "护照盖章",
+      "contextId": "passport_stamp",
+      "maxBytes": 2097152
+    }
+  ]
+}

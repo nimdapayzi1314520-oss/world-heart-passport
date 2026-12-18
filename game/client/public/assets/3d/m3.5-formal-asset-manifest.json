@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "id": "player_rig",
+      "relative": "assets/3d/characters/player_rig.glb",
+      "formalAssetReady": true
+    },
+    {
+      "id": "davis_rig",
+      "relative": "assets/3d/characters/davis_rig.glb",
+      "formalAssetReady": true
+    },
+    {
+      "id": "times_square_day1",
+      "relative": "assets/3d/scenes/times_square_day1.glb",
+      "formalAssetReady": true
+    }
+  ]
+}

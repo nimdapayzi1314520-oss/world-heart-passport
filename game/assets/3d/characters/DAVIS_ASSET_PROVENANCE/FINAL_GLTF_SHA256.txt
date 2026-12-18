@@ -1,0 +1,1 @@
+2d1769c5cc4c3fda30d203eb2a0367ce2c84f21db9ae2915a4de26b726534f6f  assets/3d/characters/davis_rig.glb

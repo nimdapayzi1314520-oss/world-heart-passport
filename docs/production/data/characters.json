@@ -1,0 +1,912 @@
+{
+  "leads": [
+    {
+      "id": "davis",
+      "name": "Davis / 戴维斯",
+      "englishName": "Davis",
+      "localizedName": "戴维斯",
+      "age": 31,
+      "country": "美国",
+      "city": "纽约",
+      "cityId": "new_york",
+      "occupation": "独立纪录片导演",
+      "routeTheme": "truth_over_comfort",
+      "keyFlags": {
+        "positive": [
+          "truth_over_comfort",
+          "honest_cut",
+          "commitment_chosen"
+        ],
+        "negative": [
+          "fear_of_commitment",
+          "edited_truth",
+          "runaway"
+        ]
+      },
+      "auxiliaryFlags": {
+        "positive": [],
+        "negative": []
+      },
+      "defaults": {
+        "A": 0,
+        "T": 0,
+        "C": 50,
+        "relationshipStatus": "acquaintance",
+        "boundaryAgreement": false,
+        "routeStatus": "open",
+        "boundaryBrokenCount": 0
+      },
+      "endingThresholds": {
+        "A": 55,
+        "T": 65,
+        "C": 50,
+        "S": 45,
+        "I": 50
+      },
+      "anchorThresholds": {
+        "A": 60,
+        "T": 60,
+        "S": 50,
+        "I": 50
+      },
+      "maxBoundaryBrokenForHE": 0,
+      "themes": {
+        "M": "镜头第一次对准你时，Davis先问你愿不愿意被记录。",
+        "C": "一段真实素材牵涉他人的边界，你们必须决定怎样剪辑。",
+        "B": "远程通话里，他承认自由也意味着为选择负责。",
+        "D": "他把最终剪辑权放在桌上：自由与责任不能只选一边。"
+      },
+      "routeLines": [
+        "一起检查没有被镜头记录的生活",
+        "把沉默也留进日常",
+        "一段素材再次碰到真实边界",
+        "共同写下公开与保留的规则",
+        "项目邀约考验彼此责任",
+        "确认排他与各自工作的空间",
+        "最终剪辑引发信任危机",
+        "把可修改的未来写进片尾"
+      ],
+      "timelineDays": [
+        1,
+        2,
+        7
+      ],
+      "profileSource": "restored",
+      "visual": {
+        "status": "missing",
+        "note": "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
+        "newDesign": {
+          "regionConcept": "european",
+          "build": "修长结实，肩线平直",
+          "hair": "短而略乱的深棕发",
+          "face": "眉骨明显、眼窝偏深、下颌利落",
+          "wardrobe": "深色工装外套＋素色T恤＋旧运动鞋",
+          "temperament": "克制、观察型，习惯先问再拍",
+          "habit": "思考时用指节轻敲相机背带",
+          "source": "new-design"
+        }
+      }
+    },
+    {
+      "id": "noah",
+      "name": "Noah / 诺亚",
+      "englishName": "Noah",
+      "localizedName": "诺亚",
+      "age": 29,
+      "country": "加拿大",
+      "city": "温哥华",
+      "cityId": "vancouver",
+      "occupation": "野外救援向导",
+      "routeTheme": "asked_for_help",
+      "keyFlags": {
+        "positive": [
+          "asked_for_help",
+          "trust_handover",
+          "let_me_in"
+        ],
+        "negative": [
+          "silent_endurance",
+          "self_sacrifice",
+          "shut_out"
+        ]
+      },
+      "auxiliaryFlags": {
+        "positive": [
+          "waiting_outside"
+        ],
+        "negative": [
+          "boundary_pressed"
+        ]
+      },
+      "defaults": {
+        "A": 0,
+        "T": 0,
+        "C": 50,
+        "relationshipStatus": "acquaintance",
+        "boundaryAgreement": false,
+        "routeStatus": "open",
+        "boundaryBrokenCount": 0
+      },
+      "endingThresholds": {
+        "A": 55,
+        "T": 65,
+        "C": 50,
+        "S": 45,
+        "I": 50
+      },
+      "anchorThresholds": {
+        "A": 60,
+        "T": 60,
+        "S": 50,
+        "I": 50
+      },
+      "maxBoundaryBrokenForHE": 0,
+      "themes": {
+        "M": "山脚的救援演练结束后，Noah仍在确认每个人是否安全。",
+        "C": "他把疲惫藏进沉默，你可以靠近，也可以尊重他关上的门。",
+        "B": "新加坡转运站里，他第一次把求助说成完整的一句话。",
+        "D": "守护别人和允许自己被接住，终于成为同一道选择题。"
+      },
+      "routeLines": [
+        "学习在安全之外相处",
+        "他让你看见休息的一天",
+        "一次救援召回触发旧习惯",
+        "共同制作求助与联络清单",
+        "守护责任压缩了关系时间",
+        "确认排他也保留求助权",
+        "他再次试图独自承担风险",
+        "把“我需要你”写进返程计划"
+      ],
+      "timelineDays": [
+        3,
+        4,
+        18
+      ],
+      "profileSource": "restored",
+      "visual": {
+        "status": "missing",
+        "note": "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
+        "newDesign": {
+          "regionConcept": "european",
+          "build": "宽肩厚背，体格强壮",
+          "hair": "被风吹乱的浅棕短发",
+          "face": "眉眼温和、鼻梁挺直、晒痕明显",
+          "wardrobe": "防水冲锋衣＋抓绒内胆＋登山靴",
+          "temperament": "可靠、慢热，习惯把别人先安置好",
+          "habit": "说话前会先扫一眼天气和出口",
+          "source": "new-design"
+        }
+      }
+    },
+    {
+      "id": "luca",
+      "name": "Luca / 卢卡",
+      "englishName": "Luca",
+      "localizedName": "卢卡",
+      "age": 27,
+      "country": "巴西",
+      "city": "里约热内卢",
+      "cityId": "rio",
+      "occupation": "打击乐手／街头艺术家",
+      "routeTheme": "boundary_respected",
+      "keyFlags": {
+        "positive": [
+          "boundary_respected",
+          "real_self_shown",
+          "passion_shared"
+        ],
+        "negative": [
+          "perform_for_others",
+          "wall_up",
+          "crowd_mask"
+        ]
+      },
+      "auxiliaryFlags": {
+        "positive": [],
+        "negative": []
+      },
+      "defaults": {
+        "A": 0,
+        "T": 0,
+        "C": 50,
+        "relationshipStatus": "acquaintance",
+        "boundaryAgreement": false,
+        "routeStatus": "open",
+        "boundaryBrokenCount": 0
+      },
+      "endingThresholds": {
+        "A": 55,
+        "T": 65,
+        "C": 50,
+        "S": 45,
+        "I": 50
+      },
+      "anchorThresholds": {
+        "A": 60,
+        "T": 60,
+        "S": 50,
+        "I": 50
+      },
+      "maxBoundaryBrokenForHE": 0,
+      "themes": {
+        "M": "街头鼓点穿过广场，Luca先为你留出一个不被人群挤压的位置。",
+        "C": "舞台邀请与私人边界发生冲突，他等你说出真实意愿。",
+        "B": "热情褪去之后，你们讨论怎样让靠近不吞没彼此。",
+        "D": "他问：热烈是否也能尊重每一次停下。"
+      },
+      "routeLines": [
+        "热情之后仍保留各自节奏",
+        "一起逛没有观众的市场",
+        "公开演出触碰私人边界",
+        "共同约定舞台与生活的分界",
+        "人群期待让真实关系承压",
+        "确认排他而不占有彼此",
+        "一次越界邀请引发争执",
+        "用清醒同意准备最终旅程"
+      ],
+      "timelineDays": [
+        5,
+        6,
+        18
+      ],
+      "profileSource": "restored",
+      "visual": {
+        "status": "missing",
+        "note": "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
+        "newDesign": {
+          "regionConcept": "latinamerican",
+          "build": "精瘦灵活，肌肉线条紧实",
+          "hair": "卷曲黑发、鬓角略长",
+          "face": "眼型圆亮、笑纹深、肤色偏暖",
+          "wardrobe": "印花短袖＋宽松长裤＋手链",
+          "temperament": "外放、体贴，习惯先给对方留出空间",
+          "habit": "无意识用手指在腿上打四拍节奏",
+          "source": "new-design"
+        }
+      }
+    },
+    {
+      "id": "minato",
+      "name": "Fujiwara Minato / 藤原凑",
+      "englishName": "Fujiwara Minato",
+      "localizedName": "藤原凑",
+      "age": 30,
+      "country": "日本",
+      "city": "东京",
+      "cityId": "tokyo",
+      "occupation": "能乐师",
+      "routeTheme": "broke_protocol",
+      "keyFlags": {
+        "positive": [
+          "broke_protocol",
+          "voice_outside_noh",
+          "self_chosen"
+        ],
+        "negative": [
+          "inherit_burden",
+          "silence_for_family",
+          "role_locked"
+        ]
+      },
+      "auxiliaryFlags": {
+        "positive": [],
+        "negative": []
+      },
+      "defaults": {
+        "A": 0,
+        "T": 0,
+        "C": 50,
+        "relationshipStatus": "acquaintance",
+        "boundaryAgreement": false,
+        "routeStatus": "open",
+        "boundaryBrokenCount": 0
+      },
+      "endingThresholds": {
+        "A": 55,
+        "T": 65,
+        "C": 50,
+        "S": 45,
+        "I": 50
+      },
+      "anchorThresholds": {
+        "A": 60,
+        "T": 60,
+        "S": 50,
+        "I": 50
+      },
+      "maxBoundaryBrokenForHE": 0,
+      "themes": {
+        "M": "能舞台后的安静里，藤原凑让你听见面具之外的呼吸。",
+        "C": "家族协议要求他继续沉默，而一次排练给了他偏离的机会。",
+        "B": "在新加坡，他用自己的声音读出一段未写进谱本的话。",
+        "D": "传承与自我不再被假装成只能牺牲一边。"
+      },
+      "routeLines": [
+        "在仪式之外第一次并肩醒来",
+        "学习共享无须完美的日常",
+        "家族召回要求他恢复旧角色",
+        "把传承与个人声音同时排进计划",
+        "舆论压力逼他重新沉默",
+        "确认排他且不替彼此发言",
+        "演出前夜他几乎锁回角色里",
+        "以自己的名字签下最终决定"
+      ],
+      "timelineDays": [
+        8,
+        9,
+        19
+      ],
+      "profileSource": "restored",
+      "visual": {
+        "status": "missing",
+        "note": "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
+        "newDesign": {
+          "regionConcept": "eastasian",
+          "build": "清瘦挺拔，肩颈线条克制",
+          "hair": "整齐黑发、后颈略长",
+          "face": "眼型细长、鼻梁窄、表情幅度很小",
+          "wardrobe": "深色作务衣／简洁西装＋布履",
+          "temperament": "内敛、精准，习惯先停一拍再开口",
+          "habit": "说话前会先把袖口理平",
+          "source": "new-design"
+        }
+      }
+    },
+    {
+      "id": "jaewon",
+      "name": "Han Jae-won / 韩载元",
+      "englishName": "Han Jae-won",
+      "localizedName": "韩载元",
+      "age": 26,
+      "country": "韩国",
+      "city": "首尔",
+      "cityId": "seoul",
+      "occupation": "电竞教练／战术分析师",
+      "routeTheme": "loss_shared",
+      "keyFlags": {
+        "positive": [
+          "loss_shared",
+          "teammate_chosen",
+          "worth_beyond_win"
+        ],
+        "negative": [
+          "win_at_all_cost",
+          "blame_self",
+          "push_away"
+        ]
+      },
+      "auxiliaryFlags": {
+        "positive": [],
+        "negative": []
+      },
+      "defaults": {
+        "A": 0,
+        "T": 0,
+        "C": 50,
+        "relationshipStatus": "acquaintance",
+        "boundaryAgreement": false,
+        "routeStatus": "open",
+        "boundaryBrokenCount": 0
+      },
+      "endingThresholds": {
+        "A": 55,
+        "T": 65,
+        "C": 50,
+        "S": 45,
+        "I": 50
+      },
+      "anchorThresholds": {
+        "A": 60,
+        "T": 60,
+        "S": 50,
+        "I": 50
+      },
+      "maxBoundaryBrokenForHE": 0,
+      "themes": {
+        "M": "韩载元把比赛复盘暂停在失败的一帧，没有急着找替罪羊。",
+        "C": "连败压力逼近，他必须决定输赢是否等于人的价值。",
+        "B": "他把最难启齿的失败交给你共同复盘。",
+        "D": "屏幕熄灭后，他第一次谈论胜负之外的自己。"
+      },
+      "routeLines": [
+        "不以胜负定义锁线后的关系",
+        "一起度过没有排名的一天",
+        "关键比赛失利触发自我否定",
+        "把训练与休息写进共同计划",
+        "舆论把关系当成新的战术弱点",
+        "确认排他但不互做教练",
+        "他想用推开你保护战队",
+        "关闭比分屏后准备最终选择"
+      ],
+      "timelineDays": [
+        10,
+        11,
+        19
+      ],
+      "profileSource": "restored",
+      "visual": {
+        "status": "missing",
+        "note": "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
+        "newDesign": {
+          "regionConcept": "eastasian",
+          "build": "匀称偏瘦，坐姿笔直",
+          "hair": "染过的浅棕短发、刘海齐整",
+          "face": "眼型利落、眉峰清晰、皮肤冷白",
+          "wardrobe": "队服外套＋连帽衫＋运动鞋",
+          "temperament": "理性、好胜，习惯把情绪压成数据",
+          "habit": "复盘时会用笔尖点屏幕上的时间戳",
+          "source": "new-design"
+        }
+      }
+    },
+    {
+      "id": "elian",
+      "name": "Élian / 埃利安",
+      "englishName": "Élian",
+      "localizedName": "埃利安",
+      "age": 34,
+      "country": "瑞士",
+      "city": "日内瓦",
+      "cityId": "geneva",
+      "occupation": "精密钟表匠",
+      "routeTheme": "chaos_accepted",
+      "keyFlags": {
+        "positive": [
+          "chaos_accepted",
+          "imperfect_shared",
+          "clock_unwound"
+        ],
+        "negative": [
+          "over_control",
+          "precision_defense",
+          "plan_frozen"
+        ]
+      },
+      "auxiliaryFlags": {
+        "positive": [],
+        "negative": []
+      },
+      "defaults": {
+        "A": 0,
+        "T": 0,
+        "C": 50,
+        "relationshipStatus": "acquaintance",
+        "boundaryAgreement": false,
+        "routeStatus": "open",
+        "boundaryBrokenCount": 0
+      },
+      "endingThresholds": {
+        "A": 55,
+        "T": 65,
+        "C": 50,
+        "S": 45,
+        "I": 50
+      },
+      "anchorThresholds": {
+        "A": 60,
+        "T": 60,
+        "S": 50,
+        "I": 50
+      },
+      "maxBoundaryBrokenForHE": 0,
+      "themes": {
+        "M": "Élian的工坊精确到秒，偏偏一枚零件在你面前滑落。",
+        "C": "计划被临时打乱，他的控制感也出现裂缝。",
+        "B": "他把一只未校准的表留在桌上，允许时间暂时不准确。",
+        "D": "控制和信任之间，他决定给共同生活留下误差。"
+      },
+      "routeLines": [
+        "让锁线后的生活保留误差",
+        "共同处理一顿延误的晚餐",
+        "工坊事故打乱所有精确安排",
+        "把不可控时间写进共同日历",
+        "交付期限让控制欲再次升高",
+        "确认排他和各自的私人刻度",
+        "一枚错误零件引爆关系危机",
+        "让未校准的钟陪你们走向终点"
+      ],
+      "timelineDays": [
+        12,
+        13,
+        19
+      ],
+      "profileSource": "restored",
+      "visual": {
+        "status": "missing",
+        "note": "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
+        "newDesign": {
+          "regionConcept": "european",
+          "build": "中等偏瘦，仪态端正",
+          "hair": "一丝不苟的深灰短发",
+          "face": "眉眼冷峻、颧骨清晰、法令纹浅",
+          "wardrobe": "高领毛衣＋剪裁合身的外套＋腕表",
+          "temperament": "精确、疏离，习惯把事情排进刻度",
+          "habit": "听人说话时会不自觉看一眼表",
+          "source": "new-design"
+        }
+      }
+    },
+    {
+      "id": "conor",
+      "name": "Conor / 康纳",
+      "englishName": "Conor",
+      "localizedName": "康纳",
+      "age": 28,
+      "country": "爱尔兰",
+      "city": "都柏林",
+      "cityId": "dublin",
+      "occupation": "民谣歌手／酒吧主理",
+      "routeTheme": "home_chosen",
+      "keyFlags": {
+        "positive": [
+          "home_chosen",
+          "song_for_one",
+          "stayed"
+        ],
+        "negative": [
+          "drift_forever",
+          "song_as_wall",
+          "leave_again"
+        ]
+      },
+      "auxiliaryFlags": {
+        "positive": [],
+        "negative": []
+      },
+      "defaults": {
+        "A": 0,
+        "T": 0,
+        "C": 50,
+        "relationshipStatus": "acquaintance",
+        "boundaryAgreement": false,
+        "routeStatus": "open",
+        "boundaryBrokenCount": 0
+      },
+      "endingThresholds": {
+        "A": 55,
+        "T": 65,
+        "C": 50,
+        "S": 45,
+        "I": 50
+      },
+      "anchorThresholds": {
+        "A": 60,
+        "T": 60,
+        "S": 50,
+        "I": 50
+      },
+      "maxBoundaryBrokenForHE": 0,
+      "themes": {
+        "M": "Conor的歌唱到一半停下，问你是否愿意听没有掌声的版本。",
+        "C": "酒吧续约与下一次远行同时到来，归处变得具体。",
+        "B": "他写了一首只给一个人听的歌，没有上传到任何平台。",
+        "D": "漂泊仍在远方，但他第一次主动说出想回来的地方。"
+      },
+      "routeLines": [
+        "决定留下后面对真实日常",
+        "一起整理酒吧开门前的桌椅",
+        "巡演机会再次召唤漂泊",
+        "共同安排远行与回家的周期",
+        "家与自由被误解成彼此束缚",
+        "确认排他但不取消远方",
+        "他差点用一首歌代替解释",
+        "亲口说完没有押韵的承诺"
+      ],
+      "timelineDays": [
+        14,
+        15,
+        20
+      ],
+      "profileSource": "restored",
+      "visual": {
+        "status": "missing",
+        "note": "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
+        "newDesign": {
+          "regionConcept": "european",
+          "build": "精瘦略驼，手指修长",
+          "hair": "微卷红棕发、胡茬不整",
+          "face": "眼尾带笑、雀斑明显、鼻梁微钩",
+          "wardrobe": "粗针织开衫＋旧衬衫＋皮靴",
+          "temperament": "随性、念旧，习惯用歌代替寒暄",
+          "habit": "想事情时会拨一下吉他拨片",
+          "source": "new-design"
+        }
+      }
+    },
+    {
+      "id": "mikkel",
+      "name": "Mikkel / 米克尔",
+      "englishName": "Mikkel",
+      "localizedName": "米克尔",
+      "age": 32,
+      "country": "丹麦",
+      "city": "哥本哈根",
+      "cityId": "copenhagen",
+      "occupation": "极简建筑设计师",
+      "routeTheme": "plan_revised",
+      "keyFlags": {
+        "positive": [
+          "plan_revised",
+          "mess_accepted",
+          "space_opened"
+        ],
+        "negative": [
+          "rigid_plan",
+          "emotional_stoic",
+          "blueprint_only"
+        ]
+      },
+      "auxiliaryFlags": {
+        "positive": [
+          "plan_coauthored"
+        ],
+        "negative": []
+      },
+      "defaults": {
+        "A": 0,
+        "T": 0,
+        "C": 50,
+        "relationshipStatus": "acquaintance",
+        "boundaryAgreement": false,
+        "routeStatus": "open",
+        "boundaryBrokenCount": 0
+      },
+      "endingThresholds": {
+        "A": 55,
+        "T": 65,
+        "C": 50,
+        "S": 45,
+        "I": 50
+      },
+      "anchorThresholds": {
+        "A": 60,
+        "T": 60,
+        "S": 50,
+        "I": 50
+      },
+      "maxBoundaryBrokenForHE": 0,
+      "themes": {
+        "M": "Mikkel摊开一张极简路线图，给你的临时起意留了空白。",
+        "C": "完美蓝图遇到现实修改，他必须接受共同决定会留下痕迹。",
+        "B": "他把两个人的需求画进同一张可修改的平面图。",
+        "D": "计划不再是命令，而成为可以一起修订的承诺。"
+      },
+      "routeLines": [
+        "允许锁线后的第一天没有图纸",
+        "共同改变房间里一把椅子的位置",
+        "施工变更触发对失控的恐惧",
+        "把两个人写成共同决策者",
+        "预算压力让他重新变得冷硬",
+        "确认排他与修改计划的权利",
+        "旧蓝图几乎覆盖你的需求",
+        "在空白处画下最终同行路线"
+      ],
+      "timelineDays": [
+        16,
+        17,
+        20
+      ],
+      "profileSource": "restored",
+      "visual": {
+        "status": "missing",
+        "note": "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
+        "newDesign": {
+          "regionConcept": "european",
+          "build": "高挑清瘦，骨架分明",
+          "hair": "极短浅金发、发际线整齐",
+          "face": "五官清淡、眼距略宽、下颌平直",
+          "wardrobe": "单色高领＋廓形大衣＋细框眼镜",
+          "temperament": "冷静、留白，习惯先画草图再表态",
+          "habit": "谈话时会在纸上无意识画方格",
+          "source": "new-design"
+        }
+      }
+    },
+    {
+      "id": "alonso",
+      "name": "Alonso / 阿隆索",
+      "englishName": "Alonso",
+      "localizedName": "阿隆索",
+      "age": 30,
+      "country": "西班牙",
+      "city": "巴塞罗那",
+      "cityId": "barcelona",
+      "occupation": "弗拉明戈舞者／剧场演员",
+      "routeTheme": "mask_off",
+      "keyFlags": {
+        "positive": [
+          "mask_off",
+          "truth_on_stage",
+          "stayed_visible"
+        ],
+        "negative": [
+          "stage_forever",
+          "pride_wall",
+          "perform_love"
+        ]
+      },
+      "auxiliaryFlags": {
+        "positive": [],
+        "negative": []
+      },
+      "defaults": {
+        "A": 0,
+        "T": 0,
+        "C": 50,
+        "relationshipStatus": "acquaintance",
+        "boundaryAgreement": false,
+        "routeStatus": "open",
+        "boundaryBrokenCount": 0
+      },
+      "endingThresholds": {
+        "A": 55,
+        "T": 65,
+        "C": 50,
+        "S": 45,
+        "I": 50
+      },
+      "anchorThresholds": {
+        "A": 60,
+        "T": 60,
+        "S": 50,
+        "I": 50
+      },
+      "maxBoundaryBrokenForHE": 0,
+      "themes": {
+        "M": "舞台灯熄灭后，Alonso仍没有立刻摘下面具。",
+        "C": "谢幕后的沉默迫使他区分表演的爱与真实的靠近。",
+        "B": "他在没有观众的排练厅里，允许你看见失误与迟疑。",
+        "D": "当掌声不存在，他仍选择留在真实关系里。"
+      },
+      "routeLines": [
+        "谢幕后以真实身份开始一天",
+        "一起练习没有观众的早餐",
+        "剧场要求他把关系包装成宣传",
+        "共同决定哪些故事不属于舞台",
+        "新角色让骄傲与不安同时升高",
+        "确认排他而不是表演承诺",
+        "首演失误让他重新戴上面具",
+        "不开灯，也把最终真话说完"
+      ],
+      "timelineDays": [
+        14,
+        15,
+        20
+      ],
+      "profileSource": "restored",
+      "visual": {
+        "status": "missing",
+        "note": "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
+        "newDesign": {
+          "regionConcept": "latinamerican",
+          "build": "舞者体型，腰背有力、线条修长",
+          "hair": "后梳黑发、鬓角利落",
+          "face": "眉浓眼深、鼻梁高、唇线清晰",
+          "wardrobe": "修身衬衫＋深色长裤＋短靴",
+          "temperament": "骄傲、戏剧感，习惯用姿态先说话",
+          "habit": "紧张时会转一下手上的戒指",
+          "source": "new-design"
+        }
+      }
+    }
+  ],
+  "lore": [
+    {
+      "id": "davis",
+      "source": "new-design",
+      "backstory": "二十多岁时拍过一部无人上映的社区影像，从此坚持「先征得同意，再按下录制」。他相信镜头能保存真话，也能替人编造不该承担的故事。",
+      "personality": "观察多于表达，习惯把判断留到素材剪完以后；对真诚极其敏感，对表演式的亲密反应冷淡。",
+      "speechStyle": "句子短，常以问题代替表态；回避承诺时会改谈工作细节。",
+      "habits": "思考时用指节轻敲相机背带；说不出口的话会先写进拍摄笔记。",
+      "firstMeeting": "时代广场的拍摄现场，他把镜头先转向自己，问你是否愿意被记录，而不是把你直接放进画面。",
+      "conflict": "一段真实素材牵涉第三人的隐私，剪辑权成为你们之间第一次真正的边界谈判。",
+      "loveEnding": "片尾字幕里没有你的名字，但最后一镜是两个人对着同一段素材沉默地笑——他把「不公开」也当成一种承诺。",
+      "partingEnding": "成片上映那晚他坐在最后一排，散场后只留下一句「谢谢你愿意被拍」，然后独自走进剪辑室。",
+      "dateScenario": "在 DUMBO 书店挑一本没有署名的影像集，轮流说出照片里最不愿被拍到的部分。"
+    },
+    {
+      "id": "noah",
+      "source": "new-design",
+      "backstory": "在一次山难后成为向导，长期把别人的安全排在自己之前；他把疲惫视为私人问题，习惯了递出援手却从不伸手求助。",
+      "personality": "可靠、慢热、少抱怨；真正放松时才会露出笨拙的幽默。",
+      "speechStyle": "陈述句多，给出具体指令；被关心时用「还好」两个字把话题关上。",
+      "habits": "每次进新场所先看出口与天气；会把别人的鞋带松了这件事记在心里。",
+      "firstMeeting": "救援演练结束后，他逐个确认每个人是否安全，最后才想起自己还没喝水。",
+      "conflict": "一次真实的召回让他想独自上山，你必须决定是尊重他的职责，还是要求他把求助说完整。",
+      "loveEnding": "返程计划的第一页写着「我需要你」，字迹很重。他终于把被接住和守护别人放进同一句话里。",
+      "partingEnding": "他把联络清单交给你就出发了，名单第一行留着空白——那是他第一次想写却没敢写的名字。",
+      "dateScenario": "在海堤雨棚下一起整理一份「谁也不许独自承担」的联络清单。"
+    },
+    {
+      "id": "luca",
+      "source": "new-design",
+      "backstory": "从街头鼓点里长大，靠即兴维持生活也靠它保护自己；舞台上的热烈和台下的安静几乎是两个人。",
+      "personality": "外放体贴，善于给陌生人留位置；对越界极其敏感，宁可打断气氛也不含糊带过。",
+      "speechStyle": "会把话说到一半等对方反应，常用「你说了算」收尾。",
+      "habits": "无意识在腿上打四拍；紧张时会去调不存在的鼓面。",
+      "firstMeeting": "广场鼓点里他为你在人群外侧留出一个不会被挤到的位置，然后才问你的名字。",
+      "conflict": "一场公开演出想把你写进表演，他等着你说出真实意愿，而不是替你答应。",
+      "loveEnding": "最后一次演出他把鼓留给你敲第一下，全场安静——那是他为「热烈也可以停下来」留下的证据。",
+      "partingEnding": "他送你一张四拍节奏卡，背面写着「你的速度」，演出结束就再没有出现在同一条街上。",
+      "dateScenario": "在没有观众的社区排练院落，用水桶打一段只属于两个人的节奏。"
+    },
+    {
+      "id": "minato",
+      "source": "new-design",
+      "backstory": "家族传承要求他戴上能乐面具、也要求他隐去自己的声音；他在重复了多年的同一出戏里，逐渐分不清哪一句是自己的。",
+      "personality": "内敛精准，情绪幅度极小；一旦决定偏离，就会异常坚定。",
+      "speechStyle": "话少、留白多，常用「嗯」表示已经听懂；拒绝时不解释理由。",
+      "habits": "开口前会把袖口理平；走过木地板时会下意识踩在没有声音的位置。",
+      "firstMeeting": "能舞台后的安静里，他让你听见面具之外的呼吸，而不是先介绍自己的家名。",
+      "conflict": "家族协议要求他继续沉默，一次排练给了他偏离的机会，也给了你两个人都承担后果的选择。",
+      "loveEnding": "最终演出他用自己的名字签下节目单，面具放在台口——没有戴，也没有摔。",
+      "partingEnding": "他照旧戴上面具谢幕，台下没有人知道那一场的独白换了词。",
+      "dateScenario": "在面具修复小店，一起把一道旧裂纹补好，但不把它藏掉。"
+    },
+    {
+      "id": "jaewon",
+      "source": "new-design",
+      "backstory": "从选手转到教练后，他把胜负翻译成战术语言，却始终没学会翻译失败；一次连败让他开始怀疑数字能否衡量人。",
+      "personality": "理性、好胜、复盘成瘾；在信任的人面前才会承认自己疼。",
+      "speechStyle": "习惯给出结论再补论据；情绪上来时会改用数据说法。",
+      "habits": "复盘时用笔尖点屏幕上的时间戳；输了会先把外设摆正再说别的。",
+      "firstMeeting": "他把比赛暂停在失败的一帧，没有急着找替罪羊，只问你看到了什么。",
+      "conflict": "连败与舆论逼近，他必须决定胜负是否等于人的价值，以及是否把你当成弱点推开。",
+      "loveEnding": "屏幕熄灭后他关掉比分系统，第一次说「今天不统计」，然后和你一起走出训练室。",
+      "partingEnding": "他留下完整复盘文档，把你的名字从战术板上一格格擦掉，动作很慢。",
+      "dateScenario": "在地下街机厅一台合作游戏前，故意不打训练局，只把另一支手柄递给你。"
+    },
+    {
+      "id": "elian",
+      "source": "new-design",
+      "backstory": "精密钟表匠，把可控当作礼貌；一枚始终调不准的表让他第一次承认，有些误差不是故障而是生活的样子。",
+      "personality": "冷峻克制，待人有礼但保持距离；越在意越会用行程表回避。",
+      "speechStyle": "精确、带时间点；说「稍等」时通常是在重新排序自己的情绪。",
+      "habits": "听人说话会看一眼表；把零件按尺寸排列，却留一个位置给不配套的那一枚。",
+      "firstMeeting": "工坊里一枚零件在你面前滑落，他没有先纠正误差，而是问你有没有看见它滚去哪里。",
+      "conflict": "计划被临时打乱，控制感出现裂缝——他需要决定要不要把不可控的时间写进共同生活。",
+      "loveEnding": "桌上那只未校准的表一直没修，你们靠它判断什么时候该出发，误差反而成了默契。",
+      "partingEnding": "他按时交付了最后一只表，附一张纸条：「此表走时准确，我们没有。」",
+      "dateScenario": "在周末零件市集挑一枚无法配套的齿轮，不纠正摊主的分类。"
+    },
+    {
+      "id": "conor",
+      "source": "new-design",
+      "backstory": "巡演多年、酒吧开了一间又关了一间，他把「随时可以走」当作自由，直到有人问他想回来的地方是哪里。",
+      "personality": "随性念旧，热闹里最安静的那个；用歌代替寒暄，但也因此常常说不清重点。",
+      "speechStyle": "句子带节奏感，习惯把回答押韵；认真时会突然不押韵，那才是真话。",
+      "habits": "想事情时拨吉他拨片；记得每位常客的酒，不记得自己的行程。",
+      "firstMeeting": "歌唱到一半停下，问你是否愿意听没有掌声的版本。",
+      "conflict": "续约与巡演同时到来，归处第一次变得具体，他需要区分「留下」和「被困住」。",
+      "loveEnding": "他亲口说完没有押韵的承诺，然后才拿起吉他——那一句终于没有旋律可以躲。",
+      "partingEnding": "酒吧照常营业，点唱单最后一首是他没唱过的歌，谁也不知道那是留给谁的。",
+      "dateScenario": "在二手唱片店找一张没有掌声的现场录音，两个人轮流说出不想被记住的一段。"
+    },
+    {
+      "id": "mikkel",
+      "source": "new-design",
+      "backstory": "以极简著称的建筑师，相信好的设计不留多余痕迹；直到有人在他的图上画了一把椅子，他才发现留白也可以被共同决定。",
+      "personality": "冷静克制，习惯把情感翻译成空间关系；放松时会露出很少见的幽默。",
+      "speechStyle": "条理清晰，先给结论再画图；不想回答时会说「这要再看看」。",
+      "habits": "谈话时无意识画方格；会把房间里的椅子转向不常用的角度。",
+      "firstMeeting": "他摊开极简路线图，在你的临时起意处留了一块空白，而不是画满。",
+      "conflict": "完美蓝图遇到现实修改，他必须接受共同决定会留下痕迹。",
+      "loveEnding": "最终图纸上有一块谁都改过的空白，标注写着「一起决定」而不是他的签名。",
+      "partingEnding": "他寄来第七版平面图，椅子仍朝向你当初随口说的方向，没有附一个字。",
+      "dateScenario": "在城市设计图书馆看被改过七次的失败方案，轮流指出最想改的那一笔。"
+    },
+    {
+      "id": "alonso",
+      "source": "new-design",
+      "backstory": "剧场演员与弗拉明戈舞者，习惯用面具和掌声确认自己被看见；真正难的是在没有观众的排练厅里仍然站得住。",
+      "personality": "骄傲、戏剧感强，姿态先于语言；对表演式的亲密有清醒的羞耻感。",
+      "speechStyle": "句子带舞台感，喜欢反问；真话出现时反而会压低声音。",
+      "habits": "紧张时转手上的戒指；谢幕后不会立刻摘下面具。",
+      "firstMeeting": "舞台灯熄灭后他没有立刻摘面具，你因此先听见了他的声音而不是表情。",
+      "conflict": "剧场想把你们的关系统一包装成宣传，他必须区分表演的爱与真实的靠近。",
+      "loveEnding": "不开灯，也没有观众，他把最后一句真话说完，然后留在原地。",
+      "partingEnding": "首演成功那晚他把花留在后台，没有送出去——那是他第一次没有把告别演成戏。",
+      "dateScenario": "在街区花摊挑一支不适合上镜的花，不猜要送给谁。"
+    }
+  ]
+}

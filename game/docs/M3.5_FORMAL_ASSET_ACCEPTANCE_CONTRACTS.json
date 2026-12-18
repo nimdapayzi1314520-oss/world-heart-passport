@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "status": "PRE_PRODUCTION_CONTRACT_ONLY",
+  "promotionPolicy": "No candidate becomes FORMAL_ACCEPTED without exact-hash asset-specific evidence and required human approval.",
+  "assets": {
+    "heartline_lobby": {
+      "expectedLogicalPath": "assets/3d/scenes/heartline_lobby.glb",
+      "assetType": "GLB_SCENE",
+      "currentStatus": "FORMAL_CANDIDATE_ONLY",
+      "day1Impact": "BLOCKS_DAY1_FLOW",
+      "minimumBytes": 1024,
+      "minimumMeshCount": 8,
+      "requireMaterials": true,
+      "requireTextures": true,
+      "boundingDiagonalRange": { "min": 10, "max": 120 },
+      "requiredNodeAliases": {
+        "root": ["DAY1_HEARTLINE_LOBBY_ROOT", "HEARTLINE_LOBBY_ROOT", "ENV_ROOT"],
+        "walkableRoot": ["walkable_ground", "WALKABLE_ROOT"],
+        "collisionRoot": ["collision_static", "COLLISION_ROOT"],
+        "playerSpawn": ["player_spawn", "PLAYER_SPAWN"],
+        "cameraBounds": ["camera_bounds", "CAMERA_BOUNDS"],
+        "navmesh": ["navmesh", "NAVMESH"],
+        "checkin": ["interaction_checkin", "INTERACTION_CHECKIN"],
+        "elevator": ["interaction_elevator", "INTERACTION_ELEVATOR"]
+      },
+      "runtimeAcceptance": ["spawn_grounded", "collision_excludes_major_geometry", "navigation_covers_route", "camera_bounds_contain_gameplay", "checkin_radius_2.8m", "elevator_radius_2.4m", "hotel_transition_and_save_stable"],
+      "visualAcceptance": ["same_property_identity", "spacious_reception_depth", "premium_stone_dark_wood_and_warm_light", "no_baked_gameplay_text", "no_proxy_or_placeholder_geometry"],
+      "humanApprovals": ["visual_art_direction", "gameplay_camera_review", "commercial_provenance"]
+    },
+    "heartline_room": {
+      "expectedLogicalPath": "assets/3d/scenes/heartline_room.glb",
+      "assetType": "GLB_SCENE",
+      "currentStatus": "MISSING_FORMAL",
+      "day1Impact": "BLOCKS_DAY1_FLOW",
+      "minimumBytes": 1024,
+      "minimumMeshCount": 6,
+      "requireMaterials": true,
+      "requireTextures": true,
+      "boundingDiagonalRange": { "min": 7, "max": 80 },
+      "requiredNodeAliases": {
+        "root": ["DAY1_HEARTLINE_ROOM_ROOT", "HEARTLINE_ROOM_ROOT", "ENV_ROOT"],
+        "walkableRoot": ["walkable_ground", "WALKABLE_ROOT"],
+        "collisionRoot": ["collision_static", "COLLISION_ROOT"],
+        "playerSpawn": ["player_spawn", "PLAYER_SPAWN"],
+        "cameraBounds": ["camera_bounds", "CAMERA_BOUNDS"],
+        "navmesh": ["navmesh", "NAVMESH"],
+        "settle": ["interaction_settle", "INTERACTION_SETTLE"],
+        "window": ["interaction_window", "INTERACTION_WINDOW"],
+        "exit": ["interaction_exit", "INTERACTION_EXIT"]
+      },
+      "productionBrief": {
+        "layout": "One coherent premium hotel room with entry vestibule, bed zone, desk/seating zone, circulation route, city window, and exit return path.",
+        "gameplayScale": "Meters; at least 6m x 4m unobstructed playable footprint inside the existing 15.4m x 10m camera envelope.",
+        "spawn": "Grounded player_spawn in the entry vestibule, facing the room interior, at least 0.8m clear of collision.",
+        "collision": "At least two collision meshes covering floor envelope and major furniture/walls; no blocking of required route.",
+        "navigation": "navmesh covers spawn-to-settle, settle-to-window, and window-to-exit routes with player-radius clearance.",
+        "camera": "camera_bounds remains inside x=-7.7..7.7 and z=-5..5, prevents wall/window escape, and preserves bed/window readability.",
+        "interactionAnchors": { "settleRadiusMeters": 2.4, "windowRadiusMeters": 2.4, "exitRadiusMeters": 2.4 },
+        "lighting": "Warm practical hotel lighting balanced against cool nighttime city window; no crushed traversal path or blown highlights.",
+        "materials": "PBR, no missing slots, premium stone/dark wood/textile/brass family consistent with Heartline Lobby.",
+        "textureBudget": "Maximum 12 unique 2048px texture sets; combined GPU texture target <=96 MiB after runtime compression.",
+        "glbStructure": "Embedded resources, finite transforms, +Y up, -Z forward, root scale 0.9-1.1, no external URI dependencies.",
+        "visualStyle": "M3.5B-REV2 coherent Heartline property; safe-hub clarity, not a generic bedroom substitute.",
+        "evidence": "Static GLB report, Blender clean re-import, runtime spatial checks, four gameplay views, performance capture, identity/provenance approvals."
+      },
+      "runtimeAcceptance": ["spawn_grounded", "collision_excludes_room_shell_and_furniture", "navigation_covers_all_story_anchors", "camera_cannot_escape", "day1_complete_and_save_stable"],
+      "visualAcceptance": ["same_property_identity", "premium_bed_desk_lighting_and_city_window", "safe_hub_readability", "no_generic_bedroom_substitution", "no_baked_gameplay_text"],
+      "humanApprovals": ["visual_art_direction", "gameplay_camera_review", "commercial_provenance"]
+    },
+    "npc_archetypes": {
+      "expectedLogicalPath": "assets/3d/characters/npc_archetypes.glb",
+      "assetType": "GLB_CHARACTER_SET",
+      "currentStatus": "MISSING_FORMAL",
+      "day1Impact": "DEGRADES_DAY1_BUT_NOT_BLOCKING",
+      "minimumBytes": 1024,
+      "minimumMeshCount": 3,
+      "requireMaterials": true,
+      "requireTextures": true,
+      "boundingDiagonalRange": { "min": 0.8, "max": 8 },
+      "requiredAnimations": ["Idle", "Walk"],
+      "requiredNodeAliases": { "root": ["DAY1_NPC_ARCHETYPES_ROOT", "NPC_ARCHETYPES_ROOT"] },
+      "productionBrief": {
+        "minimumArchetypes": 3,
+        "roles": ["New York commuter", "hotel guest", "hospitality/service adult"],
+        "visualStandard": "Adult human proportions in the locked 70/30 semi-realistic direction; distinct silhouettes without duplicating hero faces.",
+        "rig": "Production skeleton and skinned mesh for every archetype; stable deformation in shoulders, hips, knees, elbows, hands, and neck.",
+        "animations": "Loopable Idle and Walk with consistent naming, clean transitions, <=3cm planted-foot slide over one walk cycle.",
+        "materials": "PBR, no missing materials or texture references, skin/hair/cloth response consistent with Player and Davis.",
+        "textureBudget": "Maximum 2 x 2048px texture sets per archetype; shared atlases preferred; no 4K crowd textures.",
+        "lodPerformance": "Per archetype targets: LOD0 <=45k triangles, LOD1 <=20k, LOD2 <=8k; compatible with distance culling and pooled lifecycle.",
+        "lifecycle": "Instances/clones must dispose without destroying shared template resources and remain compatible with NpcPool distance culling.",
+        "provenance": "Creator/source/license/modification/export records plus commercial rights for mesh, rig, animation, clothing, hair and textures."
+      },
+      "runtimeAcceptance": ["pool_spawn", "distance_culling", "shared_resource_lifecycle", "idle_walk_transition", "acceptable_desktop_performance"],
+      "visualAcceptance": ["human_proportions", "style_consistency", "no_duplicate_hero_faces", "no_deformation", "no_proxy_geometry"],
+      "humanApprovals": ["character_art_direction", "animation_quality", "commercial_provenance"]
+    },
+    "harbor_ambience": {
+      "expectedLogicalPath": "assets/audio/day1/harbor_ambience.ogg",
+      "assetType": "OGG_AUDIO",
+      "currentStatus": "MISSING_FORMAL",
+      "day1Impact": "DEGRADES_DAY1_BUT_NOT_BLOCKING",
+      "minimumBytes": 4096,
+      "audioSpec": { "durationSeconds": { "min": 60, "max": 120 }, "loop": true, "channels": "stereo", "sampleRateHz": 48000, "codec": "Ogg Vorbis", "integratedLufs": { "target": -24, "tolerance": 2 }, "truePeakDbtpMax": -3, "fade": "seamless loop; <=20ms de-click only", "character": "water movement, distant ferry/horn and restrained waterfront city bed; no foreground dialogue", "runtimeTrigger": "harbor stage ambience", "prohibitedArtifacts": ["audible loop seam", "clipping", "hum", "copyrighted music", "recognizable dialogue"] },
+      "humanApprovals": ["audio_direction", "loop_and_mix_review", "commercial_provenance"]
+    },
+    "midtown_traffic_crowd": {
+      "expectedLogicalPath": "assets/audio/day1/midtown_traffic_crowd.ogg",
+      "assetType": "OGG_AUDIO",
+      "currentStatus": "MISSING_FORMAL",
+      "day1Impact": "DEGRADES_DAY1_BUT_NOT_BLOCKING",
+      "minimumBytes": 4096,
+      "audioSpec": { "durationSeconds": { "min": 60, "max": 120 }, "loop": true, "channels": "stereo", "sampleRateHz": 48000, "codec": "Ogg Vorbis", "integratedLufs": { "target": -23, "tolerance": 2 }, "truePeakDbtpMax": -3, "fade": "seamless loop; <=20ms de-click only", "character": "layered Midtown traffic, diffuse crowd, distant signals and urban reflections; Davis dialogue remains intelligible", "runtimeTrigger": "times_square stage ambience", "prohibitedArtifacts": ["audible loop seam", "clipping", "sirens dominating mix", "recognizable dialogue", "copyrighted music"] },
+      "humanApprovals": ["audio_direction", "dialogue_masking_review", "commercial_provenance"]
+    },
+    "hotel_lobby_roomtone": {
+      "expectedLogicalPath": "assets/audio/day1/hotel_lobby_roomtone.ogg",
+      "assetType": "OGG_AUDIO",
+      "currentStatus": "MISSING_FORMAL",
+      "day1Impact": "DEGRADES_DAY1_BUT_NOT_BLOCKING",
+      "minimumBytes": 4096,
+      "audioSpec": { "durationSeconds": { "min": 45, "max": 90 }, "loop": true, "channels": "stereo", "sampleRateHz": 48000, "codec": "Ogg Vorbis", "integratedLufs": { "target": -27, "tolerance": 2 }, "truePeakDbtpMax": -4, "fade": "seamless loop; <=20ms de-click only", "character": "premium quiet lobby HVAC, distant soft movement and elevator presence; no music bed unless separately licensed", "runtimeTrigger": "hotel_lobby stage ambience", "prohibitedArtifacts": ["audible loop seam", "clipping", "foreground speech", "copyrighted music", "electrical buzz"] },
+      "humanApprovals": ["audio_direction", "loop_and_mix_review", "commercial_provenance"]
+    },
+    "hotel_room_night": {
+      "expectedLogicalPath": "assets/audio/day1/hotel_room_night.ogg",
+      "assetType": "OGG_AUDIO",
+      "currentStatus": "MISSING_FORMAL",
+      "day1Impact": "DEGRADES_DAY1_BUT_NOT_BLOCKING",
+      "minimumBytes": 4096,
+      "audioSpec": { "durationSeconds": { "min": 45, "max": 90 }, "loop": true, "channels": "stereo", "sampleRateHz": 48000, "codec": "Ogg Vorbis", "integratedLufs": { "target": -30, "tolerance": 2 }, "truePeakDbtpMax": -5, "fade": "seamless loop; <=20ms de-click only", "character": "very quiet premium room tone with distant city wash at night; contemplative window moment remains clear", "runtimeTrigger": "hotel_room stage ambience", "prohibitedArtifacts": ["audible loop seam", "clipping", "foreground traffic transient", "voice", "music"] },
+      "humanApprovals": ["audio_direction", "quiet-room_noise_review", "commercial_provenance"]
+    },
+    "player_footsteps": {
+      "expectedLogicalPath": "assets/audio/day1/player_footsteps.ogg",
+      "assetType": "OGG_AUDIO",
+      "currentStatus": "MISSING_FORMAL",
+      "day1Impact": "DEGRADES_DAY1_BUT_NOT_BLOCKING",
+      "minimumBytes": 4096,
+      "audioSpec": { "durationSeconds": { "min": 0.5, "max": 1.5 }, "loop": false, "channels": "mono", "sampleRateHz": 48000, "codec": "Ogg Vorbis", "integratedLufs": { "target": -20, "tolerance": 2 }, "truePeakDbtpMax": -2, "fade": "2-10ms de-click at head/tail; retain natural transient", "character": "neutral premium footwear two-step phrase usable on hard interior and urban pavement without exaggerated heel", "runtimeTrigger": "player walk/run footfall scheduler", "prohibitedArtifacts": ["clipping", "long reverb tail", "voice", "music", "obvious synthetic click"] },
+      "humanApprovals": ["audio_direction", "animation_sync_review", "commercial_provenance"]
+    },
+    "interaction_sfx": {
+      "expectedLogicalPath": "assets/audio/day1/interaction_sfx.ogg",
+      "assetType": "OGG_AUDIO",
+      "currentStatus": "MISSING_FORMAL",
+      "day1Impact": "DEGRADES_DAY1_BUT_NOT_BLOCKING",
+      "minimumBytes": 4096,
+      "audioSpec": { "durationSeconds": { "min": 0.25, "max": 1.2 }, "loop": false, "channels": "mono", "sampleRateHz": 48000, "codec": "Ogg Vorbis", "integratedLufs": { "target": -18, "tolerance": 2 }, "truePeakDbtpMax": -1, "fade": "2-10ms de-click; clean tail under 1.2s", "character": "restrained premium confirmation accent shared by passport, check-in, elevator and checkpoint interactions", "runtimeTrigger": "interaction confirmation cue", "prohibitedArtifacts": ["clipping", "speech", "copyrighted melody", "arcade-style harshness", "empty or silent payload"] },
+      "humanApprovals": ["audio_direction", "interaction_mix_review", "commercial_provenance"]
+    }
+  }
+}

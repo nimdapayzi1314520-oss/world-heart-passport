@@ -1,0 +1,5 @@
+d2da34e09a3f95f2951d7bfb91bbacb1efb8d840865783b81f0f79031989f8ed  assets/3d/source/characters/davis/davis_source.blend
+e9297f28a5c70d0ba14026a4aac4b353f662ba53894fff7b9dd31af6d340a14c  assets/3d/source/external/mpfb2-20260826.zip
+b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107  assets/3d/source/external/makehuman_system_assets_cc0.zip
+cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724  assets/3d/source/external/Universal Animation Library[Standard].zip
+69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997  assets/3d/source/external/Universal Animation Library[Standard]/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb

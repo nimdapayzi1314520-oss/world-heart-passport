@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-08-28",
+  "stage": "STAGE_5_TIMES_SQUARE_RUNTIME_ACCEPTANCE",
+  "result": "PASS_CANDIDATE_RUNTIME_ONLY",
+  "candidateSha256": "15bf5604192391387defa60b1197ffa4d12ca5dc31b3b63265a271c311fe43d2",
+  "runtime": {
+    "engine": "Babylon.js 9.22.2 / WebGL2",
+    "surface": "local macOS in-app Chromium",
+    "url": "http://127.0.0.1:3010/?demo=times_square&stage5Review=1&stage5Scenario=spawn&formalInspector=1",
+    "state": "READY",
+    "assetClass": "FORMAL_CANDIDATE",
+    "formalAssetReady": false,
+    "developmentOnly": true,
+    "roots": {
+      "review": true,
+      "formal": false,
+      "proxy": false
+    }
+  },
+  "import": {
+    "observedLoadTimeMs": {
+      "minimum": 364.8,
+      "maximum": 668.6
+    },
+    "visibleMeshes": 136,
+    "triangles": 133800,
+    "materials": 38,
+    "sourceTextureImages": 29,
+    "runtimeActiveTextureBindings": 68,
+    "collisionMeshes": 4
+  },
+  "spatial": {
+    "spawn": [0, 0, 16],
+    "spawnGround": "PASS",
+    "navigation": "PASS",
+    "navigationBounds": {
+      "minX": -8.5,
+      "maxX": 8.5,
+      "minZ": -12.5,
+      "maxZ": 18.5
+    },
+    "requiredRoutePoints": {
+      "player_spawn": "PASS",
+      "city_coordinate": "PASS",
+      "davis_interaction": "PASS",
+      "davis_anchor": "PASS"
+    },
+    "boundaryClamp": "PASS",
+    "majorCollision": "PASS",
+    "cameraBounds": "PASS",
+    "cameraBoundsMeters": {
+      "minX": -24,
+      "maxX": 24,
+      "minY": 0,
+      "maxY": 16,
+      "minZ": -29,
+      "maxZ": 35
+    }
+  },
+  "davis": {
+    "position": [-1.5, 0, -7.2],
+    "interactionAnchor": [-1.5, 0, -4.8],
+    "interactionRadiusMeters": 2.9,
+    "anchor": "PASS",
+    "grounded": "PASS",
+    "facingPlayer": "PASS",
+    "trigger": "PASS",
+    "formalActor": "READY"
+  },
+  "dialogue": {
+    "canonicalText": "Sorry——你刚刚走进我的镜头了。",
+    "canonicalLine": "PASS",
+    "checkpointBefore": 5,
+    "checkpointAfter": 6,
+    "nextGuidance": "Heartline Hotel",
+    "result": "PASS"
+  },
+  "saveLoad": {
+    "davisCheckpoint": "PASS",
+    "automatedCoverage": [
+      "client/tests/day1-walkthrough.test.ts",
+      "client/tests/locked-opening-flow.test.ts",
+      "client/tests/save-migration.test.ts"
+    ]
+  },
+  "performance": {
+    "captureDurationSeconds": 180,
+    "samples": 180,
+    "averageFps": 60,
+    "minimumFps": 59.8,
+    "sustainedMaximumDrawCalls": 91,
+    "davisEncounterMaximumDrawCalls": 105,
+    "maximumDrawCalls": 105,
+    "maximumActiveMeshes": 108,
+    "timesSquareDrawCallBudget": 180,
+    "result": "PASS"
+  },
+  "browserConsole": {
+    "process": "fresh Vite --force acceptance process",
+    "warnings": 0,
+    "errors": 0,
+    "result": "PASS"
+  },
+  "productionIsolation": {
+    "build": "PASS",
+    "stage5QueryIgnored": true,
+    "stage5InspectorPresent": false,
+    "candidateEndpointContentType": "text/html",
+    "candidateAssetHeadersPresent": false,
+    "warnings": 0,
+    "errors": 0,
+    "result": "PASS"
+  },
+  "evidenceImages": [
+    "01_spawn_runtime.jpg",
+    "02_davis_dialogue.jpg",
+    "03_checkpoint_performance.jpg",
+    "04_davis_checkpoint.jpg"
+  ],
+  "formalTimesSquareSlot": "MISSING_FORMAL",
+  "candidateState": "FORMAL_CANDIDATE_STAGE5_RUNTIME_ACCEPTED_PROMOTION_REVIEW_REQUIRED",
+  "productionVisualPass": "BLOCKED",
+  "notes": [
+    "The Stage 5 route imports the real Stage 4B GLB from a development-only endpoint and never enables formalRoot.",
+    "The demo query intentionally reseeds its fixture on reload; persistence is verified independently by the save/load test suite.",
+    "This evidence authorizes promotion review only. It does not install the candidate into the formal slot or declare M3.5 complete."
+  ]
+}

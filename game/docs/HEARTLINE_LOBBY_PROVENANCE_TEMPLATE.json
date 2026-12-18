@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "status": "TEMPLATE_NOT_AN_APPROVAL",
+  "assetId": "heartline_lobby",
+  "candidatePath": "assets/3d/source/scenes/heartline_lobby/heartline_lobby_candidate.glb",
+  "candidateBytes": 6670148,
+  "candidateSha256": "6cc7780e45ca18a9f1ad323372f96c2240c1abec9a82ae3df823f27379c52c13",
+  "formalAssetReady": false,
+  "source": "UNKNOWN_REQUIRES_HUMAN_INPUT",
+  "creator": "UNKNOWN_REQUIRES_HUMAN_INPUT",
+  "creationMethod": "UNKNOWN_REQUIRES_HUMAN_INPUT",
+  "originalSourceFiles": [
+    "UNKNOWN_REQUIRES_HUMAN_INPUT"
+  ],
+  "license": "UNKNOWN_REQUIRES_HUMAN_INPUT",
+  "commercialRights": "UNKNOWN_REQUIRES_HUMAN_INPUT",
+  "thirdPartyComponents": [
+    "UNKNOWN_REQUIRES_HUMAN_INPUT"
+  ],
+  "thirdPartyLicenses": [
+    "UNKNOWN_REQUIRES_HUMAN_INPUT"
+  ],
+  "textureSources": [
+    "UNKNOWN_REQUIRES_HUMAN_INPUT"
+  ],
+  "modificationLog": [
+    {
+      "date": "UNKNOWN_REQUIRES_HUMAN_INPUT",
+      "actor": "UNKNOWN_REQUIRES_HUMAN_INPUT",
+      "change": "UNKNOWN_REQUIRES_HUMAN_INPUT"
+    }
+  ],
+  "exportTool": "UNKNOWN_REQUIRES_HUMAN_INPUT",
+  "exportVersion": "UNKNOWN_REQUIRES_HUMAN_INPUT",
+  "exportDate": "UNKNOWN_REQUIRES_HUMAN_INPUT",
+  "reviewer": "UNKNOWN_REQUIRES_HUMAN_INPUT",
+  "approvalDate": "UNKNOWN_REQUIRES_HUMAN_INPUT",
+  "exactHashApproval": false,
+  "notes": "Complete from real source records and approvals. Do not replace unknown values with guesses; this template cannot authorize formal promotion."
+}

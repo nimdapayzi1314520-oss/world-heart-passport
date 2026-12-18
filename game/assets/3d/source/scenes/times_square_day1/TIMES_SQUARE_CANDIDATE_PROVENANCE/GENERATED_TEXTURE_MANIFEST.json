@@ -1,0 +1,9 @@
+{
+  "generator": "tools/blender/world/build_times_square_candidate.py",
+  "generationDate": "2026-08-28",
+  "license": "project-authored original",
+  "count": 29,
+  "maximumDimension": 512,
+  "patterns": ["asphalt", "concrete", "brick", "glass", "metal", "wood", "fabric", "foliage", "paint", "billboard"],
+  "note": "Stage 4B texture family. Every source PNG is stored under assets/3d/source/scenes/times_square_day1/textures and packed into the editable Blender source."
+}

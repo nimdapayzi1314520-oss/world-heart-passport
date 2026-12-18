@@ -1,0 +1,37 @@
+location_id,location_name,anchor_id,scene_file,copied_path,relation,gap,notes,source_path
+dumbo_bookstore,DUMBO 独立书店,route_davis_2,nyc_day2_brooklyn_studio.glb,new_york/nyc_day2_brooklyn_studio.glb,近似,书店本体缺失,布鲁克林纪录片工作室室内，非书店；不可冒充书店场景,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/nyc_day2_brooklyn_studio.glb
+,,,nyc_day3_screening_room.glb,new_york/nyc_day3_screening_room.glb,无九人版对应地点,—,旧30天剧情场（曼哈顿试映室），保留素材,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/nyc_day3_screening_room.glb
+hudson_gym,哈德逊河公园健身区,,nyc_day4_hudson_pier.glb,new_york/nyc_day4_hudson_pier.glb,近似,健身区本体缺失,哈德逊旧码头滨水，无健身器械区,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/nyc_day4_hudson_pier.glb
+,,,nyc_day5_central_park_lake.glb,new_york/nyc_day5_central_park_lake.glb,无九人版对应地点,—,旧30天剧情场（中央公园湖边）,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/nyc_day5_central_park_lake.glb
+riverside_cafe,河畔咖啡店,route_davis_3,nyc_day6_chelsea_diner.glb,new_york/nyc_day6_chelsea_diner.glb,近似,午夜餐车本体缺失,切尔西餐馆近似河畔咖啡店/午夜餐车氛围,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/nyc_day6_chelsea_diner.glb
+heartline_hotel,Heartline 酒店大堂,,nyc_day7_hotel_room.glb,new_york/nyc_day7_hotel_room.glb,部分对应,酒店大堂本体缺失,酒店客房，非大堂,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/nyc_day7_hotel_room.glb
+high_line,高架公园旧轨道,route_davis_1,nyc_day8_high_line.glb,new_york/nyc_day8_high_line.glb,直接对应,无,九人版高架公园地点与锚点 route_davis_1 的现成正式场景,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/nyc_day8_high_line.glb
+,,,nyc_day9_coney_island.glb,new_york/nyc_day9_coney_island.glb,无九人版对应地点,—,旧30天剧情场（康尼岛）,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/nyc_day9_coney_island.glb
+midtown_mall,中城商场,,nyc_day10_times_square_rain.glb,new_york/nyc_day10_times_square_rain.glb,近似,商场室内缺失,时代广场雨夜中城街景，无商场室内,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/nyc_day10_times_square_rain.glb
+,,,nyc_day11_laundromat.glb,new_york/nyc_day11_laundromat.glb,无九人版对应地点,—,旧30天剧情场（洗衣房）,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/nyc_day11_laundromat.glb
+,,,nyc_day12_consent_review.glb,new_york/nyc_day12_consent_review.glb,无九人版对应地点,—,旧30天剧情场（授权复审室）,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/nyc_day12_consent_review.glb
+,,,nyc_day13_subway_entrance.glb,new_york/nyc_day13_subway_entrance.glb,无九人版对应地点,—,旧30天剧情场（地铁站外）,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day13-18/nyc_day13_subway_entrance.glb
+,,,nyc_day14_central_park_lawn.glb,new_york/nyc_day14_central_park_lawn.glb,无九人版对应地点,—,旧30天剧情场（中央公园草坪）,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day13-18/nyc_day14_central_park_lawn.glb
+rooftop_hidden,无标识天台,,nyc_day15_studio_rooftop.glb,new_york/nyc_day15_studio_rooftop.glb,近似,无标识天台本体待确认,工作室屋顶近似隐藏天台,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day13-18/nyc_day15_studio_rooftop.glb
+,,,nyc_day16_editing_room.glb,new_york/nyc_day16_editing_room.glb,无九人版对应地点,—,旧30天剧情场（剪辑室）,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day13-18/nyc_day16_editing_room.glb
+,,,nyc_day17_filming_perimeter.glb,new_york/nyc_day17_filming_perimeter.glb,无九人版对应地点,—,旧30天剧情场（时代广场拍摄外围）,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day13-18/nyc_day17_filming_perimeter.glb
+heartline_hotel,Heartline 酒店大堂,,nyc_day18_hotel_room_morning.glb,new_york/nyc_day18_hotel_room_morning.glb,部分对应,酒店大堂本体缺失,酒店客房清晨版，非大堂,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day13-18/nyc_day18_hotel_room_morning.glb
+dumbo_bookstore,DUMBO 独立书店,route_davis_2,nyc_day19_brooklyn_edit_room.glb,new_york/nyc_day19_brooklyn_edit_room.glb,弱近似,书店本体缺失,布鲁克林剪辑室，仅同区室内氛围,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day19-24/nyc_day19_brooklyn_edit_room.glb
+hudson_gym,哈德逊河公园健身区,,nyc_day20_harbour_promenade.glb,new_york/nyc_day20_harbour_promenade.glb,近似,健身区本体缺失,纽约港黄昏滨水步道,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day19-24/nyc_day20_harbour_promenade.glb
+heartline_hotel,Heartline 酒店大堂,,nyc_day21_hotel_temp_edit.glb,new_york/nyc_day21_hotel_temp_edit.glb,部分对应,酒店大堂本体缺失,酒店临时剪辑房,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day19-24/nyc_day21_hotel_temp_edit.glb
+riverside_cafe,河畔咖啡店,route_davis_3,nyc_day22_riverside_breakfast.glb,new_york/nyc_day22_riverside_breakfast.glb,近似,咖啡店/餐车本体待确认,河畔早餐店，最接近河畔咖啡店,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day19-24/nyc_day22_riverside_breakfast.glb
+,,,nyc_day23_laundromat_day.glb,new_york/nyc_day23_laundromat_day.glb,无九人版对应地点,—,旧30天剧情场（洗衣房日间）,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day19-24/nyc_day23_laundromat_day.glb
+,,,nyc_day24_festival_edit_room.glb,new_york/nyc_day24_festival_edit_room.glb,无九人版对应地点,—,旧30天剧情场（纪录片节临时剪辑室）,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day19-24/nyc_day24_festival_edit_room.glb
+hudson_gym,哈德逊河公园健身区,,nyc_day25_waterfront_promenade.glb,new_york/nyc_day25_waterfront_promenade.glb,近似,健身区本体缺失,滨水步道,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day25-30/nyc_day25_waterfront_promenade.glb
+,,,nyc_day26_festival_backstage.glb,new_york/nyc_day26_festival_backstage.glb,无九人版对应地点,—,旧30天剧情场（纪录片节后台）,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day25-30/nyc_day26_festival_backstage.glb
+heartline_hotel,Heartline 酒店大堂,,nyc_day27_hotel_corridor.glb,new_york/nyc_day27_hotel_corridor.glb,部分对应,酒店大堂本体缺失,酒店走廊,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day25-30/nyc_day27_hotel_corridor.glb
+heartline_hotel,Heartline 酒店大堂,,nyc_day28_temp_edit_room.glb,new_york/nyc_day28_temp_edit_room.glb,弱部分对应,酒店大堂本体缺失,临时剪辑室,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day25-30/nyc_day28_temp_edit_room.glb
+,,,nyc_day29_return_pier.glb,new_york/nyc_day29_return_pier.glb,无九人版对应地点,—,旧30天剧情场（返程码头）,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day25-30/nyc_day29_return_pier.glb
+,,,nyc_day30_dawn_return.glb,new_york/nyc_day30_dawn_return.glb,无九人版对应地点,—,旧30天剧情场（清晨返程区）,workspace/your_files/world-heart-passport/world-heart-passport-nyc-complete/scenes/scenes-rest-day25-30/nyc_day30_dawn_return.glb
+dumbo_bookstore,DUMBO 独立书店,route_davis_2,,,无直接场景,MISSING：书店正式场景未建（本线未做；DUMBO 样片为另一线任务，勿混用旧工作室场冒充）,地点级缺口登记（无对应场景文件）,
+heartline_hotel,Heartline 酒店大堂,,,,只有客房/走廊,MISSING：大堂本体未建,地点级缺口登记（无对应场景文件）,
+midtown_mall,中城商场,,,,只有中城街景近似,MISSING：商场室内未建,地点级缺口登记（无对应场景文件）,
+hudson_gym,哈德逊河公园健身区,,,,只有滨水近似,MISSING：健身区本体未建,地点级缺口登记（无对应场景文件）,
+riverside_cafe,河畔咖啡店,route_davis_3,,,只有餐馆/早餐店近似,咖啡店与午夜餐车本体未建，近似场需 gg 确认是否可复用,地点级缺口登记（无对应场景文件）,
+rooftop_hidden,无标识天台,,,,只有工作室屋顶近似,隐藏天台本体未建,地点级缺口登记（无对应场景文件）,
+high_line,高架公园旧轨道,route_davis_1,,,已有直接对应场 day8,无缺口（锚点命名为旧 ANCHOR_*，集成时映射到 INTERACTION_ANCHOR_*）,地点级缺口登记（无对应场景文件）,

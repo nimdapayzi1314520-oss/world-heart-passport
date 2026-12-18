@@ -1,0 +1,9 @@
+# CHANGELOG.md — 版本更新记录
+
+- `8d2a346` (2026-12-16 00:47)：CampaignScript / CampaignProgress / CampaignBridge + GameWorld Day1 桥接 + 15 测试。
+- `f786533` (2026-12-16 01:25)：V3.0 九位男主与全球设定恢复、多条件解锁、纽约半开放世界、12 类支线、Day 剧情引擎、可操作试玩台、34 测试。
+- V4.0-P0（当前工作树，待提交）：Day21-30 真实剧情场景（LateCampaign）+ 恋爱养成与五类结局引擎（Relationship）+ 九位男主完整扩展设定（CharacterLore，全部标记 new-design）+ 主菜单/设置/新游戏/继续游戏启动壳 + 「关系·结局」面板；修复结局锁定后被新旗标改写的真实缺陷；测试增至 53 文件 / 258 passed / 1 skipped。
+- V4.0-P1（当前工作树，待提交）：3 类原模板支线补为真实可玩，12 项全部 playable；测试 53 文件 / 260 passed / 1 skipped。
+- 断点文件建立：STATUS / TASK_QUEUE / MASTER_ROADMAP / CHARACTER_BIBLE / WORLD_BIBLE / STORY_BIBLE / TEST_RESULTS / ASSET_MANIFEST / CHANGELOG / MAINTENANCE。
+- `b8b07e2` / `af8d8de`（2026-12-16 01:39）：上述 V4.0 P0 / P1 已正式提交，最新提交 `af8d8de`。
+- V4.0 入口优先版本 `0.9.0-entry`（2026-12-16，本次）：`client/src/v4/` 新增 Version / SaveSystem / BootChecks / GameView / Onboarding / GameEntry / v4.css；`App.tsx` 默认路由改为正式启动页，`?mode=3d` 保留原 3D Day 1 基线，`?mode=v3` 保留试玩台。详见 Version.ts 的 RELEASE_NOTES。新增 `client/tests/v4-entry.test.ts` 14 测试；CI 增至 54 文件 / 274 passed / 1 skipped。新增 `scripts/verify-v4-entry.mjs`（49 项浏览器验收）与 `scripts/verify-v4-upgrade.mjs`（9 项升级/回退验收）。

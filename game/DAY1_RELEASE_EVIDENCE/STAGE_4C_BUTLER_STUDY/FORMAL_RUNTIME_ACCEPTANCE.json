@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-08-30",
+  "stage": "STAGE_4E_BUTLER_STUDY_FORMAL_PROMOTION",
+  "assetId": "butler_study",
+  "result": "PASS_FORMAL_DAY1_SCENE",
+  "sha256": "cc37597adfb72bdaa824cdf459c90135365cab665df2908a1546c630d1e16b4f",
+  "candidateSha256": "cc37597adfb72bdaa824cdf459c90135365cab665df2908a1546c630d1e16b4f",
+  "formalSha256": "cc37597adfb72bdaa824cdf459c90135365cab665df2908a1546c630d1e16b4f",
+  "assetClass": "FORMAL_ACCEPTED",
+  "formalAssetReady": true,
+  "source": {
+    "blendPath": "assets/3d/source/scenes/butler_study/butler_study_source.blend",
+    "blendSha256": "60c7cb789ae4801c6f8a7901f1d84972d520f57c87a5bba0d1622bed0e001f07",
+    "candidatePath": "assets/3d/source/scenes/butler_study/butler_study_candidate.glb",
+    "provenancePath": "assets/3d/source/scenes/butler_study/PROVENANCE.json",
+    "proxyContentIncluded": false
+  },
+  "lockedMedia": {
+    "studyPanorama": {
+      "path": "assets/environment/travel_study_dusk_v1.png",
+      "sha256": "934f6fda831240eaea2b912b5c90cb864d9a4fbb87dc9efc8401f91d2a15ec4b",
+      "modified": false,
+      "result": "UNCHANGED"
+    },
+    "butlerIntro": {
+      "path": "client/public/assets/cinematics/butler_intro_final.mp4",
+      "sha256": "f1b18c332abd9bd5b8cf6147e5958a956998a021b9022bc22e0f920105854c82",
+      "modified": false,
+      "result": "UNCHANGED"
+    }
+  },
+  "cleanReimport": {
+    "blender": "5.2.0 LTS",
+    "visibleMeshes": 37,
+    "sourceRenderableMeshes": 245,
+    "triangles": 74030,
+    "materials": 21,
+    "textures": 21,
+    "collisionMeshes": 8,
+    "boundingDiagonalMeters": 28.616824919215468,
+    "upDot": 1,
+    "forwardDot": 1,
+    "bytes": 8662332,
+    "errors": [],
+    "result": "PASS"
+  },
+  "candidateRuntime": {
+    "environmentMode": "STAGE4E_REVIEW",
+    "roots": {
+      "review": true,
+      "formal": false,
+      "proxy": false
+    },
+    "runtimeRender": "PASS",
+    "spawnGround": "PASS",
+    "navigation": "PASS",
+    "cameraBounds": "PASS",
+    "passportInteraction": "PASS",
+    "globeInteraction": "PASS",
+    "lockedArrivalTransition": "PASS",
+    "browserErrors": 0
+  },
+  "identityAcceptance": {
+    "passport": "PASS_EMBEDDED_STUDY_PROP_IDENTITY",
+    "globe": "PASS_EMBEDDED_STUDY_PROP_IDENTITY",
+    "butlerStudy": "PASS_FORMAL_CANDIDATE_IDENTITY",
+    "butlerCharacter": "BLOCKED_FORMAL_ASSET",
+    "evidence": [
+      "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/passport.json",
+      "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/globe.json",
+      "DAY1_RELEASE_EVIDENCE/CANONICAL_IDENTITY/butler_study.json"
+    ]
+  },
+  "candidateEvidencePath": "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/CANDIDATE_ACCEPTANCE.json",
+  "formalSlotRuntime": {
+    "status": "PASS",
+    "result": "PASS_FORMAL_SLOT_RUNTIME",
+    "engine": "Babylon.js 9.22.2 / WebGL2",
+    "surface": "local macOS in-app Chromium",
+    "query": "?demo=study&stage4EScenario=spawn&formalInspector=1",
+    "environmentMode": "FORMAL",
+    "roots": {
+      "formal": true,
+      "review": false,
+      "proxy": false
+    },
+    "sceneSlot": "butler_study -> READY",
+    "formalAssetReady": true,
+    "sceneReady": true,
+    "pendingData": 0,
+    "renderLoop": "PASS",
+    "spawn": { "x": -0.0, "y": 0.0, "z": 4.7 },
+    "playerIdle": { "playing": true, "frameObservedAt": [30.7, 66.9, 114.9] },
+    "playerInteract": {
+      "input": "HUD button -> shared GameWorld interaction entry point",
+      "playing": true,
+      "frameObserved": 15.0,
+      "result": "PASS"
+    },
+    "passportCheckpoint": { "before": "0/10", "after": "1/10", "result": "PASS" },
+    "globeInteraction": {
+      "playerInteractPlaying": true,
+      "earthRotation": "PASS",
+      "standStable": true,
+      "arrivalCinematicTransition": "PASS"
+    },
+    "browserErrors": 0,
+    "screenshots": [
+      "DAY1_RELEASE_EVIDENCE/STAGE_4C_BUTLER_STUDY/05_formal_post_promotion_spawn_idle.png",
+      "DAY1_RELEASE_EVIDENCE/STAGE_4C_BUTLER_STUDY/07_formal_passport_interact_35ms.png",
+      "DAY1_RELEASE_EVIDENCE/STAGE_4C_BUTLER_STUDY/13_formal_passport_interact_final.png",
+      "DAY1_RELEASE_EVIDENCE/STAGE_4C_BUTLER_STUDY/08_formal_passport_checkpoint_clean.png",
+      "DAY1_RELEASE_EVIDENCE/STAGE_4C_BUTLER_STUDY/11_formal_globe_prompt_post_fix.png",
+      "DAY1_RELEASE_EVIDENCE/STAGE_4C_BUTLER_STUDY/12_formal_globe_earth_rotation_post_fix.png"
+    ]
+  },
+  "productionVisualPass": "NOT_CLAIMED",
+  "aggregateDay1ReleaseStatus": "BLOCKED_BY_REMAINING_FORMAL_SCENES_NPC_AUDIO_AND_STAGE_GATES",
+  "note": "Clean import, canonical identity, isolated candidate runtime and post-promotion normal-formal runtime approve the exact reviewed bytes for the formal Study slot. The shared HUD interaction path now also drives the formal Interact clip. This acceptance does not cover Butler, standalone prop slots, Lobby, Room, NPCs, audio or aggregate Production Visual PASS."
+}

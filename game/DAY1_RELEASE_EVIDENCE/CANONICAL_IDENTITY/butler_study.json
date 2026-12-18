@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-08-30",
+  "assetId": "butler_study",
+  "contract": "assets/3d/FORMAL_VISUAL_IDENTITY_CONTRACT.json",
+  "identityAuthority": "M3.5B-REV2 Travel Study specification plus locked Butler cinematic",
+  "evaluatedArtifact": "assets/3d/source/scenes/butler_study/butler_study_candidate.glb",
+  "evaluatedSha256": "cc37597adfb72bdaa824cdf459c90135365cab665df2908a1546c630d1e16b4f",
+  "checks": {
+    "spacious_private_lounge": "PASS",
+    "walnut_leather_navy_burgundy_brass_palette": "PASS",
+    "wide_sofa_and_negative_space": "PASS",
+    "separated_desk_passport_globe_zones": "PASS",
+    "one_globe": "PASS",
+    "no_baked_ui_text": "PASS"
+  },
+  "technicalContext": {
+    "visibleMeshes": 37,
+    "triangles": 74030,
+    "materials": 21,
+    "textures": 21,
+    "collisionMeshes": 8,
+    "boundingDiagonalMeters": 28.616824919215468
+  },
+  "visualEvidence": [
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/01_spawn_to_command_desk.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/04_desk_and_windows.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/05_west_library.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/06_east_reading_lounge.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/07_south_gallery.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/08_high_overview.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/09_ceiling_and_materials.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE/10_browser_spawn_runtime.png",
+    "DAY1_RELEASE_EVIDENCE/STAGE_4C_BUTLER_STUDY/05_formal_post_promotion_spawn_idle.png"
+  ],
+  "result": "PASS_FORMAL_CANDIDATE_IDENTITY",
+  "butlerCharacterIncluded": false,
+  "note": "The room identity passes. This does not evaluate or accept a Butler character; assets/3d/characters/butler_rig.glb remains missing."
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "assetId": "new_york_harbor_day1",
+  "assetClass": "PROJECT_AUTHORED_FORMAL_ENVIRONMENT",
+  "productionStage": "STAGE_4D_HARBOR_FORMAL",
+  "creatorToolchain": [
+    "Blender 5.2.0 LTS",
+    "Project-authored Blender Python production source"
+  ],
+  "sourceBlend": "assets/3d/source/scenes/new_york_harbor_day1/new_york_harbor_day1_source.blend",
+  "sourceSha256": "2fc84e540c5a4d48d6a16390a0d5e01774709a747f80b03e5b3d4ca2951d6bcc",
+  "candidateGlb": "assets/3d/source/scenes/new_york_harbor_day1/new_york_harbor_day1_candidate.glb",
+  "candidateSha256": "d366ea480f88d4f22a3d0d4b3bb04ff334bfc7ebc187fa6863431343331098bb",
+  "authoredContent": [
+    "playable boardwalk and landward forecourt",
+    "waterfront rail, ferry berth, ferry, pavilion and terminal architecture",
+    "Harbor Imprint and Manhattan interaction landmarks",
+    "project-authored material and texture family",
+    "walkable ground, collision geometry, deterministic spawn, navigation and camera bounds"
+  ],
+  "lockedDependency": {
+    "path": "assets/environment/new_york_harbor_golden_hour_v1.png",
+    "sha256": "2a47731c75c56fe456ecf3f0fdc350bcd143d9f45698d1653298be10d3596fb5",
+    "usage": "Byte-locked formal panorama embedded without source modification on the authored 3D cyclorama"
+  },
+  "license": "Project-authored geometry/material/texture source; distribution rights remain subject to project owner confirmation. Locked formal panorama retains its existing project rights status.",
+  "proxyContentIncluded": false,
+  "formalAssetReadyInsideCandidate": false,
+  "note": "The source and candidate remain preserved as production evidence. Formal readiness is granted only by the external provenance/hash/runtime gate after exact-byte promotion."
+}

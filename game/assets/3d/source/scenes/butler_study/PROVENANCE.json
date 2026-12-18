@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "assetId": "butler_study",
+  "assetClass": "PROJECT_AUTHORED_FORMAL_ENVIRONMENT",
+  "productionStage": "STAGE_4E_BUTLER_STUDY_FORMAL",
+  "creatorToolchain": [
+    "Blender 5.2.0 LTS",
+    "Project-authored Blender Python production source"
+  ],
+  "sourceBlend": "assets/3d/source/scenes/butler_study/butler_study_source.blend",
+  "sourceSha256": "60c7cb789ae4801c6f8a7901f1d84972d520f57c87a5bba0d1622bed0e001f07",
+  "candidateGlb": "assets/3d/source/scenes/butler_study/butler_study_candidate.glb",
+  "candidateSha256": "cc37597adfb72bdaa824cdf459c90135365cab665df2908a1546c630d1e16b4f",
+  "authoredContent": [
+    "spacious playable private travel-study layout with command desk, library, lounge and gallery zones",
+    "wide leather sofa, walnut shelving and furniture, brass fixtures, books, lamps, curtains and restrained travel props",
+    "canonical vertical navy-and-gold World Heart Passport embedded prop",
+    "one canonical gameplay globe with independently rotating Earth and fixed stand/support geometry",
+    "project-authored material and texture family",
+    "walkable ground, eight collision meshes, deterministic spawn, navigation and camera-safe bounds",
+    "passport and globe interaction anchors"
+  ],
+  "canonicalDependencies": [
+    {
+      "path": "assets/brand/world-heart-passport-emblem.svg",
+      "sha256": "a442f4434d6648226e3a2b2087ca085fad8f87c307cd5e53a094bc8cf59f4cff",
+      "usage": "Exact hash-locked vector geometry used for the passport-cover emblem"
+    },
+    {
+      "path": "CANONICAL_BRAND_ASSETS.json",
+      "canonicalId": "world-heart-passport-emblem-v1",
+      "usage": "Product titles, colors and emblem authority"
+    }
+  ],
+  "lockedDependency": {
+    "path": "assets/environment/travel_study_dusk_v1.png",
+    "sha256": "934f6fda831240eaea2b912b5c90cb864d9a4fbb87dc9efc8401f91d2a15ec4b",
+    "usage": "Unmodified locked distant exterior panorama; not used as walkable geometry"
+  },
+  "license": "Project-authored geometry/material/texture source; distribution rights remain subject to project owner confirmation. The locked panorama retains its existing project rights status.",
+  "proxyContentIncluded": false,
+  "formalAssetReadyInsideCandidate": false,
+  "note": "The editable source and candidate remain preserved as production evidence. The candidate metadata intentionally remains FORMAL_CANDIDATE/formalAssetReady=false; readiness can only be granted externally after exact-byte promotion, matching provenance and runtime acceptance."
+}
