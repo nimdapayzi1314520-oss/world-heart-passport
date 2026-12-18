@@ -124,12 +124,14 @@ describe("V4.0 入口优先 · 版本升级与回退", () => {
     const slot = r.slots[0];
     expect(slot.id).toBe("slot-1");
     expect(slot.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(slot.day).toBe(6);
-    expect(slot.data.unlock.completedMain).toEqual([mainEventId(1, "davis", "M")]);
+    // 32 天排期迁移：currentDay 按最早未完成必需场景重算（旧档只有 Day1 完成记录 -> Day2），
+    // 并补记 Day3 启程场；印章/数值原样保留。
+    expect(slot.day).toBe(2);
+    expect(slot.data.unlock.completedMain).toEqual([mainEventId(1, "davis", "M"), "nine_day3_davis_departure"]);
     expect(slot.data.unlock.stamps).toContain("纽约 · 戴维斯");
     expect(slot.data.free.affinity.davis).toBe(12);
     expect(slot.data.playerName).toBe("旅人");
-    expect(slot.data.intro.completed).toBe(true); // Day6 旧档无 intro 字段，按已完成开场读入，不锁回开场
+    expect(slot.data.intro.completed).toBe(true); // 旧档无 intro 字段且已有主线进度，按已完成开场读入，不锁回开场
     expect(s.getItem(V3_LEGACY_KEY)).toBe(legacy);
   });
 

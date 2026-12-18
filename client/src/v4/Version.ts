@@ -10,7 +10,7 @@
 export const GAME_VERSION = "0.9.0-entry";
 
 /** 存档数据版本号：结构变化时才递增；迁移逻辑见 SaveSystem.ts。 */
-export const SAVE_SCHEMA_VERSION = 2;
+export const SAVE_SCHEMA_VERSION = 3;
 
 /** 构建频道：development 与 release 明确区分，不把开发版本冒充正式版。 */
 export type BuildChannel = "development" | "release";
@@ -38,7 +38,7 @@ export const RELEASE_NOTES: readonly string[] = [
   "新增新游戏流程：创建玩家档案 → 纽约 Day 1 开场 → 认识 Davis → 真实互动 → 第一项剧情选择 → 第一枚护照印章",
   "新增游戏主界面：Day 与日期、城市与地点、时间与天气、剧情对话、人物互动、好感度、护照印章、当前任务、地图、手机、游戏菜单",
   "新增多存档槽系统：3 个手动槽 + 自动存档槽，显示存档时间 / Day / 城市 / 路线，支持关闭页面后继续",
-  "新增存档版本迁移：v1（旧 V3 试玩台）→ v2，升级前自动备份，可回退，且不覆盖已有剧情选择、角色数据与护照",
+  "新增存档版本迁移：v1（旧 V3 试玩台）→ v2 → v3（32 天排期整合，旧存档事件 id 自动映射），升级前自动备份，可回退，且不覆盖已有剧情选择、角色数据与护照",
 ];
 
 export interface ModuleStatus {
@@ -58,10 +58,10 @@ export const MODULES: readonly ModuleStatus[] = [
   { id: "loop", title: "试玩闭环", status: "done", note: "任务 6" },
   { id: "migration", title: "版本与存档迁移 / 备份 / 回退", status: "done", note: "任务 7" },
   { id: "devpanel", title: "开发者更新面板", status: "done", note: "任务 8" },
-  { id: "codex", title: "九位男主 / 十座城市 / Day1–30 章节引擎", status: "done", note: "V3.0 已交付，本次复用未重做" },
+  { id: "codex", title: "九位男主 / 十座城市 / Day1–32 章节引擎", status: "done", note: "V3.0 已交付，本次复用未重做" },
   { id: "free-roam", title: "纽约半开放世界（场所 / NPC / 日夜 / 快速旅行 / 事件）", status: "done", note: "V3.0 已交付，本次复用未重做" },
-  { id: "relationship", title: "好感度 / 信任 / 阶段 / 五类结局", status: "done", note: "V4 P0 已交付，本次复用未重做" },
-  { id: "day-scenes", title: "Day1–20 剧情选项与 Day21–30 路线场景", status: "done", note: "V3/V4 已交付，本次复用未重做" },
+  { id: "relationship", title: "好感度 / 信任 / 阶段 / 四类结局", status: "done", note: "V4 P0 已交付，本次复用未重做" },
+  { id: "day-scenes", title: "Day1–22 剧情选项与 Day23–32 路线场景", status: "done", note: "V3/V4 已交付，本次复用未重做" },
   { id: "cities", title: "其余九座城市可进入场所", status: "pending", note: "P1-1；WorldAtlas 已有历史数据，尚未展开为场所" },
   { id: "dates", title: "九位男主完整互动与约会", status: "partial", note: "P1-2；关系引擎与专属约会地点数据已具备，约会流程待开发" },
   { id: "shop", title: "商店 / 购物 / 服装", status: "pending", note: "P1-3" },
@@ -70,7 +70,7 @@ export const MODULES: readonly ModuleStatus[] = [
   { id: "quests", title: "任务系统", status: "partial", note: "P1-6；当前任务由章节解锁引擎实时生成" },
   { id: "passport", title: "护照收藏 / 旅行纪念", status: "done", note: "P1-7；印章、纪念品、照片、成就均为引擎真实记录" },
   { id: "hidden", title: "隐藏事件与特殊副本", status: "partial", note: "P1-8；纽约隐藏地点与随机事件已可运行" },
-  { id: "all-routes", title: "Day1–30 全路线回归", status: "partial", note: "P1-9；引擎覆盖 30 天，逐路线人工试玩未完成" },
+  { id: "all-routes", title: "Day1–32 全路线回归", status: "partial", note: "P1-9；引擎覆盖 32 天，逐路线人工试玩未完成" },
   { id: "ending-review", title: "结局回顾系统", status: "pending", note: "P1-10" },
   { id: "formal-art", title: "正式人物模型 / 骨骼动画 / 城市环境 / BGM / 过场", status: "pending", note: "P2；依赖正式美术资产" },
 ];

@@ -22,6 +22,7 @@ import {
 import {
   initialRelationshipState, validateRelationshipState, type RelationshipState,
 } from "../v3/systems/Relationship";
+import { migrateScheduleBundle, stripMemoryBurn, type ScheduleBundle } from "../v3/systems/ScheduleMigration";
 import { BUILD_CHANNEL, GAME_VERSION, SAVE_SCHEMA_VERSION } from "./Version";
 
 export interface StorageLike {
@@ -194,8 +195,9 @@ export interface MigrationResult {
 /**
  * 存档迁移：
  * - v3 legacy（无 schemaVersion 的 {unlock, free, rel}）→ 当前版本
- * - schemaVersion 1 → 当前版本（补齐 playerName / intro，保留全部已有可能字段）
- * - 已是当前版本 → 原样返回并校验
+ * - schemaVersion 1/2 → 当前版本（补齐 playerName / intro，保留全部已有可能字段；
+ *   v3 起为 32 天排期，旧版事件 id 在校验前按 ScheduleMigration 映射，只跑一次）
+ * - 已是当前版本 → 原样返回并校验（仅做 memory_burn 幂等清理）
  * - 更高版本 / 无法识别 → 拒绝，绝不猜测或伪造
  */
 export function migrateSave(raw: unknown, id: string, now: number): MigrationResult {
@@ -209,17 +211,31 @@ export function migrateSave(raw: unknown, id: string, now: number): MigrationRes
     return { ok: false, reason: `存档版本 ${version} 高于当前程序 ${SAVE_SCHEMA_VERSION}，拒绝加载以免破坏数据` };
   }
   const source = (v.data && typeof v.data === "object" ? v.data : v) as Record<string, unknown>;
+  // V3 试玩台已按新排期写回的 legacy 束带 scheduleVersion=3：不得二次映射。
+  const legacySchedule = version === 0 && typeof source.scheduleVersion === "number" ? source.scheduleVersion : null;
+  if (legacySchedule !== null && legacySchedule > SAVE_SCHEMA_VERSION) {
+    return { ok: false, reason: `存档排期版本 ${legacySchedule} 高于当前程序 ${SAVE_SCHEMA_VERSION}，拒绝加载以免破坏数据` };
+  }
+  const needsScheduleMigration = version < SAVE_SCHEMA_VERSION && legacySchedule !== SAVE_SCHEMA_VERSION;
   // v4 存档（schemaVersion>=1）缺 rel 意味着好感/旗标已丢失：明确拒绝迁移并
   // 保留原存档，不用初始关系静默顶替后报告成功。v3 legacy（无版本号）的
   // 旧格式本就没有 rel 字段，初始化空关系是如实迁移，没有数据可丢。
   if ((!source.rel || typeof source.rel !== "object") && version >= 1) {
     return { ok: false, reason: "旧存档缺少关系数据（rel），拒绝迁移以免丢失好感与旗标；原存档已保留" };
   }
+  // 32 天排期映射在校验前完成（版本门控只跑一次）；memory_burn 清理幂等。
+  let bundle: ScheduleBundle = { unlock: source.unlock, free: source.free, rel: source.rel };
+  if (needsScheduleMigration) {
+    const migrated = migrateScheduleBundle(bundle);
+    if (!migrated.ok) return { ok: false, reason: migrated.reason };
+    bundle = migrated.bundle;
+  }
+  bundle = stripMemoryBurn(bundle);
   // 旧版无 intro 字段：已有主线进度说明开场早已完成，按已完成读入，
   // 不把中后期存档锁回开场面板；无任何进度才从开场第一步开始。
   let intro = source.intro;
   if (!intro || typeof intro !== "object") {
-    const unlockRaw = (source.unlock ?? {}) as Partial<UnlockState>;
+    const unlockRaw = (bundle.unlock ?? {}) as Partial<UnlockState>;
     const hasProgress = (typeof unlockRaw.currentDay === "number" && unlockRaw.currentDay > 1)
       || (Array.isArray(unlockRaw.completedMain) && unlockRaw.completedMain.length > 0);
     intro = hasProgress
@@ -228,9 +244,9 @@ export function migrateSave(raw: unknown, id: string, now: number): MigrationRes
   }
   const dataInput = {
     playerName: typeof source.playerName === "string" ? source.playerName : "旅人",
-    unlock: source.unlock,
-    free: source.free,
-    rel: source.rel ?? initialRelationshipState(),
+    unlock: bundle.unlock,
+    free: bundle.free,
+    rel: bundle.rel ?? initialRelationshipState(),
     intro,
   };
   const checked = validateGameData(dataInput);

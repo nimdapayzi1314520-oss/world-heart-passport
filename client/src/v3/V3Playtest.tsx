@@ -5,7 +5,7 @@ import {
 } from "./codex/NineLeads";
 import { getLore } from "./codex/CharacterLore";
 import {
-  CITIES, EXPLORE_DATA, HUB_PLACES, NEW_YORK_NPCS, NEW_YORK_VENUES, ROUTE_DAYS,
+  CITIES, EARLY_END_DAY, EXPLORE_DATA, HUB_PLACES, LOCK_DAY, NEW_YORK_NPCS, NEW_YORK_VENUES, ROUTE_DAYS, ROUTE_START_DAY,
   TIMES_OF_DAY, DATE_SPOTS, SOURCE_LEGEND, DAY_COUNT,
 } from "./codex/WorldAtlas";
 import {
@@ -29,6 +29,7 @@ import {
   initialRelationshipState, validateRelationshipState, resolveEnding,
   type RelationshipState,
 } from "./systems/Relationship";
+import { migrateScheduleBundle, stripMemoryBurn } from "./systems/ScheduleMigration";
 
 type Tab = "journey" | "leads" | "explore" | "passport" | "relation";
 type Screen = "menu" | "game" | "settings";
@@ -37,16 +38,25 @@ const HAS_SAVE_KEY = "whp-v3-playtest-has-save";
 const AUTOSAVE_KEY = "whp-v3-playtest-autosave";
 const SHOW_SOURCE_KEY = "whp-v3-playtest-show-source";
 
-interface SaveBundle { unlock: UnlockState; free: FreeRoamState; rel: RelationshipState }
+interface SaveBundle { unlock: UnlockState; free: FreeRoamState; rel: RelationshipState; scheduleVersion?: number }
 
 function loadSave(): SaveBundle | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { unlock?: unknown; free?: unknown; rel?: unknown };
-    const u = validateUnlockState(parsed.unlock);
-    const f = validateFreeRoamState(parsed.free);
-    const r = validateRelationshipState(parsed.rel);
+    const parsed = JSON.parse(raw) as { unlock?: unknown; free?: unknown; rel?: unknown; scheduleVersion?: unknown };
+    // 旧排期存档（无 scheduleVersion）接同一 32 天映射；已是新排期只做幂等清理，
+    // 绝不默默错位、也不二次映射。
+    let bundle: { unlock?: unknown; free?: unknown; rel?: unknown } = parsed;
+    if (parsed.scheduleVersion !== 3) {
+      const migrated = migrateScheduleBundle(bundle);
+      if (!migrated.ok) return null;
+      bundle = migrated.bundle;
+    }
+    bundle = stripMemoryBurn(bundle);
+    const u = validateUnlockState(bundle.unlock);
+    const f = validateFreeRoamState(bundle.free);
+    const r = validateRelationshipState(bundle.rel);
     // 兼容 v3 旧存档（无 rel 字段）：关系从初始状态开始，不伪造进度
     return u.ok && f.ok ? { unlock: u.state, free: f.state, rel: r.ok ? r.state : initialRelationshipState() } : null;
   } catch { return null; }
@@ -90,7 +100,7 @@ export default function V3Playtest() {
   }, [free, unlock, rel, notify]);
 
   const save = useCallback(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ unlock, free, rel } satisfies SaveBundle));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ unlock, free, rel, scheduleVersion: 3 } satisfies SaveBundle));
     localStorage.setItem(HAS_SAVE_KEY, "1"); setHasSave(true);
     notify("✓ 已保存到本机浏览器存档");
   }, [unlock, free, rel, notify]);
@@ -112,14 +122,16 @@ export default function V3Playtest() {
   // 自动存档：真实写入，可在设置里关闭
   useEffect(() => {
     if (screen !== "game" || !autosave) return;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ unlock, free, rel } satisfies SaveBundle)); localStorage.setItem(HAS_SAVE_KEY, "1"); setHasSave(true); } catch { /* 存储不可用时不伪造成功 */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ unlock, free, rel, scheduleVersion: 3 } satisfies SaveBundle)); localStorage.setItem(HAS_SAVE_KEY, "1"); setHasSave(true); } catch { /* 存储不可用时不伪造成功 */ }
   }, [unlock, free, rel, screen, autosave]);
 
   const applyLate = useCallback((scene: LateScene, choice: LateChoice) => {
     const r = applyLateChoice(scene, choice, rel);
     setRel(r.rel);
-    if (r.ok && scene.day === 21 && (choice.kind === "lock_lead" || choice.kind === "lock_single")) {
+    if (r.ok && scene.day === LOCK_DAY && (choice.kind === "lock_lead" || choice.kind === "lock_single")) {
       setUnlock((u) => recordLockChoice(u));
+      // 锁线时同步同行者，与 V4 行程入口一致。
+      if (r.rel.lockedLeadId) setFree((f) => ({ ...f, activeLeadId: r.rel.lockedLeadId }));
     }
     if (r.ok) setLastEffects([...r.effectLines]);
     if (r.nextSceneId) setLateSceneId(r.nextSceneId);
@@ -130,7 +142,7 @@ export default function V3Playtest() {
   const chapterEval = useMemo(() => evaluateChapter(selectedChapter, unlock), [selectedChapter, unlock]);
   const currentScenes = useMemo(() => buildDayScenes(unlock.currentDay), [unlock.currentDay]);
   const lateScene: LateScene | null = useMemo(() => {
-    if (unlock.currentDay < 21) return null;
+    if (unlock.currentDay < LOCK_DAY) return null;
     if (lateSceneId === ENDING_SCENE.id) return ENDING_SCENE;
     if (lateSceneId) {
       const isSingle = lateSceneId.endsWith("_single");
@@ -164,7 +176,7 @@ export default function V3Playtest() {
         <div className="v3-brand">
           <span className="v3-badge">V3.0 试玩台</span>
           <h1>世界心动护照</h1>
-          <p>九位男主 · Day 1–30 · 分区域半开放世界 · 纽约样板</p>
+          <p>九位男主 · Day 1–32 · 分区域半开放世界 · 纽约样板</p>
         </div>
         <div className="v3-stats">
           <Stat label="Day" value={`${unlock.currentDay} / ${DAY_COUNT}`} />
@@ -189,7 +201,7 @@ export default function V3Playtest() {
       <div className="v3-toast" role="status">{toast}</div>
 
       <nav className="v3-tabs">
-        {([["journey", "旅程 · 30 天"], ["leads", "九位男主"], ["explore", "纽约自由探索"], ["relation", "关系 · 结局"], ["passport", "护照 · 收藏"]] as const).map(([id, label]) => (
+        {([["journey", "旅程 · 32 天"], ["leads", "九位男主"], ["explore", "纽约自由探索"], ["relation", "关系 · 结局"], ["passport", "护照 · 收藏"]] as const).map(([id, label]) => (
           <button key={id} className={tab === id ? "active" : ""} onClick={() => setTab(id)}>{label}</button>
         ))}
       </nav>
@@ -198,7 +210,7 @@ export default function V3Playtest() {
         {tab === "journey" && (
           <section className="v3-grid">
             <div className="v3-panel">
-              <h2>30 天章节地图 <Tag tag="new-design" /></h2>
+              <h2>32 天章节地图 <Tag tag="new-design" /></h2>
               <p className="v3-hint">多条件解锁：主线 / 支线 / 好感度 / 印章 / 城市探索 / 隐藏事件 / 独行挑战。关键伏笔不可绕过。</p>
               <div className="v3-chapters">
                 {CHAPTERS.map((c) => {
@@ -227,7 +239,7 @@ export default function V3Playtest() {
             <div className="v3-panel">
               <h2>Day {unlock.currentDay} 实际剧情呈现 <Tag tag="restored" /></h2>
               <p className="v3-hint">文本与选项逐条取自历史 30 天可玩版；选择会真实写入好感度、旗标、印章与主线完成状态。</p>
-              {unlock.currentDay <= 20 ? (
+              {unlock.currentDay <= EARLY_END_DAY ? (
                 currentScenes.length === 0 ? <p className="v3-hint">当日暂无历史核心场景。</p> : currentScenes.map((scene) => {
                   const done = unlock.completedMain.includes(scene.id);
                   return (
@@ -322,7 +334,7 @@ export default function V3Playtest() {
                     <summary>四段剧情主题 / 锁线后 8 天路线</summary>
                     <ul className="v3-tight">
                       {Object.entries(l.themes).map(([k, v]) => <li key={k}><b>{k}</b> {v}</li>)}
-                      {l.routeLines.map((v, i) => <li key={i}><b>Day {22 + i}</b> {v}</li>)}
+                      {l.routeLines.map((v, i) => <li key={i}><b>Day {ROUTE_START_DAY + i}</b> {v}</li>)}
                     </ul>
                   </details>
                   <div className="v3-missing">
@@ -451,7 +463,7 @@ export default function V3Playtest() {
               <div className="v3-effects">
                 {(() => { const e = resolveEnding(rel); return `${e.id} · ${e.name} — ${e.description}（依据：${e.reason}）`; })()}
               </div>
-              <p className="v3-hint">九位男主均有恋爱结局（he）与离别结局（be）；独行好结局（single_he）需独行进度 ≥5 且 final_self；另有 memory_burn 隐藏结局与普通旅行结局（ne）。</p>
+              <p className="v3-hint">九位男主均有恋爱结局（he）与离别结局（be）；独行好结局（single_he）需独行进度 ≥5 且 final_self；另有普通旅行结局（ne）。</p>
             </div>
           </section>
         )}
@@ -481,7 +493,7 @@ export default function V3Playtest() {
       </main>
 
       <footer className="v3-footer">
-        技术基线：React + TypeScript + Babylon.js 9.22 + Vite + pnpm ｜ V4.0 试玩台包含 Day1–30 可交互场景、九位男主关系与五类结局；正式 3D 美术/动画/音效仍缺失，不代表完整游戏交付；未修改腾讯云线上版本，未推送远程分支。
+        技术基线：React + TypeScript + Babylon.js 9.22 + Vite + pnpm ｜ V4.0 试玩台包含 Day1–32 可交互场景、九位男主关系与四类结局；正式 3D 美术/动画/音效仍缺失，不代表完整游戏交付；未修改腾讯云线上版本，未推送远程分支。
       </footer>
     </div>
   );
@@ -506,7 +518,7 @@ function MainMenu({ hasSave, onNew, onContinue, onSettings }: { hasSave: boolean
       <div className="v3-menu-card">
         <span className="v3-badge">V4.0 试玩版</span>
         <h1>世界心动护照</h1>
-        <p className="v3-menu-sub">WORLD HEART PASSPORT · 九位男主 · 三十天 · 分区域半开放世界</p>
+        <p className="v3-menu-sub">WORLD HEART PASSPORT · 九位男主 · 三十二天 · 分区域半开放世界</p>
         <div className="v3-menu-actions">
           <button className="primary" onClick={onNew}>新游戏</button>
           <button disabled={!hasSave} onClick={() => onContinue()}>继续游戏{hasSave ? "" : "（无存档）"}</button>
