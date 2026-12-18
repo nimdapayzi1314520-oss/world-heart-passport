@@ -135,8 +135,12 @@ describe("Day 21–30 真实剧情场景", () => {
     expect(part.preview).toContain("两人分开");
     expect(part.preview).toContain("不再共同继续");
     expect(part.preview).toContain("离别结局（BE）");
-    expect(self.text).toContain("独自完成返程");
+    // gg 2026-12-18 拍板：已锁线选 final_self 是好好告别后独自返程，
+    // 文案明示告别，结局按独行完整度判定（不再直送 single_he）。
+    expect(self.text).toContain("好好告别后独自返程");
+    expect(self.preview).toContain("当面好好告别");
     expect(self.preview).toContain("不进入共同继续");
+    expect(self.preview).toContain("独行完整度");
     const parted = applyLateChoice(final, part, s);
     expect(parted.message).toContain("就此别过");
     expect(parted.effectLines.join(" ")).toContain("两人分开");

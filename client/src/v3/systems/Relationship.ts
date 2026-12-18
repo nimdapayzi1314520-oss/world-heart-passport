@@ -208,6 +208,15 @@ export const HE_AFFINITY_THRESHOLD = 45;
 export const HE_TRUST_THRESHOLD = 55;
 
 /**
+ * 独行好结局阈值（new-design）：独行进度达到 5 段才 single_he。
+ * gg 2026-12-18 拍板：锁线后 Day30 选 final_self 允许改独行、但要
+ * 好好告别再走，结局按独行完整度判定，不再由 final_self 直接送
+ * single_he；未达到阈值判普通旅行结局 ne（复用现有 id，不新增
+ * single_ne），不判 BE——好好告别与 final_part 就此别过区分开。
+ */
+export const SINGLE_HE_PROGRESS_THRESHOLD = 5;
+
+/**
  * 结局判定：严格沿用历史优先级。
  * HE 需：锁线角色 + affinity≥45 + trust≥55 + 三枚正向核心旗标 + boundary=0
  * + 排他已确认（Day27 确认或 Day29 补确认，暂缓未补确认不算）+ 无 final_part / memory_burn + final_commit。
@@ -218,10 +227,27 @@ export function resolveEnding(s: RelationshipState): EndingResult {
   const r = charId ? (s.leads[charId] ?? emptyRelation()) : emptyRelation();
   const lead = charId ? getLead(charId) : undefined;
   const flags = s.flags;
-  const base = (id: EndingId, reason: string): EndingResult => ({ id, ...ENDING_META[id], characterId: charId, reason });
+  // 锁线后好好告别再独行（gg 2026-12-18，new-design 文案）：结算页说明
+  // 明示告别，对方有存在感，不是消失；判定仍按独行完整度（见下）。
+  const farewell = !!charId && !!lead && flags.includes("final_self");
+  const base = (id: EndingId, reason: string): EndingResult => ({
+    id,
+    name: ENDING_META[id].name,
+    description: farewell && id === "single_he"
+      ? `与 ${lead!.name} 当面好好告别，带着这段同行的记忆，完整走完属于自己的旅程。`
+      : farewell && id === "ne"
+        ? `与 ${lead!.name} 当面好好告别后独自返程；独行完整度尚未达到独行好结局，旅程以普通旅行结局收束。`
+        : ENDING_META[id].description,
+    characterId: charId,
+    reason,
+  });
 
   // 已结算结局优先于任何后续旗标变化（V4.0 新设计守卫）：结局写入后不再被新旗标改写。
-  if (s.endingLocked) return base(s.endingId ?? "ne", "结局已结算，不再接受后续旗标改写");
+  if (s.endingLocked) {
+    return base(s.endingId ?? "ne", farewell
+      ? `与 ${lead!.name} 好好告别后独自返程；独行进度 ${s.soloProgress} / ${SINGLE_HE_PROGRESS_THRESHOLD}${s.soloProgress >= SINGLE_HE_PROGRESS_THRESHOLD ? "，独行路线完整" : "，未达到独行好结局阈值"}；结局已结算`
+      : "结局已结算，不再接受后续旗标改写");
+  }
 
   if (flags.includes("memory_burn")) return base("memory_burn", "memory_burn 旗标（隐藏结局）");
 
@@ -238,10 +264,12 @@ export function resolveEnding(s: RelationshipState): EndingResult {
       return base("be", `负向旗标 ${r.negativeFlags.length}/3 · 越界 ${r.boundaryBrokenCount} · final_part=${flags.includes("final_part")}`);
     }
   }
-  if (flags.includes("final_self") || (single && s.soloProgress >= 5)) {
-    return base("single_he", `独行进度 ${s.soloProgress} / 5，独行路线完整`);
+  // 独行结算按完整度判（gg 2026-12-18）：final_self 本身不再直送
+  // single_he；锁线后改独行与 Day21 起独行线共用同一阈值。
+  if (single && s.soloProgress >= SINGLE_HE_PROGRESS_THRESHOLD) {
+    return base("single_he", `${farewell ? `与 ${lead!.name} 好好告别后独自返程；` : ""}独行进度 ${s.soloProgress} / ${SINGLE_HE_PROGRESS_THRESHOLD}，独行路线完整`);
   }
-  if (single) return base("ne", "独行进度不足 5");
+  if (single) return base("ne", `${farewell ? `与 ${lead!.name} 好好告别后独自返程；` : ""}独行进度 ${s.soloProgress} / ${SINGLE_HE_PROGRESS_THRESHOLD}，未达到独行好结局阈值`);
   return base("ne", "未满足角色 HE / BE 条件");
 }
 
@@ -280,5 +308,5 @@ export function validateRelationshipState(input: unknown): { ok: boolean; state:
 
 export const RELATIONSHIP_SOURCE = {
   restored: ["结局优先级与五类结局 id", "三枚正向/负向核心旗标", "boundaryBrokenCount", "final_commit / final_part / final_self", "nine_day21_done / single_route"],
-  "new-design": ["信任度 trust", "关系阶段细化", "人物记忆", "约会计数", "独行好结局 5 段阈值", "锁线门槛的 trust 映射", "gg 2026-12-18 下调锁线/HE 门槛、steady 获得正向核心旗标、final_part 文案改明示就此别过（判定不变）、Day27 排他暂缓后 Day29 一次补确认机会（新增 UI 文案为 new-design）"],
+  "new-design": ["信任度 trust", "关系阶段细化", "人物记忆", "约会计数", "独行好结局 5 段阈值", "锁线门槛的 trust 映射", "gg 2026-12-18 下调锁线/HE 门槛、steady 获得正向核心旗标、final_part 文案改明示就此别过（判定不变）、Day27 排他暂缓后 Day29 一次补确认机会（新增 UI 文案为 new-design）、锁线后 final_self 好好告别再独行且按独行完整度判定（告别文案为 new-design）"],
 } as const;

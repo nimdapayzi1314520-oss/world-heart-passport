@@ -13,13 +13,17 @@
  * 例外（gg 2026-12-18 拍板，new-design）：Day27 排他确认暂缓后，Day29
  * 给一次补确认机会（当天的 clear 选项改为补确认），规则在选择时明示；
  * 两次都不确认则无法进入好结局。路线主题文本未改。
+ * 例外（gg 2026-12-18 拍板，new-design）：已锁线玩家 Day30 选
+ * final_self 是“与对方好好告别后独自返程”，选项与选择后文案明示
+ * 告别；结局按独行完整度判定（见 Relationship.SINGLE_HE_PROGRESS_THRESHOLD），
+ * 不再直送 single_he，也不判 BE。
  */
 
 import { NINE_LEADS, SINGLE_ROUTE_LINES, getLead } from "../codex/NineLeads";
 import { ROUTE_DAYS } from "../codex/WorldAtlas";
 import {
   addFlag, advanceSolo, adjustRelation, canLockRoute, chooseSingleRoute, confirmExclusivity, finalizeEnding,
-  isExclusivityPaused, lockRequirementSummary, lockRoute,
+  isExclusivityPaused, lockRequirementSummary, lockRoute, SINGLE_HE_PROGRESS_THRESHOLD,
   type RelationshipState,
 } from "./Relationship";
 
@@ -99,7 +103,9 @@ export function buildLateScenes(day: number, rel: RelationshipState): readonly L
           { id: `commit_${rel.lockedLeadId}`, text: `与 ${nameOf(rel.lockedLeadId)} 共同继续`, preview: "继续这段关系，共同回到现实；具体结局仍按关系状态判定", kind: "final_commit" as const, leadId: rel.lockedLeadId },
           { id: `part_${rel.lockedLeadId}`, text: `与 ${nameOf(rel.lockedLeadId)} 就此别过，结束这段关系`, preview: "两人分开，不再共同继续；进入离别结局（BE）", kind: "final_part" as const, leadId: rel.lockedLeadId },
         ] : []),
-        { id: "final_self", text: "独自完成返程", preview: "独自返程，不进入共同继续；按独行路线结算", kind: "final_self" },
+        rel.lockedLeadId
+          ? { id: "final_self", text: `与 ${nameOf(rel.lockedLeadId)} 好好告别后独自返程`, preview: `当面好好告别再独自返程，不进入共同继续；结局按独行完整度判定（独行进度 ${rel.soloProgress + 1} / ${SINGLE_HE_PROGRESS_THRESHOLD}）`, kind: "final_self" as const, leadId: rel.lockedLeadId }
+          : { id: "final_self", text: "独自完成返程", preview: "独自返程，不进入共同继续；按独行路线结算", kind: "final_self" as const },
       ],
     }];
   }
@@ -229,9 +235,27 @@ export function applyLateChoice(scene: LateScene, choice: LateChoice, rel: Relat
       return done(next, `与 ${nameOf(choice.leadId!)} 就此别过，结束这段关系`, ["两人分开，不再共同继续", "旗标 final_part（阻断 HE）", `结局判定：${next.endingId}（离别）`], "nine_day30_ending");
     }
     case "final_self": {
+      // 锁线后改独行（gg 2026-12-18）：先当面好好告别再走，告别写入
+      // 对方记忆与独行记忆；结局按独行完整度判定，不直送 single_he、不判 BE。
+      const lockedId = rel.lockedLeadId;
       let next = addFlag(rel, "final_self");
-      next = advanceSolo(next, "独自完成返程");
+      if (lockedId) {
+        next = adjustRelation(next, lockedId, {
+          memory: `Day 30 · 与 ${nameOf(lockedId)} 好好告别后独自返程`,
+          pivotalChoice: "final_self_farewell",
+          stage: "parted",
+        });
+      }
+      next = advanceSolo(next, lockedId ? `与 ${nameOf(lockedId)} 好好告别后独自返程` : "独自完成返程");
       next = finalizeEnding(next);
+      if (lockedId) {
+        return done(next, `与 ${nameOf(lockedId)} 好好告别后独自返程`, [
+          `当面与 ${nameOf(lockedId)} 好好告别：谢谢这段同行，之后各自走自己的路`,
+          "旗标 final_self",
+          `独行进度 ${next.soloProgress} / ${SINGLE_HE_PROGRESS_THRESHOLD}`,
+          `结局判定：${next.endingId}`,
+        ], "nine_day30_ending");
+      }
       return done(next, "独自完成返程", ["独自返程，不进入共同继续", "旗标 final_self", `独行进度 ${next.soloProgress}`, `结局判定：${next.endingId}`], "nine_day30_ending");
     }
   }
