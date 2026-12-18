@@ -4,7 +4,7 @@ import { initialGameData, validateGameData } from "../client/src/v4/SaveSystem";
 import { exploreWorldPoint, worldVenueKey } from "../client/src/v4/WorldExploreBridge";
 
 describe("3D world exploration and story state", () => {
-  it.each(NINE_LEADS.map(lead => [lead.id, lead.cityId]))("records exploration in %s and survives a reload", (leadId, cityId) => {
+  it.each([...NINE_LEADS.map(lead => [lead.id, lead.cityId]), ["singapore", "singapore_city"]])("records exploration in %s and survives a reload", (leadId, cityId) => {
     const data = initialGameData();
     const current = { ...data, free: { ...data.free, cityId } };
     expect(worldVenueKey(cityId)).toBe(leadId);
@@ -26,6 +26,7 @@ describe("3D world exploration and story state", () => {
   it("rejects stale interactions after a city change", () => {
     const data = initialGameData();
     expect(exploreWorldPoint(data, "noah", 0, "observe").ok).toBe(false);
-    expect(worldVenueKey("singapore_city")).toBeNull();
+    expect(worldVenueKey("singapore_city")).toBe("singapore");
+    expect(worldVenueKey("unknown")).toBeNull();
   });
 });

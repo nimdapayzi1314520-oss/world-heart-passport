@@ -117,8 +117,9 @@ export default function NineWorldTour({ initialCity = "davis", onExit, onExplore
     <div className="world-tour-city">
       {!onExplore && <label>城市 <select value={city} onChange={e => { setCity(e.target.value); setArrived(null); setMessage("选择地点或自行行走。"); }}>
         {NINE_LEADS.map(lead => <option key={lead.id} value={lead.id}>{lead.city} · {lead.localizedName}</option>)}
+        <option value="singapore">新加坡 · 汇合节点</option>
       </select></label>}
-      <small>九城场景缩景，人物和正式美术继续制作中</small>
+      <small>十城开发缩景，人物和正式美术继续制作中</small>
     </div>
     <section className="world-tour-details"><p>{message}</p><div>{venueInfo.points.map(point =>
       <button key={point.id} onClick={() => go.current(point)}>{point.title}</button>

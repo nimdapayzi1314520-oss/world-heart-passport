@@ -5,8 +5,8 @@ import type { GameData } from "./SaveSystem";
 /** The nine restored development venues correspond to the nine lead home cities. */
 export function worldVenueKey(cityId: string): string | null {
   const city = CITIES.find(item => item.id === cityId);
-  const leadId = city?.characterIds[0];
-  return leadId && EXPLORE_DATA[leadId] ? leadId : null;
+  const venueKey = cityId === "singapore_city" ? "singapore" : city?.characterIds[0];
+  return venueKey && EXPLORE_DATA[venueKey] ? venueKey : null;
 }
 
 /** Called only after arrival at a point, using the same state and rules as the story. */

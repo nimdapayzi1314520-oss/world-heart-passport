@@ -6,8 +6,8 @@ import { createNineRouteVenue } from "../client/src/v4/NineRouteVenue";
 import { createNavigationRuntime } from "../client/src/game/NavigationSystem";
 import { walkingRoute } from "../client/src/game/DayOneWalk";
 
-describe("nine city preview routes", () => {
-  it.each(NINE_LEADS.map(l => l.id))("%s builds and has routes to its landmarks", id => {
+describe("ten city preview routes", () => {
+  it.each([...NINE_LEADS.map(l => l.id), "singapore"])("%s builds and has routes to its landmarks", id => {
     const engine = new NullEngine();
     const scene = new Scene(engine);
     const venue = createNineRouteVenue(scene, id);

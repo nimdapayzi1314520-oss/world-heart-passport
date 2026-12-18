@@ -29,6 +29,7 @@ const PALETTES = {
   conor:["#747480","#524952","#9b725b","#557772","#f7bb82","#d0b0a4"],
   mikkel:["#889b9f","#607f84","#aa9278","#6f9b95","#faaf93","#d7f2ef"],
   alonso:["#987873","#6b4c56","#90664f","#496459","#ffd49b","#ffcaae"],
+  singapore:["#43576a","#425571","#8a766b","#477b6c","#ffcc91","#cadce2"],
 } satisfies Record<string,Palette>;
 type LeadId = keyof typeof PALETTES;
 const isLeadId = (id:string):id is LeadId => Object.hasOwn(PALETTES,id);
@@ -42,11 +43,11 @@ export function nineRouteVenueDefinition(leadId:string): RouteDefinition | undef
   if(!isLeadId(leadId)) return;
   const lead=getLead(leadId);
   const city=EXPLORE_DATA[leadId];
-  if(!lead || !city || city.places.length!==3) return;
+  if(!city || (!lead && leadId!=="singapore") || city.places.length!==3) return;
   const points=city.places.map((place,i)=>({
     ...zPoints[i],id:`route_${leadId}_${i+1}`,title:place.name,detail:place.opening,
   }));
-  return {leadId,city:lead.city,cityId:lead.cityId,title:`${lead.city} · ${lead.localizedName}`,
+  return {leadId,city:city.city,cityId:lead?.cityId ?? "singapore_city",title:`${city.city} · ${lead?.localizedName ?? "汇合节点"}`,
     subtitle:"3D 开发灰盒 · 城市场景为可步行缩景，非正式美术",spawn:SPAWN,bounds:BOUNDS,points};
 }
 
@@ -142,6 +143,34 @@ export function createNineRouteVenue(scene:Scene,leadId:string): NineRouteVenue 
   };
 
   switch(leadId){
+    case "singapore": {
+      // A development blockout for the restored Singapore locations.
+      // The canopy, market and waterfront each have a separate walking approach.
+      cylinder("garden-tree-trunk",-4.8,0,-1.85,.45,2.45,m.wood);
+      block(-4.8,-1.85,.48,.48);
+      for(let i=0;i<8;i++){
+        const angle=i*Math.PI/4;
+        const x=-4.8+Math.cos(angle)*.68,z=-1.85+Math.sin(angle)*.68;
+        const branch=box(`garden-canopy-${i}`,x,2.36,z,.95,.08,.12,m.leaf);
+        branch.rotation.y=-angle;
+        cylinder(`garden-light-${i}`,x,2.38,z,.12,.16,m.accent);
+      }
+      box("garden-overhead-walk",-4.35,2.54,-1.85,2.5,.12,.85,m.wood);
+      for(const x of [-.95,0,.95]) {
+        box(`food-stall-counter-${x}`,x,0,3.60,.76,.84,.70,m.wood);
+        box(`food-stall-sign-${x}`,x,1.9,3.92,.76,.30,.11,m.accent);
+        for(let i=0;i<2;i++)cylinder(`food-bowl-${x}-${i}`,x-.19+i*.35,.85,3.55,.20,.10,m.paper);
+      }
+      box("food-stall-roof",0,2.25,3.75,3.3,.16,1.25,m.wall);
+      block(0,3.65,3.35,.85);
+      ripples("singapore-water",8.20);
+      rangeline("waterfront-safety-rail",-5.70,5.70,4.62);
+      for(let i=0;i<4;i++)box(`boardwalk-plank-${i}`,4.6,.015,-1.11+i*.52,1.65,.07,.49,m.wood);
+      bench("waterfront-bench",4.63,1.0);
+      lamp("garden-evening",-4.8,2.2,-1.85,7,.58);
+      lamp("market-evening",0,2.4,3.0,8,.70);
+      break;
+    }
     case "davis": {
       for(const x of [-3.89,-4.43])box(`highline-railline-${x}`,x,.015,-1.66,.065,.085,3.9,m.iron);
       for(let i=0;i<9;i++)box(`highline-sleeper-${i}`,-4.18,.009,-3.38+i*.41,1.15,.075,.14,m.wood);
