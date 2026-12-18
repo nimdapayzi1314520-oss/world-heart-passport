@@ -2,7 +2,7 @@ import { NullEngine, Scene, TransformNode, Vector3 } from "@babylonjs/core";
 import { describe, expect, it } from "vitest";
 import { clampWalkable } from "../src/game/NavigationSystem";
 import { walkingRoute } from "../src/game/DayOneWalk";
-import { clampNycCandidateCameraTarget, inspectNycCandidateSceneRuntime, maxNycCandidateCameraRadius } from "../src/game/nyc/NycCandidateSceneRuntime";
+import { clampNycCandidateCameraTarget, inspectNycCandidateSceneRuntime, maxNycCandidateCameraRadius, nycCandidateReviewCameraAlpha } from "../src/game/nyc/NycCandidateSceneRuntime";
 
 const makeSceneNodes = (scene: Scene, id: "day2" | "day3") => {
   const add = (name: string, position: [number, number, number], extras: Record<string, unknown>) => {
@@ -63,6 +63,8 @@ describe("NYC Day2/Day3 candidate runtime adapter", () => {
     expect(clamped.asArray()).toEqual([5.08, .52, -4.08]);
     const radius = maxNycCandidateCameraRadius(new Vector3(0, 1.25, 3.35), Math.PI / 2, 1.18, complete.cameraSafeRange);
     expect(radius).toBeCloseTo((4.2 - .12 - 3.35) / Math.sin(1.18), 5);
+    expect(nycCandidateReviewCameraAlpha("day2")).toBeCloseTo(235 * Math.PI / 180, 8);
+    expect(nycCandidateReviewCameraAlpha("day3")).toBeCloseTo(Math.PI, 8);
     engine.dispose();
   });
 });

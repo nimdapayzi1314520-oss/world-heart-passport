@@ -20,7 +20,7 @@ import { clampWalkable } from "../NavigationSystem";
 import { createBabylonCanvasResizeCoordinator } from "../BabylonCanvasResize";
 import { walkingRoute } from "../DayOneWalk";
 import { PerformanceSampler } from "../PerformanceSampler";
-import { clampNycCandidateCameraTarget, inspectNycCandidateSceneRuntime, maxNycCandidateCameraRadius, type NycCandidateSceneId, type NycCandidateSceneRuntime } from "./NycCandidateSceneRuntime";
+import { clampNycCandidateCameraTarget, inspectNycCandidateSceneRuntime, maxNycCandidateCameraRadius, nycCandidateReviewCameraAlpha, type NycCandidateSceneId, type NycCandidateSceneRuntime } from "./NycCandidateSceneRuntime";
 
 const EXPECTED: Record<NycCandidateSceneId, { filePart: string; sha256: string; bytes: number }> = {
   day2: { filePart: "nyc_day2_brooklyn_studio_lh", sha256: "d8cdaa2434f253c65e9e369504dbaf842c035bfff5d51d4d95d8ad464f8f4f93", bytes: 1902236 },
@@ -223,7 +223,7 @@ export default function NycCandidateReview() {
       loadedScene.meshes.forEach((mesh) => { mesh.computeWorldMatrix(true); });
       const runtime = inspection.runtime;
       const target = new Vector3(runtime.spawn.x, 1.25, runtime.spawn.z);
-      const camera = new ArcRotateCamera(`${id}_candidate_camera`, Math.PI / 2, 1.18, 4.8, target, loadedScene);
+      const camera = new ArcRotateCamera(`${id}_candidate_camera`, nycCandidateReviewCameraAlpha(id), 1.18, 4.8, target, loadedScene);
       const cameraProfile = cameraProfileForStage("hotel_room");
       camera.lowerRadiusLimit = cameraProfile.lowerRadiusLimit;
       camera.upperRadiusLimit = cameraProfile.upperRadiusLimit;

@@ -18,6 +18,11 @@ export type NycCandidateSceneRuntime = {
 };
 export type NycCandidateSceneInspection = { errors: string[]; runtime?: NycCandidateSceneRuntime };
 
+// 5-degree code-level sweep over the current candidate meshes plus CAMERA_SAFE_RANGE.
+// These are review defaults only; they require rendered/browser confirmation.
+const REVIEW_CAMERA_YAW_DEGREES: Record<NycCandidateSceneId, number> = { day2: 235, day3: 180 };
+export const nycCandidateReviewCameraAlpha = (sceneId: NycCandidateSceneId): number => REVIEW_CAMERA_YAW_DEGREES[sceneId] * Math.PI / 180;
+
 const REQUIRED_ANCHORS: Record<NycCandidateSceneId, string[]> = {
   day2: ["ANCHOR_studio_editing_desk", "ANCHOR_studio_schedule", "ANCHOR_studio_release_folder", "ANCHOR_davis_workstation"],
   day3: ["ANCHOR_screening_projection", "ANCHOR_screening_notes", "ANCHOR_screening_consent_file"],
