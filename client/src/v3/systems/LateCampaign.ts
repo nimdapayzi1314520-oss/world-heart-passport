@@ -16,6 +16,8 @@
  */
 
 import { NINE_LEADS, SINGLE_ROUTE_LINES, getLead } from "../codex/NineLeads";
+import { getLore } from "../codex/CharacterLore";
+import { dScript, endingScript, renderScriptLines, routeScript, singleScript, type ScriptLine } from "../codex/scripts/index";
 import { EXCLUSIVITY_DAY, FINAL_DAY, LOCK_DAY, RECONFIRM_DAY, ROUTE_DAYS, ROUTE_END_DAY, ROUTE_START_DAY } from "../codex/WorldAtlas";
 import {
   addFlag, advanceSolo, adjustRelation, canLockRoute, chooseSingleRoute, confirmExclusivity, finalizeEnding,
@@ -44,6 +46,8 @@ export interface LateScene {
   period: string;
   speaker: string;
   text: string;
+  /** 剧情补写多轮对白（new-design，第 3 批）；restored 主题句仍在 text 中逐字保留。 */
+  lines?: readonly ScriptLine[];
   choices: readonly LateChoice[];
   source: "restored" | "new-design";
 }
@@ -61,13 +65,15 @@ export function buildLateScenes(day: number, rel: RelationshipState): readonly L
       const id = rel.lockedLeadId;
       const theme = getLead(id)?.themes.D ?? "";
       const city = routeCityName(rel);
+      const script = dScript(id);
       return [{
         id: `nine_day${LOCK_DAY}_${id}_d`, day: LOCK_DAY, location: "新加坡 · 汇合门站", period: "夜晚",
         speaker: nameOf(id), text: `${theme}。这不是一句宣言，而是一段由你们共同承担的现实。`,
+        ...(script ? { lines: script.lines } : {}),
         source: "restored",
         choices: [
-          { id: "clear", text: "把决定说清楚，也把边界留下", preview: `完成独立 D 事件；明天一起回${city}走路线段`, kind: "lock_d_clear", leadId: id },
-          { id: "steady", text: "先确认彼此的步调，再一起出发", preview: `稳妥完成 D 事件；明天一起回${city}走路线段`, kind: "lock_d_steady", leadId: id },
+          { id: "clear", text: script?.clear.text ?? "把决定说清楚，也把边界留下", preview: `${script ? `${script.clear.preview}；` : ""}完成独立 D 事件；明天一起回${city}走路线段`, kind: "lock_d_clear", leadId: id },
+          { id: "steady", text: script?.steady.text ?? "先确认彼此的步调，再一起出发", preview: `${script ? `${script.steady.preview}；` : ""}稳妥完成 D 事件；明天一起回${city}走路线段`, kind: "lock_d_steady", leadId: id },
         ],
       }];
     }
@@ -133,30 +139,35 @@ export function routeDetailScene(day: number, rel: RelationshipState, choice: La
     const title = ROUTE_DAYS.find((r) => r.day === day)?.title ?? "";
     // gg 2026-12-18（new-design 文案）：Day29 暂缓后，Day31 的 clear 改为补确认排他关系。
     const reconfirm = day === RECONFIRM_DAY && isExclusivityPaused(rel, choice.leadId);
+    const script = routeScript(choice.leadId, day - ROUTE_START_DAY);
     return {
       id: `nine_day${day}_${choice.leadId}_route`, day, location: `${routeCityName(rel)} · ${title}`, period: "傍晚",
       speaker: nameOf(choice.leadId), text: getLead(choice.leadId)?.routeLines[day - ROUTE_START_DAY] ?? "", source: "restored",
+      ...(script ? { lines: script.lines } : {}),
       choices: [
         {
           id: "clear",
-          text: day === EXCLUSIVITY_DAY ? "我明确同意我们建立排他关系" : reconfirm ? "补确认：我明确同意我们建立排他关系" : "把问题说清楚，继续共同决定",
-          preview: day === EXCLUSIVITY_DAY ? "确认双方边界" : reconfirm ? "最后一次补确认机会：确认后恢复好结局资格" : "关系推进",
+          // 排他确认/补确认的明示文案为 gg 拍板规则，不被脚本选项覆盖。
+          text: day === EXCLUSIVITY_DAY ? "我明确同意我们建立排他关系" : reconfirm ? "补确认：我明确同意我们建立排他关系" : script?.clear.text ?? "把问题说清楚，继续共同决定",
+          preview: day === EXCLUSIVITY_DAY ? "确认双方边界" : reconfirm ? "最后一次补确认机会：确认后恢复好结局资格" : script?.clear.preview ?? "关系推进",
           kind: "route_clear", leadId: choice.leadId, day,
         },
         {
           id: "pause",
-          text: day === EXCLUSIVITY_DAY ? "我暂不确认排他关系" : reconfirm ? "仍不确认排他关系" : "请求暂停，但承诺稍后继续谈",
-          preview: day === EXCLUSIVITY_DAY ? `暂缓后 Day${RECONFIRM_DAY} 还有一次补确认机会；两次都不确认则无法进入好结局` : reconfirm ? "最后机会：这次再不确认，将无法进入好结局" : "尊重节奏",
+          text: day === EXCLUSIVITY_DAY ? "我暂不确认排他关系" : reconfirm ? "仍不确认排他关系" : script?.pause.text ?? "请求暂停，但承诺稍后继续谈",
+          preview: day === EXCLUSIVITY_DAY ? `暂缓后 Day${RECONFIRM_DAY} 还有一次补确认机会；两次都不确认则无法进入好结局` : reconfirm ? "最后机会：这次再不确认，将无法进入好结局" : script?.pause.preview ?? "尊重节奏",
           kind: "route_pause", leadId: choice.leadId, day,
         },
       ],
     };
   }
   if (day >= ROUTE_START_DAY && day <= ROUTE_END_DAY && choice.kind === "route_single") {
+    const script = singleScript(day - ROUTE_START_DAY);
     return {
       id: `nine_day${day}_single`, day, location: "新加坡 · 独行路线", period: "傍晚", speaker: "你",
       text: SINGLE_ROUTE_LINES[day - ROUTE_START_DAY] ?? "", source: "restored",
-      choices: [{ id: "record", text: "诚实记录此刻的选择", preview: "独行进度 +1", kind: "route_single_record", day }],
+      ...(script ? { lines: script.lines } : {}),
+      choices: [{ id: "record", text: script?.record.text ?? "诚实记录此刻的选择", preview: `${script ? `${script.record.preview}；` : ""}独行进度 +1`, kind: "route_single_record", day }],
     };
   }
   return null;
@@ -171,17 +182,32 @@ export interface LateResult {
   nextSceneId: string | null;
 }
 
-function done(rel: RelationshipState, message: string, lines: string[], next: string | null = null): LateResult {
+function doneBase(rel: RelationshipState, message: string, lines: string[], next: string | null = null): LateResult {
   return { ok: true, rel, message, effectLines: lines, nextSceneId: next };
 }
 function blocked(rel: RelationshipState, message: string): LateResult {
   return { ok: false, rel, message, effectLines: [], nextSceneId: null };
 }
 
+/** 剧情补写回应段落（new-design）：按选择种类取对应脚本回应，先于数值行呈现。 */
+function responseLines(scene: LateScene, choice: LateChoice): string[] {
+  const idx = scene.day - ROUTE_START_DAY;
+  const response =
+    choice.kind === "lock_d_clear" && choice.leadId ? dScript(choice.leadId)?.clear.response
+    : choice.kind === "lock_d_steady" && choice.leadId ? dScript(choice.leadId)?.steady.response
+    : choice.kind === "route_clear" && choice.leadId ? routeScript(choice.leadId, idx)?.clear.response
+    : choice.kind === "route_pause" && choice.leadId ? routeScript(choice.leadId, idx)?.pause.response
+    : choice.kind === "route_single_record" ? singleScript(idx)?.record.response
+    : undefined;
+  return response ? renderScriptLines(response) : [];
+}
+
 /** 应用一次 Day23-32 选择：真实写入关系、旗标、结局判定。 */
 export function applyLateChoice(scene: LateScene, choice: LateChoice, rel: RelationshipState): LateResult {
   if (rel.endingLocked) return blocked(rel, "结局已经结算，不能再次改写");
-  const lines: string[] = [];
+  const lines: string[] = responseLines(scene, choice);
+  const done = (nextRel: RelationshipState, message: string, effect: string[], next: string | null = null): LateResult =>
+    doneBase(nextRel, message, [...lines, ...effect], next);
 
   switch (choice.kind) {
     case "lock_lead": {
@@ -282,3 +308,25 @@ export const ENDING_SCENE: LateScene = {
   speaker: "系统", text: "护照完成结算。你带走的不是标准答案，而是三十二天里反复做出的选择。",
   choices: [], source: "restored",
 };
+
+/**
+ * 结局演出（第 3 批 new-design）：按已结算结局拼收束段落 + 角色 lore 结局句
+ * + 记忆回望（引用玩家真实写入的记忆条目）。判定不变，只做呈现。
+ */
+export function buildEndingScene(rel: RelationshipState): LateScene {
+  const id = rel.endingId ?? "ne";
+  const lines: ScriptLine[] = [...endingScript(id).lines];
+  const lockedId = rel.lockedLeadId;
+  const lore = lockedId ? getLore(lockedId) : undefined;
+  if (lore && id === "he") lines.push({ speaker: "旁白", text: lore.loveEnding });
+  if (lore && id === "be") lines.push({ speaker: "旁白", text: lore.partingEnding });
+  const memories = [
+    ...(lockedId ? (rel.leads[lockedId]?.memories ?? []).slice(-3) : []),
+    ...rel.soloMemories.slice(-2),
+  ].filter((m, i, arr) => arr.indexOf(m) === i);
+  if (memories.length) {
+    lines.push({ speaker: "旁白", text: "护照最后一页夹着你亲手留下的几行字：" });
+    for (const m of memories) lines.push({ speaker: "你", text: m });
+  }
+  return { ...ENDING_SCENE, lines };
+}

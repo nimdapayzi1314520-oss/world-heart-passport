@@ -42,6 +42,17 @@ import { showDevLinks } from "./EntryPolicy";
 
 const DEV_LINKS = typeof window !== "undefined" && showDevLinks(window.location.search);
 
+/** 剧情补写对白分段呈现（new-design）：旁白整段、角色对白带说话人，手机可读。 */
+function ScriptLines({ lines }: { lines: readonly { speaker: string; text: string }[] }) {
+  return (
+    <div className="v4-script">
+      {lines.map((l, i) => l.speaker === "旁白"
+        ? <p key={i} className="v4-script-narration">{l.text}</p>
+        : <p key={i} className={l.speaker === "你" ? "v4-script-line self" : "v4-script-line"}><b>{l.speaker}</b><span>「{l.text}」</span></p>)}
+    </div>
+  );
+}
+
 const NineWorldTour = lazy(() => import("./NineWorldTour"));
 
 type Screen = "world" | "boot" | "menu" | "profile" | "game" | "slots" | "passport" | "settings" | "help" | "changelog" | "devpanel";
@@ -482,7 +493,9 @@ export default function GameEntry() {
                 return (
                   <article className={`v4-scene ${done ? "done" : ""}`} key={scene.id}>
                     <div className="v4-scene-meta">{scene.location} · {scene.period} · {scene.speaker} · {scene.type} 事件</div>
-                    <p className="v4-scene-text">{done || (destination?.sceneId === scene.id && destination.cityId === data.free.cityId) ? scene.text : "抵达本段剧情地点后开启。"}</p>
+                    {done || (destination?.sceneId === scene.id && destination.cityId === data.free.cityId)
+                      ? <><p className="v4-scene-text">{scene.text}</p>{scene.lines && <ScriptLines lines={scene.lines} />}</>
+                      : <p className="v4-scene-text">抵达本段剧情地点后开启。</p>}
                     <div className="v4-choices">
                       {scene.choices.map((c, i) => (
                         <button key={i} disabled={done || destination?.sceneId !== scene.id || destination.cityId !== data.free.cityId} onClick={() => applyDay(scene, i)}>
@@ -502,7 +515,9 @@ export default function GameEntry() {
                   return (
                     <article className="v4-scene">
                       <div className="v4-scene-meta">{scene.location} · {scene.period} · {scene.speaker} · Day {scene.day}</div>
-                      <p className="v4-scene-text">{data.rel.endingLocked || (destination?.sceneId === scene.id && destination.cityId === data.free.cityId) ? scene.text : "抵达本段剧情地点后开启。"}</p>
+                      {data.rel.endingLocked || (destination?.sceneId === scene.id && destination.cityId === data.free.cityId)
+                        ? <><p className="v4-scene-text">{scene.text}</p>{scene.lines && <ScriptLines lines={scene.lines} />}</>
+                        : <p className="v4-scene-text">抵达本段剧情地点后开启。</p>}
                       <div className="v4-choices">{scene.choices.map((c) => (
                         <button key={c.id} disabled={destination?.sceneId !== scene.id || destination.cityId !== data.free.cityId} onClick={() => applyLate(scene, c.id)}><strong>{c.text}</strong><small>{c.preview}</small></button>
                       ))}</div>

@@ -9,6 +9,7 @@ import { recordEarlyRelationship } from "./StoryFlow";
  */
 
 import { getLore } from "../v3/codex/CharacterLore";
+import { renderScriptLines } from "../v3/codex/scripts/index";
 import { NINE_LEADS } from "../v3/codex/NineLeads";
 import { applyDayChoice, buildDayScenes, type DayScene } from "../v3/systems/DayScene";
 import {
@@ -80,10 +81,11 @@ export function introStepContent(step: number, data: GameData): IntroContent {
         title: "第一项剧情选择 · Day 1 M 事件",
         paragraphs: [
           firstDayScene().text,
+          ...renderScriptLines(firstDayScene().lines ?? []),
           `${firstDayScene().speaker} · ${firstDayScene().location} · ${firstDayScene().period}。三个选项会真实改变好感度、旗标、护照印章与主线完成状态。`,
         ],
         source: "restored",
-        note: "剧情文本、选项与数值效果逐条恢复自历史 30 天可玩版。",
+        note: "主题句与数值效果恢复自历史 30 天可玩版；对白展开为剧情补写（new-design）。",
       };
     default:
       return {

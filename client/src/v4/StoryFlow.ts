@@ -2,7 +2,7 @@ import { getLead } from "../v3/codex/NineLeads";
 import { EARLY_END_DAY, FINAL_DAY, LOCK_DAY, ROUTE_END_DAY, ROUTE_START_DAY } from "../v3/codex/WorldAtlas";
 import { advanceChapter, withCompletedMain, type UnlockState } from "../v3/systems/ChapterUnlock";
 import { areDayScenesDone, buildDayScenes, type DayScene } from "../v3/systems/DayScene";
-import { applyLateChoice, buildLateScenes, routeDetailScene, ENDING_SCENE } from "../v3/systems/LateCampaign";
+import { applyLateChoice, buildEndingScene, buildLateScenes, routeDetailScene } from "../v3/systems/LateCampaign";
 import { adjustRelation, type RelationshipState } from "../v3/systems/Relationship";
 import type { GameData } from "./SaveSystem";
 
@@ -39,7 +39,7 @@ export function lateDayDone(unlock: UnlockState) {
 
 export function currentLateScene(data: GameData) {
   const day = data.unlock.currentDay;
-  if (day === FINAL_DAY && data.rel.endingLocked) return ENDING_SCENE;
+  if (day === FINAL_DAY && data.rel.endingLocked) return buildEndingScene(data.rel);
   if (lateDayDone(data.unlock)) return null;
   const scene = buildLateScenes(day, data.rel)[0];
   if (scene && day >= ROUTE_START_DAY && day <= ROUTE_END_DAY && data.unlock.completedMain.includes(HUB(day))) {

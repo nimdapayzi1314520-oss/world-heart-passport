@@ -12,6 +12,7 @@
  */
 
 import { NINE_LEADS, getLead } from "../codex/NineLeads";
+import { coreScript, renderScriptLines, type ScriptLine } from "../codex/scripts/index";
 import {
   B_PERIODS, CONVERGENCE_INTRO, SINGAPORE_START_DAY, SPECIAL_SCENES, TIMELINE_PAIRS,
   type TimelineEventType,
@@ -36,6 +37,8 @@ export interface DayScene {
   period: string;
   speaker: string;
   text: string;
+  /** 剧情补写多轮对白（new-design，第 3 批）；restored 主题句仍在 text 中逐字保留。 */
+  lines?: readonly ScriptLine[];
   choices: readonly DayChoice[];
   source: "restored" | "new-design";
   /** 远程事件（如 Day7 Davis 通话）：不占行程，玩家留在当前城市即可完成。 */
@@ -86,6 +89,8 @@ export function buildDayScenes(day: number): readonly DayScene[] {
     const prefix = `${special?.prefix ? `${special.prefix}\n` : ""}${convergence
       ? `${day === SINGAPORE_START_DAY && index === 0 ? `${CONVERGENCE_INTRO}\n` : ""}${convergence.reason}\n`
       : ""}`;
+    // 剧情补写（new-design）：多轮对白 + 贴合场景的选项；无脚本时回退通用三选。
+    const script = coreScript(leadId, type);
     return {
       id: mainEventId(day, leadId, type),
       day, leadId, type,
@@ -96,7 +101,12 @@ export function buildDayScenes(day: number): readonly DayScene[] {
       period: special?.period ?? (type === "B" ? B_PERIODS[Math.min(index, B_PERIODS.length - 1)] : "下午"),
       speaker: lead?.name ?? leadId,
       text: prefix + (special?.text ?? (type === "M" || type === "C" || type === "B" ? lead?.themes[type] ?? "" : "")),
-      choices: SPECIAL_CHOICES[type] ?? DAY_CHOICES,
+      ...(script ? { lines: script.lines } : {}),
+      choices: script
+        ? (["positive", "steady", "distant"] as const).map((quality) => ({
+            text: script.choices[quality].text, preview: script.choices[quality].preview, quality,
+          }))
+        : SPECIAL_CHOICES[type] ?? DAY_CHOICES,
       source: special?.text ? "new-design" : "restored",
       ...(remote ? { remote: true } : {}),
       numeric: special?.numeric ?? true,
@@ -124,6 +134,9 @@ export function applyDayChoice(scene: DayScene, choiceIndex: number, unlock: Unl
   if (!lead) return { ok: false, unlock, freeRoam, message: "角色资料缺失", effectLines: [] };
 
   const lines: string[] = [];
+  // 剧情补写回应段落（new-design）：先呈现对方反应，再报数值变化。
+  const response = coreScript(scene.leadId, scene.type)?.choices[choice.quality].response;
+  if (response) lines.push(...renderScriptLines(response));
   let affinity = { ...freeRoam.affinity };
   let stamps = [...freeRoam.stamps];
   let souvenirs = [...freeRoam.souvenirs];
