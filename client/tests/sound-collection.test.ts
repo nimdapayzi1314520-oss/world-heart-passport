@@ -221,6 +221,8 @@ describe("手机横屏 CSS", () => {
     expect(css).toContain("min-height: 44px");
     // 主入口自带滚动容器（全局 body 被 3D 基线锁死 overflow:hidden）
     expect(css).toContain(".v4-game { height: 100dvh; overflow-y: auto;");
+    // flex 列容器子元素不得被压缩（矮屏下 dock 压扁盖住开场按钮，收尾试玩实测）
+    expect(css).toContain(".v4-game > * { flex-shrink: 0; }");
     const tour = readFileSync(new URL("../src/v4/world-tour.css", import.meta.url), "utf8");
     expect(tour).toContain("safe-area-inset-bottom");
     const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");

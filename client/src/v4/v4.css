@@ -298,4 +298,7 @@ button.primary { background: var(--gold); color: #171a10; border-color: var(--go
 /* 全局 index.css 把 html/body/#root 锁成 fixed+overflow:hidden（为 3D 基线），
    主入口必须自带滚动容器，否则手机上游戏主界面滚不动、下半截够不着。 */
 .v4-game { height: 100dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+/* flex 列容器默认压缩子元素：矮屏（手机横屏）下 HUD/开场/dock/内容会被压扁重叠，
+   按钮被 dock 盖住点不到。子元素保持自然高度，靠容器滚动。 */
+.v4-game > * { flex-shrink: 0; }
 .v4-boot, .v4-screen { height: 100dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
