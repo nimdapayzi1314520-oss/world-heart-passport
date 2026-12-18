@@ -137,6 +137,39 @@ export function addFlag(s: RelationshipState, flag: string): RelationshipState {
   return { ...s, flags: uniq(s.flags, [flag]) };
 }
 
+/** 是否已明确确认排他关系（Day27 直接确认，或 Day29 补确认）。 */
+export function hasExclusivityConfirmed(s: RelationshipState, leadId: string): boolean {
+  const r = s.leads[leadId] ?? emptyRelation();
+  return s.flags.includes("exclusivity_confirmed") || r.pivotalChoices.includes("exclusivity_confirmed");
+}
+
+/**
+ * 排他确认是否仍处于暂缓（gg 2026-12-18 拍板，new-design）：
+ * Day27 暂缓后 Day29 还有一次补确认机会；补确认后暂缓状态清除，
+ * 不再阻断 HE。两次都不确认则保持暂缓，HE 不可达。
+ */
+export function isExclusivityPaused(s: RelationshipState, leadId: string): boolean {
+  const r = s.leads[leadId] ?? emptyRelation();
+  const paused = s.flags.includes("exclusivity_paused") || r.pivotalChoices.includes("exclusivity_paused");
+  return paused && !hasExclusivityConfirmed(s, leadId);
+}
+
+/** 写入排他确认并清除暂缓状态（Day27 确认与 Day29 补确认共用）。 */
+export function confirmExclusivity(s: RelationshipState, leadId: string): RelationshipState {
+  const cur = s.leads[leadId] ?? emptyRelation();
+  return {
+    ...s,
+    flags: uniq(s.flags.filter((f) => f !== "exclusivity_paused"), ["exclusivity_confirmed"]),
+    leads: {
+      ...s.leads,
+      [leadId]: {
+        ...cur,
+        pivotalChoices: uniq(cur.pivotalChoices.filter((c) => c !== "exclusivity_paused"), ["exclusivity_confirmed"]),
+      },
+    },
+  };
+}
+
 /** 独行进度（用于 single_he 判定，独行是完整路线而非残缺路线）。记忆写入 soloMemories 落盘。 */
 export function advanceSolo(s: RelationshipState, memory?: string): RelationshipState {
   return {
@@ -168,7 +201,7 @@ const ENDING_META: Record<EndingId, { name: string; description: string }> = {
  * + 路线段 7 clear/1 pause = 好感 51/信任 63；旧门槛 55/65 使该路径数值上
  * 不可达（全 positive + 1 次约会也只有 55/64）。新门槛 45/55 使认真路径
  * （含多次 steady、约会 ≤2 次）可达且留余量，pause-到底（好感约 41）仍达不到。
- * 三枚正向核心旗标、边界 0、排他未暂缓等其他条件不变；steady 已与 positive
+ * 三枚正向核心旗标、边界 0、排他已确认等其他条件不变；steady 已与 positive
  * 一样获得正向核心旗标（见 StoryFlow.recordEarlyRelationship）。
  */
 export const HE_AFFINITY_THRESHOLD = 45;
@@ -176,7 +209,8 @@ export const HE_TRUST_THRESHOLD = 55;
 
 /**
  * 结局判定：严格沿用历史优先级。
- * HE 需：锁线角色 + affinity≥45 + trust≥55 + 三枚正向核心旗标 + boundary=0 + 无 final_part / exclusivity_paused / memory_burn + final_commit。
+ * HE 需：锁线角色 + affinity≥45 + trust≥55 + 三枚正向核心旗标 + boundary=0
+ * + 排他已确认（Day27 确认或 Day29 补确认，暂缓未补确认不算）+ 无 final_part / memory_burn + final_commit。
  */
 export function resolveEnding(s: RelationshipState): EndingResult {
   const single = s.flags.includes("single_route") || s.flags.includes("final_self");
@@ -193,11 +227,12 @@ export function resolveEnding(s: RelationshipState): EndingResult {
 
   const hasAllPositive = !!lead && lead.keyFlags.positive.every((f) => r.positiveFlags.includes(f));
   const hasNegative = !!lead && lead.keyFlags.negative.filter((f) => r.negativeFlags.includes(f)).length >= 3;
-  const paused = flags.includes("exclusivity_paused") || r.pivotalChoices.includes("exclusivity_paused");
+  const confirmed = !!charId && hasExclusivityConfirmed(s, charId);
+  const paused = !!charId && isExclusivityPaused(s, charId);
 
   if (charId && lead && !single) {
-    if (flags.includes("final_commit") && r.affinity >= HE_AFFINITY_THRESHOLD && r.trust >= HE_TRUST_THRESHOLD && hasAllPositive && r.boundaryBrokenCount === 0 && !flags.includes("final_part") && !paused) {
-      return base("he", `affinity ${r.affinity}/${HE_AFFINITY_THRESHOLD} · trust ${r.trust}/${HE_TRUST_THRESHOLD} · 三枚正向旗标 · 边界 0 · final_commit`);
+    if (flags.includes("final_commit") && r.affinity >= HE_AFFINITY_THRESHOLD && r.trust >= HE_TRUST_THRESHOLD && hasAllPositive && r.boundaryBrokenCount === 0 && !flags.includes("final_part") && confirmed && !paused) {
+      return base("he", `affinity ${r.affinity}/${HE_AFFINITY_THRESHOLD} · trust ${r.trust}/${HE_TRUST_THRESHOLD} · 三枚正向旗标 · 边界 0 · 排他已确认 · final_commit`);
     }
     if (hasNegative || r.boundaryBrokenCount >= 2 || flags.includes("final_part")) {
       return base("be", `负向旗标 ${r.negativeFlags.length}/3 · 越界 ${r.boundaryBrokenCount} · final_part=${flags.includes("final_part")}`);
@@ -245,5 +280,5 @@ export function validateRelationshipState(input: unknown): { ok: boolean; state:
 
 export const RELATIONSHIP_SOURCE = {
   restored: ["结局优先级与五类结局 id", "三枚正向/负向核心旗标", "boundaryBrokenCount", "final_commit / final_part / final_self", "nine_day21_done / single_route"],
-  "new-design": ["信任度 trust", "关系阶段细化", "人物记忆", "约会计数", "独行好结局 5 段阈值", "锁线门槛的 trust 映射", "gg 2026-12-18 下调锁线/HE 门槛、steady 获得正向核心旗标、final_part 文案改明示就此别过（判定不变）"],
+  "new-design": ["信任度 trust", "关系阶段细化", "人物记忆", "约会计数", "独行好结局 5 段阈值", "锁线门槛的 trust 映射", "gg 2026-12-18 下调锁线/HE 门槛、steady 获得正向核心旗标、final_part 文案改明示就此别过（判定不变）、Day27 排他暂缓后 Day29 一次补确认机会（新增 UI 文案为 new-design）"],
 } as const;

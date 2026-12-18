@@ -147,9 +147,9 @@ describe("Day 21–30 真实剧情场景", () => {
 });
 
 describe("多结局判定（历史优先级）", () => {
-  it("九位男主全部可达 HE（final_commit + 三正向旗标 + 边界 0）", () => {
+  it("九位男主全部可达 HE（final_commit + 三正向旗标 + 边界 0 + 排他已确认）", () => {
     for (const lead of NINE_LEADS) {
-      const s = addFlag(locked(lead.id), "final_commit");
+      const s = addFlag(addFlag(locked(lead.id), "exclusivity_confirmed"), "final_commit");
       const result = finalizeEnding(s);
       expect(result.endingId, `${lead.id} HE`).toBe("he");
       expect(resolveEnding(s).id).toBe("he");
@@ -183,7 +183,7 @@ describe("多结局判定（历史优先级）", () => {
   });
 
   it("结局锁定后不可改变", () => {
-    const s = finalizeEnding(addFlag(locked("elian"), "final_commit"));
+    const s = finalizeEnding(addFlag(addFlag(locked("elian"), "exclusivity_confirmed"), "final_commit"));
     expect(s.endingLocked).toBe(true);
     expect(resolveEnding(addFlag(s, "memory_burn")).id).toBe("he");
   });

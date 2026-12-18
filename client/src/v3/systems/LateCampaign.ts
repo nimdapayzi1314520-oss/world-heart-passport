@@ -10,12 +10,16 @@
  * 例外（gg 2026-12-18 拍板）：Day30 final_part 判定不变（仍为 BE），但历史选项
  * “和平告别”容易被误解为温暖告别，故选项标签、preview 与选择后提示改为
  * 明示“就此别过、关系结束”；共同继续 / 独自返程的 preview 同步说清后果。
+ * 例外（gg 2026-12-18 拍板，new-design）：Day27 排他确认暂缓后，Day29
+ * 给一次补确认机会（当天的 clear 选项改为补确认），规则在选择时明示；
+ * 两次都不确认则无法进入好结局。路线主题文本未改。
  */
 
 import { NINE_LEADS, SINGLE_ROUTE_LINES, getLead } from "../codex/NineLeads";
 import { ROUTE_DAYS } from "../codex/WorldAtlas";
 import {
-  addFlag, advanceSolo, adjustRelation, canLockRoute, chooseSingleRoute, finalizeEnding, lockRequirementSummary, lockRoute,
+  addFlag, advanceSolo, adjustRelation, canLockRoute, chooseSingleRoute, confirmExclusivity, finalizeEnding,
+  isExclusivityPaused, lockRequirementSummary, lockRoute,
   type RelationshipState,
 } from "./Relationship";
 
@@ -106,12 +110,24 @@ export function buildLateScenes(day: number, rel: RelationshipState): readonly L
 export function routeDetailScene(day: number, rel: RelationshipState, choice: LateChoice): LateScene | null {
   if (day >= 22 && day <= 29 && choice.kind === "route_lead" && choice.leadId) {
     const title = ROUTE_DAYS.find((r) => r.day === day)?.title ?? "";
+    // gg 2026-12-18（new-design 文案）：Day27 暂缓后，Day29 的 clear 改为补确认排他关系。
+    const reconfirm = day === 29 && isExclusivityPaused(rel, choice.leadId);
     return {
       id: `nine_day${day}_${choice.leadId}_route`, day, location: `新加坡 · ${title}`, period: "傍晚",
       speaker: nameOf(choice.leadId), text: getLead(choice.leadId)?.routeLines[day - 22] ?? "", source: "restored",
       choices: [
-        { id: "clear", text: day === 27 ? "我明确同意我们建立排他关系" : "把问题说清楚，继续共同决定", preview: day === 27 ? "确认双方边界" : "关系推进", kind: "route_clear", leadId: choice.leadId, day },
-        { id: "pause", text: day === 27 ? "我暂不确认排他关系" : "请求暂停，但承诺稍后继续谈", preview: "尊重节奏", kind: "route_pause", leadId: choice.leadId, day },
+        {
+          id: "clear",
+          text: day === 27 ? "我明确同意我们建立排他关系" : reconfirm ? "补确认：我明确同意我们建立排他关系" : "把问题说清楚，继续共同决定",
+          preview: day === 27 ? "确认双方边界" : reconfirm ? "最后一次补确认机会：确认后恢复好结局资格" : "关系推进",
+          kind: "route_clear", leadId: choice.leadId, day,
+        },
+        {
+          id: "pause",
+          text: day === 27 ? "我暂不确认排他关系" : reconfirm ? "仍不确认排他关系" : "请求暂停，但承诺稍后继续谈",
+          preview: day === 27 ? "暂缓后 Day29 还有一次补确认机会；两次都不确认则无法进入好结局" : reconfirm ? "最后机会：这次再不确认，将无法进入好结局" : "尊重节奏",
+          kind: "route_pause", leadId: choice.leadId, day,
+        },
       ],
     };
   }
@@ -178,19 +194,26 @@ export function applyLateChoice(scene: LateScene, choice: LateChoice, rel: Relat
     case "route_clear": {
       const id = choice.leadId!;
       const t = scene.day === 24 || scene.day === 28 ? 2 : 4;
+      // Day29 补确认（gg 2026-12-18）：数值与普通 clear 相同，不额外惩罚。
+      const reconfirm = scene.day === 29 && isExclusivityPaused(rel, id);
       let next = adjustRelation(rel, id, { affinity: 3, trust: t, memory: `Day ${scene.day} · ${getLead(id)?.routeLines[(scene.day ?? 22) - 22] ?? ""}`, pivotalChoice: `route_clear_${scene.day}` });
       next = addFlag(next, `nine_route_day_${scene.day}`);
-      if (scene.day === 27) {
-        next = adjustRelation(next, id, { pivotalChoice: "exclusivity_confirmed" });
-        next = addFlag(next, "exclusivity_confirmed");
-      }
-      return done(next, choice.text, [`好感 +3 / 信任 +${t}`, `旗标 nine_route_day_${scene.day}`, scene.day === 27 ? "排他确认已记录" : ""]);
+      if (scene.day === 27 || reconfirm) next = confirmExclusivity(next, id);
+      return done(next, choice.text, [
+        `好感 +3 / 信任 +${t}`, `旗标 nine_route_day_${scene.day}`,
+        scene.day === 27 ? "排他确认已记录" : reconfirm ? "排他补确认已记录，好结局资格恢复" : "",
+      ]);
     }
     case "route_pause": {
       const id = choice.leadId!;
+      const lastChance = scene.day === 29 && isExclusivityPaused(rel, id);
       let next = adjustRelation(rel, id, { trust: 2, pivotalChoice: scene.day === 27 ? "exclusivity_paused" : `route_pause_${scene.day}` });
       next = addFlag(next, `nine_route_day_${scene.day}`);
-      return done(next, choice.text, ["信任 +2", `旗标 nine_route_day_${scene.day}`, ...(scene.day === 27 ? ["本日未记录排他同意"] : [])]);
+      return done(next, choice.text, [
+        "信任 +2", `旗标 nine_route_day_${scene.day}`,
+        ...(scene.day === 27 ? ["本日未记录排他同意；Day29 还有一次补确认机会"] : []),
+        ...(lastChance ? ["两次都未确认排他关系，无法进入好结局"] : []),
+      ]);
     }
     case "route_single_record": {
       const next = advanceSolo(rel, `独行 · ${SINGLE_ROUTE_LINES[(scene.day ?? 22) - 22] ?? ""}`);
