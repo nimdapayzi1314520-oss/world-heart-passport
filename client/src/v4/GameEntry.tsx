@@ -1,5 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./v4.css";
+import "./framework.css";
+import { ARRIVAL_CG_PANELS, BUTLER_CG_PANELS, DEPARTURE_VEHICLES, FRAMEWORK_MARKER, type CinematicPanel, type DepartureVehicle } from "./Opening";
 import {
   AUTOSAVE_KEY, BOOT_STEP_LABELS, SHOW_SOURCE_KEY, runBootChecks,
   type BootReport, type BootSettings,
@@ -93,7 +95,7 @@ interface WorldDialog {
   choices: readonly WorldDialogChoice[];
 }
 
-type Screen = "world" | "boot" | "menu" | "profile" | "game" | "slots" | "passport" | "codex" | "album" | "endings" | "settings" | "help" | "changelog" | "devpanel";
+type Screen = "world" | "boot" | "title" | "departure" | "butler_cg" | "arrival_cg" | "menu" | "profile" | "game" | "slots" | "passport" | "codex" | "album" | "endings" | "settings" | "help" | "changelog" | "devpanel";
 type Panel = "story" | "interact" | "map" | "phone" | "passport" | "codex" | "album" | "quest" | "relation" | "menu";
 
 const STORAGE: StorageLike | null = typeof window !== "undefined" ? window.localStorage : null;
@@ -156,7 +158,7 @@ export default function GameEntry() {
       if (cancelled) return;
       setBoot(r); setSlots(r.slots); setSettings(r.settings);
       if (r.ok) {
-        setScreen("menu");
+        setScreen("title");
         const rec = r.upgrade?.recovered ?? null;
         setToast(rec ? `检测到最近有效存档：${slotSummary(rec)}，可用「继续游戏」恢复。` : (r.upgrade?.attempted ? r.upgrade.reason : "启动检查完成，可以开始新旅程。"));
       }
@@ -200,14 +202,15 @@ export default function GameEntry() {
   // resurrect a slot that the player deleted after startup.
   const recent = useMemo(() => selectRecentSlot(slots), [slots]);
 
-  const startNewGame = useCallback(() => { setProfileName(""); setScreen("profile"); }, []);
+  const [vehicle, setVehicle] = useState<DepartureVehicle>("air");
+  const startNewGame = useCallback(() => { setProfileName(""); setScreen("departure"); }, []);
   const createProfile = useCallback(() => {
     const name = profileName.trim() || "旅人";
     const fresh = initialGameData(name);
     autosaveSkipRef.current = fresh;
     setData(fresh);
-    setEffects([]); setPanel("story"); setDialog(null); setOverlayPanel(null); setScreen("game");
-    notify(`✓ 玩家档案「${name}」已创建，已抵达纽约 3D 世界`);
+    setEffects([]); setPanel("story"); setDialog(null); setOverlayPanel(null); setScreen("arrival_cg");
+    notify(`✓ 玩家档案「${name}」已创建`);
   }, [profileName, notify]);
 
   const loadSlot = useCallback((slot: SaveSlot) => {
@@ -695,12 +698,72 @@ export default function GameEntry() {
     );
   }
 
+  // ============================ 开场框架（Day One 原版顺序） ============================
+  if (screen === "title") {
+    return (
+      <div className="fw-opening" data-framework={FRAMEWORK_MARKER}>
+        <RotateHint />
+        <div className="fw-atmosphere" />
+        <div className="fw-center">
+          <section className="fw-passport">
+            <img src="/assets/brand/world-heart-passport-emblem.svg" alt="世界心动护照徽记" />
+            <p className="fw-en">WORLD HEART PASSPORT</p>
+            <h1>世界心动护照</h1>
+            <div className="fw-rule" />
+            <p className="fw-sub">九位男主 · 三十二天 · 十座城市</p>
+            <div className="fw-actions">
+              {recent
+                ? <button className="fw-btn primary" onClick={continueGame}>继续旅程<small>{slotSummary(recent)}</small></button>
+                : <button className="fw-btn primary" onClick={startNewGame}>打开护照<small>开始三十二天的旅程</small></button>}
+              {recent && <button className="fw-btn" onClick={startNewGame}>打开护照 · 新旅程</button>}
+              <button className="fw-btn" onClick={() => setScreen("menu")}>主菜单<small>护照 · 图鉴 · 回忆 · 设置</small></button>
+            </div>
+            <p className="fw-foot">{GAME_VERSION} · {CHANNEL_LABEL[BUILD_CHANNEL]}</p>
+          </section>
+        </div>
+      </div>
+    );
+  }
+
+  if (screen === "departure") {
+    return (
+      <div className="fw-opening" data-framework={FRAMEWORK_MARKER}>
+        <RotateHint />
+        <div className="fw-atmosphere" />
+        <div className="fw-center">
+          <section className="fw-departure">
+            <p className="fw-kicker">WORLD HEART PASSPORT · FIRST DEPARTURE</p>
+            <h1>启程之前，先打开世界。</h1>
+            <p>从云层、海岸线与山海之间抵达纽约。先选一种抵达的方式。</p>
+            <div className="fw-vehicles">
+              {DEPARTURE_VEHICLES.map((v) => (
+                <button key={v.id} className={`fw-vehicle ${vehicle === v.id ? "selected" : ""}`} onClick={() => setVehicle(v.id)}>
+                  <div className="fw-vehicle-art" aria-hidden="true">{v.id === "air" ? "✈" : v.id === "sea" ? "⚓" : "▦"}</div>
+                  <b>{v.label}</b><small>{v.detail}</small>
+                </button>
+              ))}
+            </div>
+            <button className="fw-btn primary" onClick={() => setScreen("butler_cg")}>开始游戏</button>
+          </section>
+        </div>
+      </div>
+    );
+  }
+
+  if (screen === "butler_cg") {
+    return <CinematicSequence panels={BUTLER_CG_PANELS} onDone={() => setScreen("profile")} />;
+  }
+
+  if (screen === "arrival_cg") {
+    return <CinematicSequence panels={ARRIVAL_CG_PANELS} onDone={() => { setScreen("game"); notify("✓ 已抵达纽约 3D 世界 · Day 1"); }} />;
+  }
+
   // ============================ 主菜单 ============================
   if (screen === "menu") {
     return (
-      <ScreenShell title="主菜单" subtitle="WORLD HEART PASSPORT · 九位男主 · 三十二天 · 3D 城市世界" onBack={undefined}>
+      <ScreenShell title="主菜单" subtitle="WORLD HEART PASSPORT · 九位男主 · 三十二天 · 3D 城市世界" onBack={() => setScreen("title")}>
         <div className="v4-menu-grid">
-          <button className="primary" onClick={startNewGame}>开始新旅程<small>创建档案后直接进入纽约 3D 世界</small></button>
+          <button className="primary" onClick={startNewGame}>开始新旅程<small>打开护照 · 出发页 · 管家 CG · 创建旅行者</small></button>
           <button disabled={!recent} onClick={continueGame}>继续游戏<small>{recent ? slotSummary(recent) : "暂无存档"}</small></button>
           <button onClick={() => { setBackTarget("menu"); refreshSlots(); setScreen("slots"); }}>选择存档<small>3 个手动槽 + 自动存档，可读取 / 删除</small></button>
           <button onClick={() => { setBackTarget("menu"); setScreen("passport"); }}>我的护照<small>十城印章页、纪念品与照片</small></button>
@@ -731,13 +794,13 @@ export default function GameEntry() {
   // ============================ 创建玩家档案 ============================
   if (screen === "profile") {
     return (
-      <ScreenShell title="创建玩家档案" subtitle="创建后直接进入纽约 3D 世界" onBack={() => setScreen("menu")}>
+      <ScreenShell title="创建旅行者" subtitle="TRAVELER REGISTRY · 确认后抵达纽约 Day 1" onBack={() => setScreen("title")}>
         <label className="v4-field">
           <span>玩家显示名称</span>
           <input value={profileName} maxLength={16} placeholder="例如：旅人" onChange={(e) => setProfileName(e.target.value)} />
         </label>
         <p className="v4-note">名称会写入存档并在剧情、护照与存档摘要中显示；留空则使用「旅人」。创建档案会重置当前内存中的旅程并以新的自动存档开始，手动存档槽不会被删除。</p>
-        <div className="v4-actions"><button className="primary" onClick={createProfile}>进入纽约 3D 世界 · Day 1</button></div>
+        <div className="v4-actions"><button className="primary" onClick={createProfile}>确认旅行者 · 出发去纽约</button></div>
       </ScreenShell>
     );
   }
@@ -1307,6 +1370,32 @@ export default function GameEntry() {
   );
 }
 
+/** CG 分镜序列（Day One 锁定开场阶段合同；CG 媒体本体本机缺失，
+ *  以同一视觉语言分镜占位，媒体到位后替换为视频播放，阶段顺序不变）。 */
+function CinematicSequence({ panels, onDone }: { panels: readonly CinematicPanel[]; onDone: () => void }) {
+  const [index, setIndex] = useState(0);
+  const panel = panels[index];
+  const last = index >= panels.length - 1;
+  return (
+    <div className="fw-opening" data-framework={FRAMEWORK_MARKER}>
+      <div className={`fw-cg-scene ${panel.scene}`} />
+      <div className="fw-cg-vignette" />
+      <div className="fw-cg">
+        <div className="fw-cg-body">
+          <p className="fw-kicker">{panel.kicker}</p>
+          <h1>{panel.title}</h1>
+          <div className="fw-cg-lines">{panel.lines.map((l, i) => <p key={i}>{l}</p>)}</div>
+        </div>
+        <div className="fw-cg-bar">
+          <div className="fw-cg-dots">{panels.map((_, i) => <i key={i} className={i <= index ? "on" : ""} />)}</div>
+          <button className="fw-btn primary" onClick={() => (last ? onDone() : setIndex(index + 1))}>{last ? "继续" : "下一幕"}</button>
+          <button className="fw-cg-skip" onClick={onDone}>跳过</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ---------------------------- 复用小组件 ----------------------------
 function ScreenShell({ title, subtitle, onBack, children }: {
   title: string; subtitle: string; onBack?: () => void; children: React.ReactNode;
@@ -1321,7 +1410,7 @@ function ScreenShell({ title, subtitle, onBack, children }: {
         </div>
         {children}
         <div className="v4-screen-foot">
-          {onBack && <button onClick={onBack}>返回主菜单</button>}
+          {onBack && <button onClick={onBack}>返回</button>}
           {DEV_LINKS && <a href="/?mode=3d">开发试玩台 · 原 3D 基线 ↗</a>}
         </div>
       </div>

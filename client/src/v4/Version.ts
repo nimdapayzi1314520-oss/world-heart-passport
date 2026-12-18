@@ -7,7 +7,7 @@
  */
 
 /** 游戏版本号：每次可运行版本升级时递增。 */
-export const GAME_VERSION = "0.10.0-3d-world";
+export const GAME_VERSION = "0.11.0-dayone-framework";
 
 /** 存档数据版本号：结构变化时才递增；迁移逻辑见 SaveSystem.ts。 */
 export const SAVE_SCHEMA_VERSION = 3;
@@ -33,6 +33,7 @@ export const CHANNEL_LABEL: Record<BuildChannel, string> = {
 
 /** 本次更新内容（真实代码变更，逐条对应已实现模块）。 */
 export const RELEASE_NOTES: readonly string[] = [
+  "大框架返工：按最初纽约 Day One 原版统一全世界——护照标题页→出发页→管家 CG→创建旅行者→纽约抵达 CG→3D 世界，UI 全局换成 Day One 视觉语言（深海军蓝/护照金/酒红、衬线标题）；CG 媒体本体本机缺失，现为同语言分镜序列占位",
   "新增正式启动页：真实分阶段加载进度、失败重试、移动端适配与原 3D Day 1 基线安全回退",
   "新增主菜单：新旅程 / 继续游戏 / 选择存档 / 我的护照 / 设置 / 游戏说明 / 版本与更新记录，全部为真实功能",
   "新增新游戏流程：创建玩家档案 → 纽约 Day 1 开场 → 认识 Davis → 真实互动 → 第一项剧情选择 → 第一枚护照印章",
@@ -92,7 +93,8 @@ export const KNOWN_ISSUES: readonly string[] = [
 export const CHANGELOG: readonly { version: string; date: string; lines: readonly string[] }[] = [
   { version: "0.8.0-v4p1", date: "2026-12-16", lines: ["V4.0 P1：最后 3 项支线改为真实可运行逻辑", "12 类支线全部具备真实状态变化"] },
   { version: "0.9.0-entry", date: "2026-12-16", lines: ["入口优先：启动页/主菜单/开场/存档/迁移"] },
-  { version: "0.10.0-3d-world", date: "2026-12-19", lines: RELEASE_NOTES },
+  { version: "0.10.0-3d-world", date: "2026-12-19", lines: ["3D 世界成为主界面，剧情在世界里推进"] },
+  { version: "0.11.0-dayone-framework", date: "2026-12-19", lines: RELEASE_NOTES },
 ];
 
 export function completedModules(): readonly ModuleStatus[] {

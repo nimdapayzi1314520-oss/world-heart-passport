@@ -58,7 +58,7 @@
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: #f2c14e;
+  color: #c8a46b;
   white-space: nowrap;
 }
 
@@ -105,7 +105,7 @@
 
 .w3d-menu:focus-visible,
 .w3d-interact:focus-visible {
-  outline: 3px solid #f2c14e;
+  outline: 3px solid #c8a46b;
   outline-offset: 2px;
 }
 
@@ -203,7 +203,7 @@
 
 .w3d-joystick.is-active .w3d-joystick-knob {
   transition: none;
-  background: radial-gradient(circle at 38% 32%, #ffe9b0, #f2c14e 72%);
+  background: radial-gradient(circle at 38% 32%, #f0dcaf, #c8a46b 72%);
   border-color: rgba(255, 233, 176, 0.95);
 }
 
@@ -222,7 +222,7 @@
   padding: 12px 20px;
   border: 1.5px solid rgba(255, 233, 176, 0.9);
   border-radius: 18px;
-  background: linear-gradient(160deg, #ffd97a, #f2c14e 58%, #e0a83a);
+  background: linear-gradient(160deg, #d8b875, #c8a46b 58%, #a8843f);
   color: #3a2a08;
   font: inherit;
   text-align: left;
@@ -291,7 +291,7 @@
 
 .w3d-transition-mark {
   font-size: 26px;
-  color: #f2c14e;
+  color: #c8a46b;
   letter-spacing: 0.5em;
   text-indent: 0.5em;
 }
@@ -374,3 +374,15 @@
 
 .w3d-guide { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: #ffd98a; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .w3d-guide-arrow { display: inline-block; transform-origin: 50% 50%; transition: transform .25s linear; }
+
+/* 大框架返工：Day One 视觉语言（古金 #c8a46b / 午夜海军蓝 / 近直角 / 暗角） */
+.w3d-root { font-family: "Noto Sans SC", "DM Sans", sans-serif; }
+.w3d-root::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: radial-gradient(circle at 50% 38%, transparent 36%, rgba(3,8,13,.18) 72%, rgba(3,8,13,.52)); }
+.w3d-objective { border-radius: 2px; background: rgba(6,15,23,.74); border-color: rgba(200,164,107,.38);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.w3d-objective-meta { color: #d5b16d; letter-spacing: .19em; }
+.w3d-guide { color: #e2c486; }
+.w3d-menu, .w3d-menu button { border-radius: 2px; }
+.w3d-interact { border-radius: 2px; background: #c8a46b; border: 1px solid #c8a46b; color: #10161a; }
+.w3d-interact:hover { background: #e0c389; }
