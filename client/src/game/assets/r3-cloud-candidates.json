@@ -1,0 +1,56 @@
+{
+  "assetStatus": "DEV_REVIEW_CANDIDATE",
+  "formalAssetReady": false,
+  "assets": [
+    {
+      "relative": "assets/3d/dev/players/male/short_clean/smart_casual.glb",
+      "sha256": "757eed2f3b38befea1f14061b7bcb82b7cc01dae92c4ae2caca16c31ede5c7af",
+      "bytes": 11073740
+    },
+    {
+      "relative": "assets/3d/dev/players/male/short_clean/street_layer.glb",
+      "sha256": "3f2430abb61976648d780e9d52cb36f05f8fea87090762299ea6e5049493a4fe",
+      "bytes": 10870452
+    },
+    {
+      "relative": "assets/3d/dev/players/male/side_part/travel_denim.glb",
+      "sha256": "ecfd5edea7730f340ec0b0ae4853f946cd80129eb77d8002886e0b3892ed12d0",
+      "bytes": 9585400
+    },
+    {
+      "relative": "assets/3d/dev/players/male/side_part/smart_casual.glb",
+      "sha256": "d65036dd5b051ffc8451ca4aa1456bd80f3fe908e59c804d563548e5722e341e",
+      "bytes": 10950192
+    },
+    {
+      "relative": "assets/3d/dev/players/male/side_part/street_layer.glb",
+      "sha256": "eee44c4fe50a1d1d1fd78478f59c29365c70658d6de51ea64210061bf2c3c43b",
+      "bytes": 10745252
+    },
+    {
+      "relative": "assets/3d/dev/players/female/soft_bob/smart_casual.glb",
+      "sha256": "53a5cc18f6eb3dacdcacef670daa6fccd4363f8b0c1ef634709e9054846f9fa9",
+      "bytes": 7605872
+    },
+    {
+      "relative": "assets/3d/dev/players/female/soft_bob/street_layer.glb",
+      "sha256": "48688cda4dfd5e0c84cb0f3cfe5ecb230d9e950f91369c0ba88edcc23b05ca49",
+      "bytes": 7465064
+    },
+    {
+      "relative": "assets/3d/dev/players/female/tied_back/travel_denim.glb",
+      "sha256": "fa35646029d603bee60a4feb7f0eca2daaef0522d7518abc32dcb9c4b5c0bee7",
+      "bytes": 9142120
+    },
+    {
+      "relative": "assets/3d/dev/players/female/tied_back/smart_casual.glb",
+      "sha256": "e8398a818b6e0f54e239903d9019039627aa01294eaf23d7ce73f6738579d9a9",
+      "bytes": 9257052
+    },
+    {
+      "relative": "assets/3d/dev/players/female/tied_back/street_layer.glb",
+      "sha256": "8503b1be74ff4284e97e3ad0f46724654ac315d759ee6f1df8c5d1140df6f66c",
+      "bytes": 9116340
+    }
+  ]
+}

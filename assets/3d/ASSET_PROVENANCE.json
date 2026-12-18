@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-08-27",
+  "updatedAt": "2026-08-30",
+  "assets": [
+    {
+      "id": "player_rig",
+      "targetPath": "assets/3d/characters/player_rig.glb",
+      "sourcePath": "assets/3d/source/characters/player/player_source.blend",
+      "formalAssetState": "FORMAL_ACCEPTED",
+      "creatorToolchain": ["Blender 5.2.0 LTS", "MPFB2 2.0.17"],
+      "sourcePackages": [
+        {
+          "name": "MPFB2 2.0.17",
+          "role": "authoring tool and HM08 generator",
+          "license": "GPL-3.0-or-later for tool code",
+          "sha256": "e9297f28a5c70d0ba14026a4aac4b353f662ba53894fff7b9dd31af6d340a14c"
+        },
+        {
+          "name": "MakeHuman system assets",
+          "role": "base, skin, eyes, brows, lashes, hair, outfit and shoes",
+          "license": "CC0",
+          "sha256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107"
+        },
+        {
+          "name": "Quaternius Universal Animation Library[Standard]",
+          "role": "five retargeted humanoid actions",
+          "license": "CC0 1.0 Universal",
+          "sha256": "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724"
+        }
+      ],
+      "animationClips": ["Idle", "Walk", "Run", "Interact", "Dialogue"],
+      "sourceSha256": "40ba70388ce2a4dece74fe9c5d458132312c27660f839f6425d0817bd0f67cb0",
+      "finalSha256": "4c4068778c3871f1fb4f0fb2dd123ab14bdc1dafcc570b38ad078d1d4356e617",
+      "evidencePath": "M3.5_EVIDENCE/STAGE_2_PLAYER",
+      "note": "Player-only formal acceptance after clean Blender re-import and Babylon runtime validation; this does not grant overall M3.5 Production Visual PASS."
+    },
+    {
+      "id": "davis_rig",
+      "targetPath": "assets/3d/characters/davis_rig.glb",
+      "sourcePath": "assets/3d/source/characters/davis/davis_source.blend",
+      "formalAssetState": "FORMAL_ACCEPTED",
+      "creatorToolchain": ["Blender 5.2.0 LTS", "MPFB2 2.0.17"],
+      "sourcePackages": [
+        {
+          "name": "MPFB2 2.0.17",
+          "role": "authoring tool and HM08 generator",
+          "license": "GPL-3.0-or-later for tool code",
+          "sha256": "e9297f28a5c70d0ba14026a4aac4b353f662ba53894fff7b9dd31af6d340a14c"
+        },
+        {
+          "name": "MakeHuman system assets",
+          "role": "base, skin, eyes, brows, lashes, hair, outfit and shoes",
+          "license": "CC0",
+          "sha256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107"
+        },
+        {
+          "name": "Quaternius Universal Animation Library[Standard]",
+          "role": "two retargeted humanoid actions",
+          "license": "CC0 1.0 Universal",
+          "sha256": "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724"
+        }
+      ],
+      "animationClips": ["Idle", "Dialogue"],
+      "sourceSha256": "d2da34e09a3f95f2951d7bfb91bbacb1efb8d840865783b81f0f79031989f8ed",
+      "finalSha256": "2d1769c5cc4c3fda30d203eb2a0367ce2c84f21db9ae2915a4de26b726534f6f",
+      "evidencePath": "M3.5_EVIDENCE/STAGE_3_DAVIS",
+      "note": "Davis-only formal acceptance after clean Blender re-import, offline visual evidence and Babylon gameplay verification; this does not grant overall M3.5 Production Visual PASS."
+    },
+    {
+      "id": "times_square_day1",
+      "targetPath": "assets/3d/scenes/times_square_day1.glb",
+      "sourcePath": "assets/3d/source/scenes/times_square_day1/times_square_day1_source.blend",
+      "formalAssetState": "FORMAL_ACCEPTED",
+      "creatorToolchain": ["Blender 5.2.0 LTS", "Project-authored Times Square source scene"],
+      "sourcePackages": [
+        {
+          "name": "Project-authored Times Square geometry/material/texture source",
+          "role": "original environment geometry, collision/navigation helpers, materials and packed texture family",
+          "license": "Project-authored; distribution rights remain subject to project owner confirmation",
+          "sha256": "4a226249e144d86d0691057ee82ee3adc6f977907bfc0b9c5973c8815f873960"
+        }
+      ],
+      "animationClips": [],
+      "sourceSha256": "4a226249e144d86d0691057ee82ee3adc6f977907bfc0b9c5973c8815f873960",
+      "candidateSha256": "15bf5604192391387defa60b1197ffa4d12ca5dc31b3b63265a271c311fe43d2",
+      "finalSha256": "15bf5604192391387defa60b1197ffa4d12ca5dc31b3b63265a271c311fe43d2",
+      "evidencePath": "M3.5_EVIDENCE/STAGE_4B_TIMES_SQUARE_REFINEMENT",
+      "runtimeEvidencePath": "M3.5_EVIDENCE/STAGE_5_FORMAL_PROMOTION",
+      "note": "Exact Stage 5 runtime-accepted candidate promoted byte-identically after formal Blender contract validation, formal-root runtime validation and non-demo flow evidence; this accepts the formal Times Square vertical slice only and does not grant aggregate release Visual PASS."
+    },
+    {
+      "id": "new_york_harbor_day1",
+      "targetPath": "assets/3d/scenes/new_york_harbor_day1.glb",
+      "sourcePath": "assets/3d/source/scenes/new_york_harbor_day1/new_york_harbor_day1_source.blend",
+      "formalAssetState": "FORMAL_ACCEPTED",
+      "creatorToolchain": ["Blender 5.2.0 LTS", "Project-authored Blender Python production source"],
+      "sourcePackages": [
+        {
+          "name": "Project-authored New York Harbor geometry/material/texture source",
+          "role": "original environment geometry, interaction landmarks, collision/navigation helpers, materials and packed texture family",
+          "license": "Project-authored; distribution rights remain subject to project owner confirmation",
+          "sha256": "2fc84e540c5a4d48d6a16390a0d5e01774709a747f80b03e5b3d4ca2951d6bcc"
+        },
+        {
+          "name": "Locked New York Harbor golden-hour panorama",
+          "role": "unchanged locked formal cyclorama texture dependency",
+          "license": "Existing project LOCKED_FORMAL media rights status",
+          "sha256": "2a47731c75c56fe456ecf3f0fdc350bcd143d9f45698d1653298be10d3596fb5"
+        }
+      ],
+      "animationClips": [],
+      "sourceSha256": "2fc84e540c5a4d48d6a16390a0d5e01774709a747f80b03e5b3d4ca2951d6bcc",
+      "candidateSha256": "d366ea480f88d4f22a3d0d4b3bb04ff334bfc7ebc187fa6863431343331098bb",
+      "finalSha256": "d366ea480f88d4f22a3d0d4b3bb04ff334bfc7ebc187fa6863431343331098bb",
+      "evidencePath": "DAY1_RELEASE_EVIDENCE/STAGE_4D_HARBOR_CANDIDATE",
+      "runtimeEvidencePath": "DAY1_RELEASE_EVIDENCE/STAGE_4C_HARBOR/FORMAL_RUNTIME_ACCEPTANCE.json",
+      "note": "Exact Stage 4D Harbor candidate approved for byte-identical formal-slot promotion after clean re-import, fixed-view visual QA, PBR runtime recovery, two-anchor interaction and Harbor-to-Midtown browser verification. This accepts Harbor only and does not grant aggregate Day 1 Visual PASS."
+    },
+    {
+      "id": "butler_study",
+      "targetPath": "assets/3d/scenes/butler_study.glb",
+      "sourcePath": "assets/3d/source/scenes/butler_study/butler_study_source.blend",
+      "formalAssetState": "FORMAL_ACCEPTED",
+      "creatorToolchain": ["Blender 5.2.0 LTS", "Project-authored Blender Python production source"],
+      "sourcePackages": [
+        {
+          "name": "Project-authored Butler Study geometry/material/texture source",
+          "role": "private lounge geometry, collision/navigation helpers, canonical embedded passport/globe and project-authored texture family",
+          "license": "Project-authored; distribution rights remain subject to project owner confirmation",
+          "sha256": "60c7cb789ae4801c6f8a7901f1d84972d520f57c87a5bba0d1622bed0e001f07"
+        },
+        {
+          "name": "Canonical World Heart Passport SVG emblem",
+          "role": "exact hash-locked embedded passport emblem geometry",
+          "license": "Project-authored canonical brand asset",
+          "sha256": "a442f4434d6648226e3a2b2087ca085fad8f87c307cd5e53a094bc8cf59f4cff"
+        },
+        {
+          "name": "Locked Travel Study dusk panorama",
+          "role": "unchanged distant exterior visual dependency",
+          "license": "Existing project LOCKED_FORMAL media rights status",
+          "sha256": "934f6fda831240eaea2b912b5c90cb864d9a4fbb87dc9efc8401f91d2a15ec4b"
+        }
+      ],
+      "animationClips": [],
+      "sourceSha256": "60c7cb789ae4801c6f8a7901f1d84972d520f57c87a5bba0d1622bed0e001f07",
+      "candidateSha256": "cc37597adfb72bdaa824cdf459c90135365cab665df2908a1546c630d1e16b4f",
+      "finalSha256": "cc37597adfb72bdaa824cdf459c90135365cab665df2908a1546c630d1e16b4f",
+      "evidencePath": "DAY1_RELEASE_EVIDENCE/STAGE_4E_BUTLER_STUDY_CANDIDATE",
+      "runtimeEvidencePath": "DAY1_RELEASE_EVIDENCE/STAGE_4C_BUTLER_STUDY/FORMAL_RUNTIME_ACCEPTANCE.json",
+      "note": "Exact Stage 4E candidate approved for byte-identical formal-slot promotion after clean re-import, canonical passport/globe identity review, fixed-view visual QA, isolated Babylon runtime and both Study interactions. This accepts the Study environment only and does not accept a Butler character, remaining Day 1 slots or aggregate Production Visual PASS."
+    }
+  ],
+  "requiredSlotsAwaitingDelivery": [],
+  "day1ReleaseSlotsAwaitingDelivery": [
+    { "id": "heartline_lobby", "targetPath": "assets/3d/scenes/heartline_lobby.glb" },
+    { "id": "heartline_room", "targetPath": "assets/3d/scenes/heartline_room.glb" },
+    { "id": "npc_archetypes", "targetPath": "assets/3d/characters/npc_archetypes.glb" }
+  ],
+  "statusVocabularyForDeliveredAssets": ["FORMAL_CANDIDATE", "FORMAL_ACCEPTED", "REJECTED"],
+  "note": "Player, Davis, Times Square, New York Harbor and Butler Study are accepted formal assets. Stage 4C contracts remain active for Heartline Lobby, Heartline Room and the NPC kit; those three real deliveries plus final audio and downstream stage acceptance still block aggregate Day 1 release approval and overall Production Visual PASS."
+}

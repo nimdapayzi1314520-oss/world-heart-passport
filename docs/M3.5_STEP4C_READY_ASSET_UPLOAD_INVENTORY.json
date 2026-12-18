@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Provider-neutral upload and post-upload verification inventory. This file contains no binary payloads or credentials.",
+  "assets": [
+    { "id": "world-heart-passport-emblem", "logicalPath": "assets/brand/world-heart-passport-emblem.svg", "bytes": 1463, "sha256": "a442f4434d6648226e3a2b2087ca085fad8f87c307cd5e53a094bc8cf59f4cff", "contentType": "image/svg+xml", "day1Impact": "OPTIONAL" },
+    { "id": "first_departure_cover_v1", "logicalPath": "assets/ui/first_departure_cover_v1.png", "bytes": 2527792, "sha256": "64b2d36235eb6b5119da91d90773822d5e9fd3ca9bd2b44d02fc7bbb991333e2", "contentType": "image/png", "day1Impact": "DEGRADES_DAY1_BUT_NOT_BLOCKING" },
+    { "id": "BUTLER_INTRO_FINAL", "logicalPath": "assets/cinematics/butler_intro_final.mp4", "bytes": 2834817, "sha256": "f1b18c332abd9bd5b8cf6147e5958a956998a021b9022bc22e0f920105854c82", "contentType": "video/mp4", "day1Impact": "BLOCKS_DAY1_FLOW" },
+    { "id": "NEW_YORK_DAY1_ARRIVAL_FINAL", "logicalPath": "assets/cinematics/new_york_day1_arrival_final.mp4", "bytes": 2735971, "sha256": "b215d332ae3862f7a3ba7ca4efe12834201182a5d5264772787698cff255a9f9", "contentType": "video/mp4", "day1Impact": "BLOCKS_DAY1_FLOW" },
+    { "id": "travel_study_dusk_v1", "logicalPath": "assets/environment/travel_study_dusk_v1.png", "bytes": 2258259, "sha256": "934f6fda831240eaea2b912b5c90cb864d9a4fbb87dc9efc8401f91d2a15ec4b", "contentType": "image/png", "day1Impact": "DEGRADES_DAY1_BUT_NOT_BLOCKING" },
+    { "id": "butler_study", "logicalPath": "assets/3d/scenes/butler_study.glb", "bytes": 8662332, "sha256": "cc37597adfb72bdaa824cdf459c90135365cab665df2908a1546c630d1e16b4f", "contentType": "model/gltf-binary", "day1Impact": "BLOCKS_DAY1_FLOW" },
+    { "id": "new_york_harbor_golden_hour_v1", "logicalPath": "assets/environment/new_york_harbor_golden_hour_v1.png", "bytes": 1747563, "sha256": "2a47731c75c56fe456ecf3f0fdc350bcd143d9f45698d1653298be10d3596fb5", "contentType": "image/png", "day1Impact": "DEGRADES_DAY1_BUT_NOT_BLOCKING" },
+    { "id": "new_york_harbor_day1", "logicalPath": "assets/3d/scenes/new_york_harbor_day1.glb", "bytes": 7440500, "sha256": "d366ea480f88d4f22a3d0d4b3bb04ff334bfc7ebc187fa6863431343331098bb", "contentType": "model/gltf-binary", "day1Impact": "BLOCKS_DAY1_FLOW" },
+    { "id": "new_york_midtown_street_v1", "logicalPath": "assets/environment/new_york_midtown_street_v1.png", "bytes": 2670869, "sha256": "6921f07f9c77c0a05f89930781bc092cef678c096e02aa08306633d13ca03fb6", "contentType": "image/png", "day1Impact": "DEGRADES_DAY1_BUT_NOT_BLOCKING" },
+    { "id": "player_rig", "logicalPath": "assets/3d/characters/player_rig.glb", "bytes": 10638012, "sha256": "4c4068778c3871f1fb4f0fb2dd123ab14bdc1dafcc570b38ad078d1d4356e617", "contentType": "model/gltf-binary", "day1Impact": "BLOCKS_DAY1_FLOW" },
+    { "id": "davis_rig", "logicalPath": "assets/3d/characters/davis_rig.glb", "bytes": 14183828, "sha256": "2d1769c5cc4c3fda30d203eb2a0367ce2c84f21db9ae2915a4de26b726534f6f", "contentType": "model/gltf-binary", "day1Impact": "BLOCKS_DAY1_FLOW" },
+    { "id": "times_square_day1", "logicalPath": "assets/3d/scenes/times_square_day1.glb", "bytes": 12035160, "sha256": "15bf5604192391387defa60b1197ffa4d12ca5dc31b3b63265a271c311fe43d2", "contentType": "model/gltf-binary", "day1Impact": "BLOCKS_DAY1_FLOW" },
+    { "id": "heartline_hotel_lobby_v1", "logicalPath": "assets/environment/heartline_hotel_lobby_v1.png", "bytes": 1975612, "sha256": "2a21ee6cbdcc7e90e0b99a2bf341e9bba3df306b1f81545e9fc3905a23ecbe32", "contentType": "image/png", "day1Impact": "DEGRADES_DAY1_BUT_NOT_BLOCKING" },
+    { "id": "heartline_hotel_room_v1", "logicalPath": "assets/environment/heartline_hotel_room_v1.png", "bytes": 1989385, "sha256": "f9c13706e328c0d1acc10364e1d14444f9c4b71c30c62c834db7931a42925805", "contentType": "image/png", "day1Impact": "DEGRADES_DAY1_BUT_NOT_BLOCKING" }
+  ]
+}

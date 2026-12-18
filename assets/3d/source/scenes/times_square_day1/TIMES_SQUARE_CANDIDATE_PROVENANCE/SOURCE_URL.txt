@@ -1,0 +1,4 @@
+Project-authored original environment. No third-party model, texture, signage, HDRI, or marketplace source was imported.
+
+Authoring implementation:
+tools/blender/world/build_times_square_candidate.py

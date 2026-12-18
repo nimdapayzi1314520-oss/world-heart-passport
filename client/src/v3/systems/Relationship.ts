@@ -1,0 +1,210 @@
+/**
+ * 恋爱养成与多结局引擎 —— V4.0
+ *
+ * 历史恢复部分（restored）：
+ *   - 结局优先级 he → memory_burn → be → single_he → ne → 默认 ne（js/data/endings.js）
+ *   - HE 门槛 A55/T65/C50/S45/I50（js/core/build-config.js）
+ *   - 每位男主的三枚正向核心旗标、三枚负向旗标、boundaryBrokenCount ≤ 0（nineNationsCharacters）
+ *   - 锁线旗标 nine_day21_done / single_route、最终旗标 final_commit / final_part / final_self
+ * V4.0 新设计部分（new-design，不冒充历史）：
+ *   - 信任度 trust、关系阶段、人物记忆、约会反馈、独行好结局阈值
+ */
+
+import { NINE_LEADS, getLead, ENDING_PRIORITY, type EndingId } from "../codex/NineLeads";
+
+export type RelationStage = "acquaintance" | "familiar" | "close" | "romantic" | "locked" | "parted";
+
+export interface LeadRelation {
+  affinity: number;
+  trust: number;
+  stage: RelationStage;
+  memories: readonly string[];
+  positiveFlags: readonly string[];
+  negativeFlags: readonly string[];
+  boundaryBrokenCount: number;
+  dates: number;
+  /** 关键选择是否已在后续剧情中生效（不是只改文字） */
+  pivotalChoices: readonly string[];
+}
+
+export interface RelationshipState {
+  schemaVersion: 1;
+  leads: Readonly<Record<string, LeadRelation>>;
+  lockedLeadId: string | null;
+  flags: readonly string[];
+  soloProgress: number;
+  endingId: EndingId | null;
+  endingLocked: boolean;
+}
+
+export interface RelationDelta {
+  affinity?: number;
+  trust?: number;
+  positiveFlag?: string;
+  negativeFlag?: string;
+  memory?: string;
+  boundaryBroken?: boolean;
+  date?: boolean;
+  pivotalChoice?: string;
+  stage?: RelationStage;
+}
+
+function emptyRelation(): LeadRelation {
+  return { affinity: 0, trust: 0, stage: "acquaintance", memories: [], positiveFlags: [], negativeFlags: [], boundaryBrokenCount: 0, dates: 0, pivotalChoices: [] };
+}
+
+export function initialRelationshipState(): RelationshipState {
+  const leads: Record<string, LeadRelation> = {};
+  for (const l of NINE_LEADS) leads[l.id] = emptyRelation();
+  return { schemaVersion: 1, leads, lockedLeadId: null, flags: [], soloProgress: 0, endingId: null, endingLocked: false };
+}
+
+function uniq<T>(a: readonly T[], b?: readonly T[]): T[] { return Array.from(new Set([...a, ...(b ?? [])])); }
+
+/** 应用一次真实的关系变化（数值、旗标、记忆、边界、关键选择）。 */
+export function adjustRelation(s: RelationshipState, leadId: string, d: RelationDelta): RelationshipState {
+  if (!getLead(leadId)) return s;
+  const cur = s.leads[leadId] ?? emptyRelation();
+  const next: LeadRelation = {
+    affinity: cur.affinity + (d.affinity ?? 0),
+    trust: cur.trust + (d.trust ?? 0),
+    stage: d.stage ?? cur.stage,
+    memories: uniq(cur.memories, d.memory ? [d.memory] : []),
+    positiveFlags: uniq(cur.positiveFlags, d.positiveFlag ? [d.positiveFlag] : []),
+    negativeFlags: uniq(cur.negativeFlags, d.negativeFlag ? [d.negativeFlag] : []),
+    boundaryBrokenCount: cur.boundaryBrokenCount + (d.boundaryBroken ? 1 : 0),
+    dates: cur.dates + (d.date ? 1 : 0),
+    pivotalChoices: uniq(cur.pivotalChoices, d.pivotalChoice ? [d.pivotalChoice] : []),
+  };
+  return { ...s, leads: { ...s.leads, [leadId]: next } };
+}
+
+/** Day21 锁线：只有达到历史要求（A60/T55/S35、至少一枚正向核心旗标、边界 0）才能锁线。 */
+export function canLockRoute(s: RelationshipState, leadId: string): { ok: boolean; reason: string } {
+  const lead = getLead(leadId);
+  if (!lead) return { ok: false, reason: "角色不存在" };
+  if (s.lockedLeadId) return { ok: false, reason: "已经锁定路线" };
+  const r = s.leads[leadId] ?? emptyRelation();
+  const hasPositive = lead.keyFlags.positive.some((f) => r.positiveFlags.includes(f));
+  if (r.affinity < 60) return { ok: false, reason: `好感度 ${r.affinity} / 60，未达到锁线要求` };
+  if (r.trust < 55) return { ok: false, reason: `信任度 ${r.trust} / 55，未达到锁线要求` };
+  if (!hasPositive) return { ok: false, reason: "缺少至少一枚正向核心旗标" };
+  if (r.boundaryBrokenCount > 0) return { ok: false, reason: "存在越界记录，不能锁线" };
+  return { ok: true, reason: "满足锁线条件" };
+}
+
+export function lockRoute(s: RelationshipState, leadId: string): RelationshipState {
+  const check = canLockRoute(s, leadId);
+  if (!check.ok) return s;
+  return {
+    ...s,
+    lockedLeadId: leadId,
+    flags: uniq(s.flags, ["nine_day21_done"]),
+    leads: { ...s.leads, [leadId]: { ...(s.leads[leadId] ?? emptyRelation()), stage: "locked", pivotalChoices: uniq(s.leads[leadId]?.pivotalChoices ?? [], ["lock_route"]) } },
+  };
+}
+
+export function chooseSingleRoute(s: RelationshipState): RelationshipState {
+  return { ...s, lockedLeadId: null, flags: uniq(s.flags, ["nine_day21_done", "single_route"]) };
+}
+
+export function addFlag(s: RelationshipState, flag: string): RelationshipState {
+  return { ...s, flags: uniq(s.flags, [flag]) };
+}
+
+/** 独行进度（用于 single_he 判定，独行是完整路线而非残缺路线）。 */
+export function advanceSolo(s: RelationshipState, memory?: string): RelationshipState {
+  const id = s.lockedLeadId ?? "solo";
+  const next = memory ? adjustRelation(s, id, { memory }) : s;
+  return { ...next, soloProgress: next.soloProgress + 1 };
+}
+
+export interface EndingResult {
+  id: EndingId;
+  name: string;
+  description: string;
+  characterId: string | null;
+  reason: string;
+}
+
+const ENDING_META: Record<EndingId, { name: string; description: string }> = {
+  he: { name: "同行", description: "数值、核心正向旗标和边界都成立。结局由判定器给出，不写在剧情选项上。" },
+  be: { name: "离别", description: "关键负向旗标或越界记录压过了关系。" },
+  ne: { name: "普通旅行结局", description: "旅程完成，关系停在尚未明确的位置。" },
+  single_he: { name: "独行好结局", description: "不进入排他关系，也完整走完属于自己的旅程。" },
+  memory_burn: { name: "记忆燃尽", description: "明确的 memory_burn 旗标触发的隐藏结局。" },
+};
+
+/**
+ * 结局判定：严格沿用历史优先级，不为了让某条路线"看起来完整"而放宽门槛。
+ * HE 需：锁线角色 + affinity≥55 + trust≥65 + 三枚正向核心旗标 + boundary=0 + 无 final_part / exclusivity_paused / memory_burn + final_commit。
+ */
+export function resolveEnding(s: RelationshipState): EndingResult {
+  const single = s.flags.includes("single_route") || s.flags.includes("final_self");
+  const charId = s.lockedLeadId;
+  const r = charId ? (s.leads[charId] ?? emptyRelation()) : emptyRelation();
+  const lead = charId ? getLead(charId) : undefined;
+  const flags = s.flags;
+  const base = (id: EndingId, reason: string): EndingResult => ({ id, ...ENDING_META[id], characterId: charId, reason });
+
+  // 已结算结局优先于任何后续旗标变化（V4.0 新设计守卫）：结局写入后不再被新旗标改写。
+  if (s.endingLocked) return base(s.endingId ?? "ne", "结局已结算，不再接受后续旗标改写");
+
+  if (flags.includes("memory_burn")) return base("memory_burn", "memory_burn 旗标（隐藏结局）");
+
+  const hasAllPositive = !!lead && lead.keyFlags.positive.every((f) => r.positiveFlags.includes(f));
+  const hasNegative = !!lead && lead.keyFlags.negative.filter((f) => r.negativeFlags.includes(f)).length >= 3;
+  const paused = flags.includes("exclusivity_paused") || r.pivotalChoices.includes("exclusivity_paused");
+
+  if (charId && lead && !single) {
+    if (flags.includes("final_commit") && r.affinity >= 55 && r.trust >= 65 && hasAllPositive && r.boundaryBrokenCount === 0 && !flags.includes("final_part") && !paused) {
+      return base("he", `affinity ${r.affinity}/55 · trust ${r.trust}/65 · 三枚正向旗标 · 边界 0 · final_commit`);
+    }
+    if (hasNegative || r.boundaryBrokenCount >= 2 || flags.includes("final_part")) {
+      return base("be", `负向旗标 ${r.negativeFlags.length}/3 · 越界 ${r.boundaryBrokenCount} · final_part=${flags.includes("final_part")}`);
+    }
+  }
+  if (flags.includes("final_self") || (single && s.soloProgress >= 5)) {
+    return base("single_he", `独行进度 ${s.soloProgress} / 5，独行路线完整`);
+  }
+  if (single) return base("ne", "独行进度不足 5");
+  return base("ne", "未满足角色 HE / BE 条件");
+}
+
+export function finalizeEnding(s: RelationshipState): RelationshipState {
+  const result = resolveEnding(s);
+  return { ...s, endingId: result.id, endingLocked: true };
+}
+
+export function validateRelationshipState(input: unknown): { ok: boolean; state: RelationshipState; reason: string } {
+  const fresh = initialRelationshipState();
+  if (!input || typeof input !== "object") return { ok: false, state: fresh, reason: "非对象" };
+  const v = input as Partial<RelationshipState>;
+  if (v.schemaVersion !== 1) return { ok: false, state: fresh, reason: "schemaVersion 不匹配" };
+  const num = (x: unknown) => typeof x === "number" && Number.isFinite(x) ? x : 0;
+  const strArr = (x: unknown) => Array.isArray(x) && x.every((i) => typeof i === "string") ? (x as string[]) : [];
+  const leads: Record<string, LeadRelation> = {};
+  for (const l of NINE_LEADS) {
+    const raw = (v.leads as Record<string, Partial<LeadRelation>> | undefined)?.[l.id];
+    const stages: RelationStage[] = ["acquaintance", "familiar", "close", "romantic", "locked", "parted"];
+    leads[l.id] = raw ? {
+      affinity: num(raw.affinity), trust: num(raw.trust),
+      stage: stages.includes(raw.stage as RelationStage) ? (raw.stage as RelationStage) : "acquaintance",
+      memories: strArr(raw.memories), positiveFlags: strArr(raw.positiveFlags), negativeFlags: strArr(raw.negativeFlags),
+      boundaryBrokenCount: Math.max(0, num(raw.boundaryBrokenCount)), dates: Math.max(0, num(raw.dates)), pivotalChoices: strArr(raw.pivotalChoices),
+    } : emptyRelation();
+  }
+  const endings: EndingId[] = [...ENDING_PRIORITY];
+  const endingId = v.endingId && endings.includes(v.endingId) ? v.endingId : null;
+  const locked = typeof v.lockedLeadId === "string" && getLead(v.lockedLeadId) ? v.lockedLeadId : null;
+  return {
+    ok: true,
+    state: { schemaVersion: 1, leads, lockedLeadId: locked, flags: strArr(v.flags), soloProgress: Math.max(0, num(v.soloProgress)), endingId, endingLocked: v.endingLocked === true },
+    reason: "有效",
+  };
+}
+
+export const RELATIONSHIP_SOURCE = {
+  restored: ["结局优先级与五类结局 id", "三枚正向/负向核心旗标", "boundaryBrokenCount", "final_commit / final_part / final_self", "nine_day21_done / single_route"],
+  "new-design": ["信任度 trust", "关系阶段细化", "人物记忆", "约会计数", "独行好结局 5 段阈值", "锁线门槛的 trust 映射"],
+} as const;

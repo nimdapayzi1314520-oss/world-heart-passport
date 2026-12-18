@@ -1,0 +1,29 @@
+name: M2.1 Day 1 Gate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Report local authoring asset tests
+        run: |
+          echo "LOCAL_AUTHORING_ASSET_TESTS: SKIPPED_IN_SOURCE_CI"
+          echo "Reason: large formal GLB/.blend and locked local media are intentionally excluded from Git and validated through formal asset delivery or local provenance validation."
+      - run: pnpm test:ci
+      - run: pnpm check
+      - name: Build tracked source bundle
+        run: pnpm build:ci-source
+      - name: Report formal runtime build status
+        run: |
+          echo "SOURCE_BUNDLE_VALIDATION: SOURCE_ONLY"
+          echo "FORMAL_RUNTIME_ASSET_BUILD: NOT_RUN_IN_SOURCE_CI"

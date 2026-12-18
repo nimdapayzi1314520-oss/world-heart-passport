@@ -1,0 +1,5 @@
+No purchase and no external asset download.
+
+Production date: 2026-08-28
+Tool: Blender 5.2.0 LTS
+Source type: project-authored modular environment and deterministic project-authored textures

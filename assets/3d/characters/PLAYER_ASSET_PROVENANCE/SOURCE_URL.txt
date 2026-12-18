@@ -1,0 +1,18 @@
+Stage 2 formal player source pages
+
+MPFB2 2.0.17 official project/documentation:
+https://static.makehumancommunity.org/mpfb/docs/getting_started.html
+https://github.com/makehumancommunity/mpfb2
+
+MakeHuman official system asset pack:
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+
+MakeHuman licensing guidance for generated models and core/system assets:
+https://static.makehumancommunity.org/about/license.html
+https://static.makehumancommunity.org/makehuman/faq/can_i_sell_models_created_with_makehuman.html
+
+Quaternius Universal Animation Library — Standard:
+https://quaternius.itch.io/universal-animation-library
+
+The exact CDN transaction URLs were not retained. The official landing pages above,
+the local archives, embedded manifests/license text and SHA-256 records are retained.

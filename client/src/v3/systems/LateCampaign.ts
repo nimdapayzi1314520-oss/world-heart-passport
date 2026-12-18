@@ -1,0 +1,218 @@
+/**
+ * Day 21–30 真实剧情场景 —— V4.0 P0
+ *
+ * 全部场景文本、地点、时段、选项取自历史 30 天可玩版 index.html：
+ *   - day21Scenes.nine_day21_lock / nine_day21_{id}_d（含 Davis commitment_chosen 兼容补丁）
+ *   - scenes['nine_day' + day + '_route'] / nine_day{day}_{id}_route / nine_day{day}_single
+ *   - day30Scenes.nine_day30_final / nine_day30_ending
+ *   - routeLines[id][day-22] 与 singleLines[day-22]
+ * 引导语与选项未新编；只有引擎状态映射是 V4.0 新设计。
+ */
+
+import { NINE_LEADS, SINGLE_ROUTE_LINES, getLead } from "../codex/NineLeads";
+import { ROUTE_DAYS } from "../codex/WorldAtlas";
+import {
+  addFlag, advanceSolo, adjustRelation, canLockRoute, finalizeEnding, lockRoute,
+  type RelationshipState,
+} from "./Relationship";
+
+export type LateChoiceKind =
+  | "lock_lead" | "lock_d_clear" | "lock_d_steady" | "lock_single"
+  | "route_lead" | "route_single" | "route_clear" | "route_pause" | "route_single_record"
+  | "final_commit" | "final_part" | "final_self";
+
+export interface LateChoice {
+  id: string;
+  text: string;
+  preview: string;
+  kind: LateChoiceKind;
+  leadId?: string;
+  day?: number;
+}
+
+export interface LateScene {
+  id: string;
+  day: number;
+  location: string;
+  period: string;
+  speaker: string;
+  text: string;
+  choices: readonly LateChoice[];
+  source: "restored";
+}
+
+const nameOf = (id: string) => getLead(id)?.name ?? id;
+
+/** 生成某一天当前可操作的场景（锁线 / 路线 / 独行 / 最终章）。 */
+export function buildLateScenes(day: number, rel: RelationshipState): readonly LateScene[] {
+  if (day === 21) {
+    if (rel.lockedLeadId) {
+      const id = rel.lockedLeadId;
+      const theme = getLead(id)?.themes.D ?? "";
+      return [{
+        id: `nine_day21_${id}_d`, day: 21, location: "新加坡 · 汇合门站", period: "夜晚",
+        speaker: nameOf(id), text: `${theme}。这不是一句宣言，而是一段由你们共同承担的现实。`,
+        source: "restored",
+        choices: [
+          { id: "clear", text: "把决定说清楚，也把边界留下", preview: "完成独立 D 事件", kind: "lock_d_clear", leadId: id },
+          { id: "steady", text: "先确认彼此的步调，再一起出发", preview: "稳妥完成 D 事件", kind: "lock_d_steady", leadId: id },
+        ],
+      }];
+    }
+    return [{
+      id: "nine_day21_lock", day: 21, location: "新加坡 · 汇合门站", period: "傍晚",
+      speaker: "世界心动护照", text: "九段联系在终端上依次亮起。锁线不是奖杯，而是你愿意与谁继续承担现实。",
+      source: "restored",
+      choices: [
+        ...NINE_LEADS.map((l) => ({ id: `lock_${l.id}`, text: `选择 ${l.name}`, preview: l.themes.D, kind: "lock_lead" as const, leadId: l.id })),
+        { id: "lock_single", text: "不选择任何人", preview: "保留自己的旅行路线", kind: "lock_single" },
+      ],
+    }];
+  }
+
+  if (day >= 22 && day <= 29) {
+    const locked = rel.lockedLeadId;
+    const hub: LateScene = {
+      id: `nine_day${day}_route`, day, location: "新加坡 · 行程节点", period: "下午",
+      speaker: "世界心动护照", text: "锁线后的路线只读取你已经做出的选择。", source: "restored",
+      choices: [
+        ...(locked ? [{ id: `route_${locked}`, text: `继续 ${nameOf(locked)} 路线`, preview: ROUTE_DAYS.find((r) => r.day === day)?.title ?? "", kind: "route_lead" as const, leadId: locked, day }] : []),
+        ...(locked ? [] : [{ id: "route_single", text: "继续自己的旅程", preview: "独行路线", kind: "route_single" as const, day }]),
+      ],
+    };
+    return [hub];
+  }
+
+  if (day === 30) {
+    return [{
+      id: "nine_day30_final", day: 30, location: "新加坡 · 最终门站", period: "23:50",
+      speaker: "世界心动护照", text: "所有印章汇成最后一页。你必须决定如何带着这段旅程回到现实。", source: "restored",
+      choices: [
+        ...(rel.lockedLeadId ? [
+          { id: `commit_${rel.lockedLeadId}`, text: `与 ${nameOf(rel.lockedLeadId)} 共同继续`, preview: "final_commit", kind: "final_commit" as const, leadId: rel.lockedLeadId },
+          { id: `part_${rel.lockedLeadId}`, text: `与 ${nameOf(rel.lockedLeadId)} 和平告别`, preview: "final_part", kind: "final_part" as const, leadId: rel.lockedLeadId },
+        ] : []),
+        { id: "final_self", text: "独自完成返程", preview: "final_self", kind: "final_self" },
+      ],
+    }];
+  }
+  return [];
+}
+
+/** 路线日 hub 选择之后进入的具体剧情场景（真实文本来自 routeLines / singleLines）。 */
+export function routeDetailScene(day: number, rel: RelationshipState, choice: LateChoice): LateScene | null {
+  if (day >= 22 && day <= 29 && choice.kind === "route_lead" && choice.leadId) {
+    const title = ROUTE_DAYS.find((r) => r.day === day)?.title ?? "";
+    return {
+      id: `nine_day${day}_${choice.leadId}_route`, day, location: `新加坡 · ${title}`, period: "傍晚",
+      speaker: nameOf(choice.leadId), text: getLead(choice.leadId)?.routeLines[day - 22] ?? "", source: "restored",
+      choices: [
+        { id: "clear", text: "把问题说清楚，继续共同决定", preview: "关系推进", kind: "route_clear", leadId: choice.leadId, day },
+        { id: "pause", text: "请求暂停，但承诺稍后继续谈", preview: "尊重节奏", kind: "route_pause", leadId: choice.leadId, day },
+      ],
+    };
+  }
+  if (day >= 22 && day <= 29 && choice.kind === "route_single") {
+    return {
+      id: `nine_day${day}_single`, day, location: "新加坡 · 独行路线", period: "傍晚", speaker: "你",
+      text: SINGLE_ROUTE_LINES[day - 22] ?? "", source: "restored",
+      choices: [{ id: "record", text: "诚实记录此刻的选择", preview: "自主 S+4 · 诚实 I+4", kind: "route_single_record", day }],
+    };
+  }
+  return null;
+}
+
+export interface LateResult {
+  ok: boolean;
+  rel: RelationshipState;
+  message: string;
+  effectLines: readonly string[];
+  /** 若选择后应进入下一场景（D 事件 / 路线详情 / 结算页），由调用方切换 */
+  nextSceneId: string | null;
+}
+
+function done(rel: RelationshipState, message: string, lines: string[], next: string | null = null): LateResult {
+  return { ok: true, rel, message, effectLines: lines, nextSceneId: next };
+}
+function blocked(rel: RelationshipState, message: string): LateResult {
+  return { ok: false, rel, message, effectLines: [], nextSceneId: null };
+}
+
+/** 应用一次 Day21-30 选择：真实写入关系、旗标、结局判定。 */
+export function applyLateChoice(scene: LateScene, choice: LateChoice, rel: RelationshipState): LateResult {
+  if (rel.endingLocked) return blocked(rel, "结局已经结算，不能再次改写");
+  const lines: string[] = [];
+
+  switch (choice.kind) {
+    case "lock_lead": {
+      const id = choice.leadId!;
+      const check = canLockRoute(rel, id);
+      if (!check.ok) return blocked(rel, `${nameOf(id)} 无法锁线：${check.reason}`);
+      const next = lockRoute(rel, id);
+      return done(next, `锁线：${nameOf(id)}`, ["关系阶段 locked", "旗标 nine_day21_done"], `nine_day21_${id}_d`);
+    }
+    case "lock_d_clear": {
+      const id = choice.leadId!;
+      let next = adjustRelation(rel, id, { affinity: 5, trust: 6, memory: "D · 把决定说清楚", pivotalChoice: "d_clear" });
+      if (id === "davis") next = adjustRelation(next, id, { positiveFlag: "commitment_chosen" });
+      next = addFlag(next, "nine_day21_done");
+      return done(next, `${nameOf(id)}：把决定说清楚，也把边界留下`, ["A+5 / T+6 / C+4", "完成 D 事件", "旗标 nine_day21_done", id === "davis" ? "Davis 获得 commitment_chosen" : ""].filter(Boolean));
+    }
+    case "lock_d_steady": {
+      const id = choice.leadId!;
+      let next = adjustRelation(rel, id, { trust: 5, memory: "D · 先确认步调", pivotalChoice: "d_steady" });
+      next = addFlag(next, "nine_day21_done");
+      return done(next, `${nameOf(id)}：先确认彼此的步调，再一起出发`, ["T+5 / C+5", "完成 D 事件", "旗标 nine_day21_done"]);
+    }
+    case "lock_single": {
+      const next = advanceSolo(addFlag(rel, "single_route"), "独自保留旅行路线");
+      return done(next, "不选择任何人：保留自己的旅行路线", ["旗标 nine_day21_done / single_route", "独行进度 +1"]);
+    }
+    case "route_lead":
+      return done(rel, `进入 ${nameOf(choice.leadId!)} 路线 · ${ROUTE_DAYS.find((r) => r.day === scene.day)?.title ?? ""}`, [], `nine_day${scene.day}_${choice.leadId}_route`);
+    case "route_single":
+      return done(rel, "进入独行路线", [], `nine_day${scene.day}_single`);
+    case "route_clear": {
+      const id = choice.leadId!;
+      const t = scene.day === 24 || scene.day === 28 ? 2 : 4;
+      let next = adjustRelation(rel, id, { affinity: 3, trust: t, memory: `Day ${scene.day} · ${getLead(id)?.routeLines[(scene.day ?? 22) - 22] ?? ""}`, pivotalChoice: `route_clear_${scene.day}` });
+      next = addFlag(next, `nine_route_day_${scene.day}`);
+      if (scene.day === 27) {
+        next = adjustRelation(next, id, { pivotalChoice: "exclusivity_confirmed" });
+        next = addFlag(next, "exclusivity_confirmed");
+      }
+      return done(next, "把问题说清楚，继续共同决定", [`A+3 / T+${t} / C+3`, `旗标 nine_route_day_${scene.day}`, scene.day === 27 ? "排他确认已记录" : ""]);
+    }
+    case "route_pause": {
+      const id = choice.leadId!;
+      let next = adjustRelation(rel, id, { trust: 2, pivotalChoice: "exclusivity_paused" });
+      next = addFlag(next, `nine_route_day_${scene.day}`);
+      return done(next, "请求暂停，但承诺稍后继续谈", [`T+2`, `旗标 nine_route_day_${scene.day}`, "exclusivity_paused（阻断 HE）"]);
+    }
+    case "route_single_record": {
+      const next = advanceSolo(rel, `独行 · ${SINGLE_ROUTE_LINES[(scene.day ?? 22) - 22] ?? ""}`);
+      return done(next, "诚实记录此刻的选择", ["S+4 / I+4", `旗标 nine_route_day_${scene.day}`, `独行进度 ${next.soloProgress}`]);
+    }
+    case "final_commit": {
+      const next = finalizeEnding(addFlag(rel, "final_commit"));
+      const result = next.endingId;
+      return done(next, `与 ${nameOf(choice.leadId!)} 共同继续`, ["旗标 final_commit", `结局判定：${result}`], "nine_day30_ending");
+    }
+    case "final_part": {
+      const next = finalizeEnding(addFlag(rel, "final_part"));
+      return done(next, `与 ${nameOf(choice.leadId!)} 和平告别`, ["旗标 final_part（阻断 HE）", `结局判定：${next.endingId}`], "nine_day30_ending");
+    }
+    case "final_self": {
+      let next = addFlag(rel, "final_self");
+      next = advanceSolo(adjustRelation(next, "solo", { affinity: 8, trust: 8 }), "独自完成返程");
+      next = finalizeEnding(next);
+      return done(next, "独自完成返程", ["旗标 final_self", "S+8 / I+8", `结局判定：${next.endingId}`], "nine_day30_ending");
+    }
+  }
+}
+
+export const ENDING_SCENE: LateScene = {
+  id: "nine_day30_ending", day: 30, location: "世界心动护照 · 结算页", period: "午夜",
+  speaker: "系统", text: "护照完成结算。你带走的不是标准答案，而是三十天里反复做出的选择。",
+  choices: [], source: "restored",
+};
