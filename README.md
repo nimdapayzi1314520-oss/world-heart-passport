@@ -15,21 +15,23 @@
 
 ## 原件交付情况
 
-本次可交付完整大纲。下表的“无”表示未取得可核验的原件。历史清单中的 `READY` 或 `FORMAL_ACCEPTED` 是登记状态。交接包未收录候选图、代理模型、分镜截图或空文件。
+**本次核查的 11 项原件均无。** 两段 CG、四张图片、三个 Day 1 场景和两个正式角色模型均未随分支或交接包交付。下表的“无”表示未找到可核验的文件本体。
 
-| 项目 | 登记文件名 | 原件 |
+2026-12-19 核查了仓库 12 个分支和 9 个 PR 的可达历史、交接包及 [GitHub Releases](https://github.com/nimdapayzi1314520-oss/world-heart-passport/releases) 的 4 个附件。按文件名和登记字节数分别查找，均未命中。[历史文档](./ASSETS.md) 中的 `/manus-storage/` 是相对站点根目录的路径，需原托管站点或导出的原件才能取回。历史状态 `READY` 和 `FORMAL_ACCEPTED` 不代表本分支包含文件。
+
+| 项目 | 原件路径 | 文件本体 |
 | --- | --- | --- |
-| 管家 CG | `butler_intro_final.mp4` | 无 |
-| 纽约抵达 CG | `new_york_day1_arrival_final.mp4` | 无 |
-| 管家图标 v1 | `butler_bust_passport_icon.png` | 无 |
-| 管家图标 v2 | `butler_bust_passport_icon_v2.png` | 无 |
-| 纽约港全景 | `new_york_harbor_golden_hour_v1.png` | 无 |
-| 出发页封面 | `first_departure_cover_v1.png` | 无 |
-| 纽约港场景（harbor） | `new_york_harbor_day1.glb` | 无 |
-| 时代广场场景（times_square） | `times_square_day1.glb` | 无 |
-| 管家书房场景（butler_study） | `butler_study.glb` | 无 |
-| 玩家正式模型（player） | `player_rig.glb` | 无 |
-| 戴维斯正式模型（davis） | `davis_rig.glb` | 无 |
+| 管家 CG | `assets/cinematics/butler_intro_final.mp4` | 无 |
+| 纽约抵达 CG | `assets/cinematics/new_york_day1_arrival_final.mp4` | 无 |
+| 管家图标 v1 | `assets/ui/butler_bust_passport_icon.png` | 无 |
+| 管家图标 v2 | `assets/ui/butler_bust_passport_icon_v2.png` | 无 |
+| 纽约港全景 | `assets/environment/new_york_harbor_golden_hour_v1.png` | 无 |
+| 出发页封面 | `assets/ui/first_departure_cover_v1.png` | 无 |
+| 纽约港场景（harbor） | `assets/3d/scenes/new_york_harbor_day1.glb` | 无 |
+| 时代广场场景（times_square） | `assets/3d/scenes/times_square_day1.glb` | 无 |
+| 管家书房场景（butler_study） | `assets/3d/scenes/butler_study.glb` | 无 |
+| 玩家正式模型（player） | `assets/3d/characters/player_rig.glb` | 无 |
+| 戴维斯正式模型（davis） | `assets/3d/characters/davis_rig.glb` | 无 |
 | Day One 原版 UI 设计图或截图 | — | 无 |
 
 ## 给 Muse 的接入说明
