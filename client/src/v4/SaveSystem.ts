@@ -24,6 +24,7 @@ import {
 } from "../v3/systems/Relationship";
 import { migrateScheduleBundle, stripMemoryBurn, type ScheduleBundle } from "../v3/systems/ScheduleMigration";
 import { BUILD_CHANNEL, GAME_VERSION, SAVE_SCHEMA_VERSION } from "./Version";
+import { normalizeAvatar, type AvatarDescriptor } from "../game/AvatarDescriptor";
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -48,6 +49,8 @@ export function initialIntroProgress(): IntroProgress {
 
 export interface GameData {
   playerName: string;
+  /** 旅行者外观（原版 AvatarDescriptor 合同）；旧档无此字段时读入为默认外观。 */
+  avatar: AvatarDescriptor;
   unlock: UnlockState;
   free: FreeRoamState;
   rel: RelationshipState;
@@ -105,9 +108,10 @@ export function shouldWriteAutosave(data: GameData, pendingSkip: GameData | null
   return data !== pendingSkip;
 }
 
-export function initialGameData(playerName = "旅人"): GameData {
+export function initialGameData(playerName = "旅人", avatar?: AvatarDescriptor): GameData {
   return {
     playerName: playerName.trim() || "旅人",
+    avatar: normalizeAvatar(avatar),
     unlock: initialUnlockState(),
     free: initialFreeRoamState(1),
     rel: initialRelationshipState(),
@@ -148,6 +152,9 @@ export function validateGameData(input: unknown): { ok: boolean; data: GameData;
     ok: true,
     data: {
       playerName: typeof v.playerName === "string" && v.playerName.trim() ? v.playerName : "旅人",
+      // 旧档无 avatar 字段（或字段损坏）→ normalizeAvatar 给默认外观，
+      // 不报错、不丢其他字段；新档的外观原样保留（非法值逐项回退）。
+      avatar: normalizeAvatar(v.avatar),
       unlock: u.state, free: f.state, rel: r.state, intro,
     },
     reason: "有效",
@@ -248,6 +255,7 @@ export function migrateSave(raw: unknown, id: string, now: number): MigrationRes
   }
   const dataInput = {
     playerName: typeof source.playerName === "string" ? source.playerName : "旅人",
+    avatar: source.avatar,
     unlock: bundle.unlock,
     free: bundle.free,
     rel: bundle.rel ?? initialRelationshipState(),
@@ -434,6 +442,7 @@ export interface UpgradeReport {
 /** 旧纽约存档 -> 统一存档纪念导入：只带名字、已初遇事实与纪念物，零数值零旗标。 */
 export function nyLegacyImportData(entries: readonly (readonly [string, string])[]): GameData | null {
   let name = "";
+  let legacyAvatar: unknown;
   let met = false;
   let completedDay1 = false;
   let parsedAny = false;
@@ -443,6 +452,8 @@ export function nyLegacyImportData(entries: readonly (readonly [string, string])
     parsedAny = true;
     if (k === NY_DAY1_KEY) {
       if (typeof rec.playerName === "string" && rec.playerName.trim() && rec.playerName.trim() !== "旅行者") name = rec.playerName.trim();
+      // 旧纽约 Day 1 档带原版 avatar 描述符：纪念导入时一并带过来（normalize 兜底）。
+      if (rec.avatar && typeof rec.avatar === "object") legacyAvatar = rec.avatar;
       const d1 = rec.day1 && typeof rec.day1 === "object" ? rec.day1 as Record<string, unknown> : {};
       met = met || d1.met_davis_day1 === true || d1.davisFirstEncounter === true;
       completedDay1 = completedDay1 || d1.completed === true || rec.stage === "complete";
@@ -454,7 +465,7 @@ export function nyLegacyImportData(entries: readonly (readonly [string, string])
     }
   }
   if (!parsedAny) return null;
-  const data = initialGameData(name || "旅人");
+  const data = initialGameData(name || "旅人", normalizeAvatar(legacyAvatar));
   if (met || completedDay1) {
     data.intro = { step: 5, completed: true, metLeadId: "davis", firstChoice: null, firstStamp: null };
   }

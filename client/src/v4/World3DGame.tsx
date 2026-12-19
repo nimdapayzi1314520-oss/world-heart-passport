@@ -35,6 +35,7 @@ import {
 import { turnYaw, walkDirection, wrapYaw } from "./WorldLook";
 import { createNineRouteVenue } from "./NineRouteVenue";
 import { createLeadFigure, createPersonFigure, type PersonFigureOptions } from "./LeadFigure";
+import { normalizeAvatar, type AvatarDescriptor } from "../game/AvatarDescriptor";
 import type { WorldInteractionPoint, WorldPerson, WorldPointKind } from "./World3DTypes";
 import "./world3d.css";
 
@@ -46,6 +47,8 @@ export interface World3DGameProps {
   points: readonly WorldInteractionPoint[];
   people: readonly WorldPerson[];
   playerName: string;
+  /** 旅行者外观（原版 AvatarDescriptor）；缺省/旧档用默认外观。 */
+  avatar?: AvatarDescriptor;
   paused: boolean;
   transitionText?: string | null;
   onInteract: (point: WorldInteractionPoint) => void;
@@ -110,6 +113,122 @@ interface PersonFigureParams extends PersonFigureOptions {
   height: number;
   hairColor: string;
   coat: string;
+  /** createPersonFigure 的可选覆盖（新版 LeadFigure 支持，旧版忽略） */
+  skin?: string;
+  trousers?: string;
+  shoe?: string;
+  hairStyle?: "short" | "bun" | "long" | "cap";
+  /** 以下仅供本文件兜底人物与材质后处理使用，createPersonFigure 忽略。 */
+  skinColor?: string;
+  shoeColor?: string;
+  trousersColor?: string;
+  avatarGender?: AvatarDescriptor["gender"];
+  avatarHairId?: string;
+  avatarFaceId?: string;
+  passportStrap?: boolean;
+}
+
+/* 旅行者外观映射：色板与原版 TravelerStudio 一致。
+   createPersonFigure 只收 id/color/height/hairColor/coat，肤色/鞋色/裤色
+   在本文件内对生成后的人物材质做后处理，发型靠 id 种子选剪影再微调，
+   不改 LeadFigure.ts。 */
+const AVATAR_SKIN: Record<AvatarDescriptor["skinTone"], string> = {
+  light: "#e7b89c", medium: "#ae745b", deep: "#774537",
+};
+const AVATAR_HAIR: Record<AvatarDescriptor["hairColor"], string> = {
+  black: "#171923", brown: "#653e2c", dark_ash: "#514d53", blonde: "#d9b378",
+};
+const AVATAR_OUTFIT: Record<AvatarDescriptor["outfitId"], string> = {
+  travel_denim: "#305782", smart_casual: "#894830", street_layer: "#297268",
+};
+const AVATAR_TROUSERS: Record<AvatarDescriptor["outfitId"], string> = {
+  travel_denim: "#24344d", smart_casual: "#2e2a26", street_layer: "#22333a",
+};
+const AVATAR_SHOE: Record<AvatarDescriptor["shoeId"], string> = {
+  travel_boot: "#654032", smart_loafer: "#171b20", street_sneaker: "#ede8db",
+};
+/** LeadFigure 人物发型剪影按 hash(id)%4 选：0 短发 / 1 丸子头 / 2 长发 / 3 鸭舌帽。 */
+const AVATAR_HAIR_SILHOUETTE: Record<string, number> = {
+  short_clean: 0, side_part: 0, tied_back: 1, soft_bob: 2,
+};
+
+function playerFigureParams(avatar: AvatarDescriptor, playerName: string): PersonFigureParams {
+  const silhouette = AVATAR_HAIR_SILHOUETTE[avatar.hairId] ?? 0;
+  let id = `player-${avatar.hairId}`;
+  for (let n = 0; hashOf(id) % 4 !== silhouette; n += 1) id = `player-${avatar.hairId}-${n}`;
+  const outfit = AVATAR_OUTFIT[avatar.outfitId];
+  return {
+    id,
+    name: playerName,
+    color: outfit,
+    coat: outfit,
+    height: avatar.gender === "female" ? 1.63 : 1.72,
+    hairColor: AVATAR_HAIR[avatar.hairColor],
+    skin: AVATAR_SKIN[avatar.skinTone],
+    trousers: AVATAR_TROUSERS[avatar.outfitId],
+    shoe: AVATAR_SHOE[avatar.shoeId],
+    hairStyle: avatar.hairId === "tied_back" ? "bun" : avatar.hairId === "soft_bob" ? "long" : "short",
+    skinColor: AVATAR_SKIN[avatar.skinTone],
+    shoeColor: AVATAR_SHOE[avatar.shoeId],
+    trousersColor: AVATAR_TROUSERS[avatar.outfitId],
+    avatarGender: avatar.gender,
+    avatarHairId: avatar.hairId,
+    avatarFaceId: avatar.faceId,
+    passportStrap: avatar.accessories.includes("passport_strap"),
+  };
+}
+
+/** 对 createPersonFigure 生成的人物做外观后处理：肤色/鞋色/裤色材质、
+ *  脸型宽窄、侧分/短波波的发型微调、护照肩带。兜底人物已按参数自带配色，
+ *  这里只补肩带。 */
+function applyAvatarAppearance(scene: Scene, figure: TransformNode, params: PersonFigureParams): void {
+  const recolor = (materialName: string, hex?: string) => {
+    if (!hex) return;
+    figure.getChildMeshes().forEach((mesh) => {
+      const material = mesh.material as StandardMaterial | null;
+      if (material && material.name.endsWith(`/${materialName}`)) {
+        material.diffuseColor = safeColor(hex, "#888888");
+      }
+    });
+  };
+  recolor("skin", params.skinColor);
+  recolor("shoe", params.shoeColor);
+  recolor("trousers", params.trousersColor);
+  // 兜底人物已按参数自带发型/脸型微调，避免重复偏移
+  const fallback = (figure.metadata as { assetStatus?: string } | null | undefined)?.assetStatus ===
+    "DEV_PROXY_PERSON_FALLBACK";
+  if (!fallback) figure.getChildMeshes().forEach((mesh) => {
+    if (mesh.name.endsWith("/head")) {
+      mesh.scaling.x = params.avatarFaceId?.endsWith("_b") ? 1.02 : 0.9;
+    } else if (mesh.name.endsWith("/hair") && params.avatarHairId === "side_part") {
+      mesh.position.x += 0.028;
+      mesh.scaling.x = 1.14;
+      mesh.rotation.z = -0.08;
+    } else if (mesh.name.endsWith("/hair-long") && params.avatarHairId === "soft_bob") {
+      // 长发剪影收短成齐颊短波波
+      mesh.scaling.y = 0.62;
+      mesh.position.y += 0.045;
+      mesh.scaling.x = 1.08;
+    }
+  });
+  if (params.passportStrap) {
+    const body = figure.getChildTransformNodes().find((node) => node.name.endsWith("/body"));
+    if (body) {
+      const strapMat = new StandardMaterial("world3d-passport-strap", scene);
+      strapMat.diffuseColor = Color3.FromHexString("#6b1d2a");
+      strapMat.specularColor = new Color3(0.06, 0.06, 0.06);
+      const strap = MeshBuilder.CreateBox(
+        "world3d-passport-strap-box",
+        { width: 0.07, height: params.height * 0.36, depth: 0.03 },
+        scene,
+      );
+      strap.material = strapMat;
+      strap.position.set(0, params.height * 0.17, -0.24);
+      strap.rotation.z = 0.62;
+      strap.parent = body;
+      strap.isPickable = false;
+    }
+  }
 }
 type AnimateFn = (dt: number, moving: boolean, phase: number) => void;
 
@@ -142,8 +261,9 @@ function buildFallbackPerson(
   const coat = mat("coat", params.coat);
   const accent = mat("accent", params.color);
   const hair = mat("hair", params.hairColor);
-  const skin = mat("skin", pick(SKIN_TONES, params.id));
-  const trousers = mat("trousers", "#2E3440");
+  const skin = mat("skin", params.skinColor ?? pick(SKIN_TONES, params.id));
+  const trousers = mat("trousers", params.trousersColor ?? "#2E3440");
+  const shoe = mat("shoe", params.shoeColor ?? "#1C1F24");
   const dark = mat("dark", "#1C1F24");
 
   const h = params.height;
@@ -185,24 +305,33 @@ function buildFallbackPerson(
     pivot.parent = body;
     pivot.position.set(side * 0.11, hipY, 0);
     add(cyl(`leg-${side}`, legH, 0.15, trousers), pivot, 0, -legH / 2, 0);
-    add(box(`shoe-${side}`, 0.13, 0.1, 0.3, dark), pivot, 0, -legH + 0.05, -0.05);
+    add(box(`shoe-${side}`, 0.13, 0.1, 0.3, shoe), pivot, 0, -legH + 0.05, -0.05);
     legs.push(pivot);
   }
   // 躯干 + 衬衫面
   add(cyl("torso", torsoH, 0.46, coat), body, 0, hipY + torsoH / 2, 0);
   add(box("shirt-panel", 0.2, torsoH * 0.72, 0.04, accent), body, 0, hipY + torsoH * 0.55, -0.21);
-  if (params.id === "player") {
-    // 旅行者裙摆 + 马尾，剪影区别于 NPC
-    const skirt = MeshBuilder.CreateCylinder(
-      `${key}/skirt`,
-      { height: 0.44, diameterTop: 0.36, diameterBottom: 0.64, tessellation: 14 },
-      scene,
-    );
-    skirt.material = accent;
-    add(skirt, body, 0, hipY + 0.08, 0);
-    const ponytail = cyl("ponytail", 0.42, 0.11, hair);
-    ponytail.rotation.x = 0.35;
-    add(ponytail, body, 0, headY - 0.12, 0.16);
+  if (params.id.startsWith("player")) {
+    // 女性旅行者裙摆，剪影区别于 NPC；发型按 avatar 区分
+    if (params.avatarGender === "female") {
+      const skirt = MeshBuilder.CreateCylinder(
+        `${key}/skirt`,
+        { height: 0.44, diameterTop: 0.36, diameterBottom: 0.64, tessellation: 14 },
+        scene,
+      );
+      skirt.material = accent;
+      add(skirt, body, 0, hipY + 0.08, 0);
+    }
+    if (params.avatarHairId === "tied_back") {
+      const ponytail = cyl("ponytail", 0.42, 0.11, hair);
+      ponytail.rotation.x = 0.35;
+      add(ponytail, body, 0, headY - 0.12, 0.16);
+      add(sphere("hair-bun", 0.13, hair), body, 0, headY + headD * 0.42, 0.1);
+    } else if (params.avatarHairId === "soft_bob") {
+      for (const side of [-1, 1]) {
+        add(box(`bob-side-${side}`, 0.07, headD * 1.05, headD * 0.9, hair), body, side * headD * 0.5, headY - headD * 0.18, 0.02);
+      }
+    }
   }
   // 手臂（肩部枢轴）
   const arms: TransformNode[] = [];
@@ -222,8 +351,9 @@ function buildFallbackPerson(
     add(sphere(`eye-${side}`, 0.032, dark), body, side * headD * 0.18, headY + headD * 0.04, -headD * 0.46);
   }
   const hairCap = sphere("hair", headD * 1.04, hair);
-  hairCap.scaling.set(1, 0.82, 1);
-  add(hairCap, body, 0, headY + headD * 0.3, 0.03);
+  hairCap.scaling.set(params.avatarHairId === "side_part" ? 1.14 : 1, 0.82, 1);
+  if (params.avatarHairId === "side_part") hairCap.rotation.z = -0.08;
+  add(hairCap, body, params.avatarHairId === "side_part" ? 0.028 : 0, headY + headD * 0.3, 0.03);
 
   const animate: AnimateFn = (_dt, moving, phase) => {
     const swing = Math.sin(phase) * (moving ? 0.55 : 0.045);
@@ -422,6 +552,8 @@ interface WorldRuntime {
   syncPoints(points: readonly WorldInteractionPoint[]): void;
   syncPeople(people: readonly WorldPerson[]): void;
   setPlayerName(name: string): void;
+  /** 读档/新建后外观变化时原地重建玩家人物，位置与朝向不变。 */
+  setPlayerAvatar(avatar: AvatarDescriptor): void;
   /** 拖动画面时由组件写入期望镜头 yaw */
   desiredYaw: number;
   /** 主线指引：相对镜头方向的箭头角度（度，0=正前方）与距离（米） */
@@ -434,6 +566,7 @@ function buildWorld(
   scene: Scene,
   venueKey: string,
   playerName: string,
+  avatar: AvatarDescriptor,
   onNearChange: (pointId: string | null) => void,
 ): WorldRuntime {
   scene.clearColor = Color4.FromHexString("#8fb6d9ff");
@@ -462,19 +595,24 @@ function buildWorld(
   camera.fov = 0.8;
   scene.activeCamera = camera;
 
-  /* 玩家：旅行者配色 + 背包，出生在 venue.spawn，面朝街区深处（+z） */
+  /* 玩家：按 avatar 外观生成（肤色/发色/服装/鞋色/身高/发型），
+     出生在 venue.spawn，面朝街区深处（+z） */
   const playerRoot = new TransformNode("world3d-player", scene);
-  const playerFigure = createPerson(
-    scene,
-    playerRoot,
-    { id: "player", name: playerName, color: "#F2A65A", height: 1.68, hairColor: "#3B2A20", coat: "#D95D39" },
-    0,
-    0,
-  );
-  const playerAnimate = animateOf(playerFigure);
-  if (isFallbackFigure(playerFigure)) {
-    // createPersonFigure 自带背包+围巾；只有兜底人物需要补背包
-    // 背包（人物面朝 -z，背包在 +z 背后）+ 顶上睡袋卷 + 前袋
+  let playerFigure: TransformNode | null = null;
+  let playerAnimate: AnimateFn | undefined;
+  let playerHeight = 1.72;
+  let currentPlayerName = playerName;
+  let backpackGroup: TransformNode | null = null;
+  // createPersonFigure 自带背包+围巾；只有兜底人物需要补背包
+  const syncFallbackBackpack = (needed: boolean) => {
+    if (!needed) {
+      backpackGroup?.dispose(false, true);
+      backpackGroup = null;
+      return;
+    }
+    if (backpackGroup) return;
+    backpackGroup = new TransformNode("world3d-backpack-group", scene);
+    backpackGroup.parent = playerRoot;
     const packMat = new StandardMaterial("world3d-backpack", scene);
     packMat.diffuseColor = Color3.FromHexString("#2E7D74");
     packMat.specularColor = new Color3(0.06, 0.06, 0.06);
@@ -484,12 +622,12 @@ function buildWorld(
     const pack = MeshBuilder.CreateBox("world3d-backpack-box", { width: 0.38, height: 0.48, depth: 0.2 }, scene);
     pack.material = packMat;
     pack.position.set(0, 1.04, 0.31);
-    pack.parent = playerRoot;
+    pack.parent = backpackGroup;
     pack.isPickable = false;
     const flap = MeshBuilder.CreateBox("world3d-backpack-flap-box", { width: 0.4, height: 0.16, depth: 0.22 }, scene);
     flap.material = flapMat;
     flap.position.set(0, 1.3, 0.31);
-    flap.parent = playerRoot;
+    flap.parent = backpackGroup;
     flap.isPickable = false;
     const roll = MeshBuilder.CreateCylinder(
       "world3d-bedroll",
@@ -499,20 +637,31 @@ function buildWorld(
     roll.material = flapMat;
     roll.rotation.z = Math.PI / 2;
     roll.position.set(0, 1.44, 0.31);
-    roll.parent = playerRoot;
+    roll.parent = backpackGroup;
     roll.isPickable = false;
     const pocket = MeshBuilder.CreateBox("world3d-backpack-pocket", { width: 0.24, height: 0.2, depth: 0.06 }, scene);
     pocket.material = flapMat;
     pocket.position.set(0, 0.94, 0.43);
-    pocket.parent = playerRoot;
+    pocket.parent = backpackGroup;
     pocket.isPickable = false;
-  }
+  };
+  const buildPlayerFigure = (nextAvatar: AvatarDescriptor) => {
+    const params = playerFigureParams(normalizeAvatar(nextAvatar), currentPlayerName);
+    playerFigure?.dispose(false, true);
+    playerFigure = createPerson(scene, playerRoot, params, 0, 0);
+    applyAvatarAppearance(scene, playerFigure, params);
+    playerAnimate = animateOf(playerFigure);
+    playerHeight = params.height;
+    syncFallbackBackpack(isFallbackFigure(playerFigure));
+  };
+  buildPlayerFigure(avatar);
   createBlobShadow(scene, playerRoot, 0.8);
   let playerPlate: Nameplate | null = null;
   const setPlayerName = (name: string) => {
+    currentPlayerName = name;
     playerPlate?.dispose();
     playerPlate = createNameplate(scene, name || "我", { accent: "#F2A65A", width: 1.35 });
-    playerPlate.mesh.position.y = 2.14;
+    playerPlate.mesh.position.y = playerHeight + 0.42;
     playerPlate.mesh.parent = playerRoot;
   };
   setPlayerName(playerName);
@@ -945,6 +1094,11 @@ function buildWorld(
     syncPoints,
     syncPeople,
     setPlayerName,
+    setPlayerAvatar(nextAvatar) {
+      buildPlayerFigure(nextAvatar);
+      if (playerPlate) playerPlate.mesh.position.y = playerHeight + 0.42;
+      refreshLightMeshes();
+    },
     get desiredYaw() {
       return state.desiredYaw;
     },
@@ -980,13 +1134,14 @@ function buildWorld(
 /* ------------------------------------------------------------------ 组件 */
 
 export default function World3DGame(props: World3DGameProps) {
-  const { venueKey, cityLabel, objective, dayLabel, points, people, playerName, paused, transitionText, onOpenMenu } = props;
+  const { venueKey, cityLabel, objective, dayLabel, points, people, playerName, avatar, paused, transitionText, onOpenMenu } = props;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<Engine | null>(null);
   const resizeRef = useRef<BabylonCanvasResizeCoordinator | null>(null);
   const runtimeRef = useRef<WorldRuntime | null>(null);
   const propsRef = useRef(props);
   const nearIdRef = useRef<string | null>(null);
+  const avatarKeyRef = useRef<string | null>(null);
   const keysRef = useRef(new Set<string>());
   const joyRef = useRef({ ix: 0, iz: 0 });
   const joyPointerRef = useRef<number | null>(null);
@@ -1034,7 +1189,8 @@ export default function World3DGame(props: World3DGameProps) {
     let runtime: WorldRuntime;
     try {
       const scene = new Scene(engine);
-      runtime = buildWorld(scene, venueKey, propsRef.current.playerName, handleNearChange);
+      runtime = buildWorld(scene, venueKey, propsRef.current.playerName, normalizeAvatar(propsRef.current.avatar), handleNearChange);
+      avatarKeyRef.current = JSON.stringify(normalizeAvatar(propsRef.current.avatar));
     } catch (error) {
       console.error("[World3DGame] 场景构建失败", error);
       setEngineError("这座城市的 3D 场景加载失败，请返回后重试。");
@@ -1093,6 +1249,14 @@ export default function World3DGame(props: World3DGameProps) {
   useEffect(() => {
     runtimeRef.current?.setPlayerName(playerName);
   }, [playerName]);
+  /* 外观变化（新建/读档）只重建玩家人物，不重建场景、不丢位置 */
+  const avatarKey = JSON.stringify(normalizeAvatar(avatar));
+  useEffect(() => {
+    if (!runtimeRef.current || avatarKeyRef.current === avatarKey) return;
+    avatarKeyRef.current = avatarKey;
+    runtimeRef.current.setPlayerAvatar(normalizeAvatar(avatar));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [avatarKey]);
 
   /* 暂停时清空输入，避免对话结束后人物自己跑 */
   useEffect(() => {

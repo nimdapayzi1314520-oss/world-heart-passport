@@ -353,3 +353,70 @@ button.primary { background: var(--gold); color: #171a10; border-color: var(--go
   .v4-dialog-choices { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
   .v4-world-toast { top: calc(52px + env(safe-area-inset-top)); }
 }
+
+/* ---------------- 旅行者创建（对齐原版 TravelerStudio 标签/色板） ---------------- */
+.v4-traveler-create { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 20px; align-items: start; }
+.v4-traveler-preview {
+  position: sticky; top: 0; text-align: center; padding: 18px 10px 12px; box-sizing: border-box;
+  background: radial-gradient(220px 180px at 50% 0%, rgba(200,164,107,.18), transparent 65%),
+    linear-gradient(170deg, #12263c, #0d1b2a 60%, #081420);
+  border: 1px solid rgba(200,164,107,.5); border-radius: 2px;
+  box-shadow: inset 0 0 0 6px rgba(200,164,107,.05);
+}
+.v4-traveler-preview p { margin: 10px 0 0; font-size: 11px; line-height: 1.7; color: #b8ab93; overflow-wrap: anywhere; }
+.v4-tp-figure { position: relative; width: 150px; height: 224px; margin: 0 auto; }
+.v4-tp-figure.gender-female { transform: scale(.96); transform-origin: bottom center; }
+.v4-tp-figure > div { position: absolute; left: 50%; transform: translateX(-50%); }
+.v4-tp-head { top: 16px; width: 54px; height: 62px; background: var(--tp-skin); border-radius: 46% 46% 48% 48% / 42% 42% 58% 58%; z-index: 3; }
+.v4-tp-figure.face-b .v4-tp-head { width: 63px; border-radius: 42% 42% 44% 44% / 40% 40% 52% 52%; }
+.v4-tp-head .eye { position: absolute; top: 32px; width: 5px; height: 7px; border-radius: 50%; background: #1c1f24; }
+.v4-tp-head .eye.left { left: 15px; } .v4-tp-head .eye.right { right: 15px; }
+.v4-tp-figure.face-b .eye.left { left: 18px; } .v4-tp-figure.face-b .eye.right { right: 18px; }
+.v4-tp-neck { top: 72px; width: 16px; height: 18px; background: var(--tp-skin); z-index: 2; }
+.v4-tp-hair { top: 8px; width: 60px; height: 34px; background: var(--tp-hair); border-radius: 50% 50% 42% 42% / 72% 72% 30% 30%; z-index: 4; }
+.v4-tp-figure.face-b .v4-tp-hair { width: 68px; }
+.v4-tp-hair-back { display: none; background: var(--tp-hair); z-index: 1; }
+/* 发型形状差异：短发 / 侧分（偏分刘海）/ 短波波（齐颊）/ 束发（发髻） */
+.v4-tp-figure.hair-side_part .v4-tp-hair { width: 66px; height: 38px; margin-left: 5px; border-radius: 58% 42% 46% 30% / 78% 66% 26% 34%; transform: translateX(-50%) rotate(-4deg); }
+.v4-tp-figure.hair-soft_bob .v4-tp-hair { width: 70px; height: 42px; }
+.v4-tp-figure.hair-soft_bob .v4-tp-hair-back { display: block; top: 14px; width: 74px; height: 84px; border-radius: 46% 46% 40% 40% / 34% 34% 22% 22%; }
+.v4-tp-figure.hair-tied_back .v4-tp-hair { height: 30px; }
+.v4-tp-figure.hair-tied_back .v4-tp-hair-back { display: block; top: 0; margin-left: 26px; width: 24px; height: 24px; border-radius: 50%; z-index: 2; }
+.v4-tp-torso { top: 86px; width: 84px; height: 76px; background: var(--tp-outfit); border-radius: 16px 16px 8px 8px; z-index: 2;
+  box-shadow: inset 0 -14px 0 rgba(0,0,0,.16), inset 12px 0 0 rgba(255,255,255,.08); }
+.v4-tp-figure.gender-female .v4-tp-torso { width: 74px; clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); border-radius: 0; }
+.v4-tp-arm { top: 90px; width: 17px; height: 72px; background: var(--tp-outfit); border-radius: 9px; z-index: 1;
+  box-shadow: inset 0 -16px 0 var(--tp-skin); }
+.v4-tp-arm.left { margin-left: -52px; transform: translateX(-50%) rotate(7deg); }
+.v4-tp-arm.right { margin-left: 52px; transform: translateX(-50%) rotate(-7deg); }
+.v4-tp-figure.gender-female .v4-tp-arm.left { margin-left: -46px; }
+.v4-tp-figure.gender-female .v4-tp-arm.right { margin-left: 46px; }
+.v4-tp-legs { top: 158px; display: flex; gap: 10px; z-index: 1; }
+.v4-tp-legs i { width: 24px; height: 52px; background: var(--tp-trousers); border-radius: 5px 5px 3px 3px; }
+.v4-tp-shoes { top: 206px; display: flex; gap: 6px; z-index: 2; }
+.v4-tp-shoes i { width: 32px; height: 13px; background: var(--tp-shoes); border-radius: 7px 10px 4px 4px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.22); }
+.v4-traveler-controls { min-width: 0; }
+.v4-traveler-controls .v4-field { margin-top: 0; }
+.v4-avatar-group { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
+.v4-avatar-group legend { font-size: 12px; color: var(--muted); margin-bottom: 7px; padding: 0; }
+.v4-avatar-group > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.v4-avatar-group button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; min-width: 72px;
+  padding: 10px 14px; font-size: 13.5px; color: #f7f0e5; cursor: pointer;
+  background: rgba(16,35,48,.85); border: 1px solid rgba(200,164,107,.3); border-radius: 1px;
+}
+.v4-avatar-group button i { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 1px solid rgba(247,240,229,.45); }
+.v4-avatar-group button.selected { border-color: #c8a46b; color: #e2c486; box-shadow: 0 0 0 1px rgba(200,164,107,.55); background: rgba(200,164,107,.14); }
+.v4-avatar-group button:focus-visible { outline: 2px solid #e2c486; outline-offset: 2px; }
+@media (max-width: 640px) {
+  .v4-traveler-create { grid-template-columns: minmax(0, 1fr); }
+  .v4-traveler-preview { position: static; }
+  .v4-tp-figure { height: 208px; transform: scale(.94); transform-origin: bottom center; }
+  .v4-tp-figure.gender-female { transform: scale(.9); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .v4-traveler-create { grid-template-columns: 168px minmax(0, 1fr); gap: 16px; }
+  .v4-tp-figure { transform: scale(.82); transform-origin: top center; margin-bottom: -38px; }
+  .v4-tp-figure.gender-female { transform: scale(.79); }
+  .v4-avatar-group { margin-bottom: 10px; }
+}

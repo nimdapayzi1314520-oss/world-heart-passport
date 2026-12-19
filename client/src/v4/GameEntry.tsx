@@ -55,12 +55,33 @@ import {
 } from "./PlayerSettings";
 import { SOUND_SOURCE_NOTE, ambienceForCity, soundEngine } from "./Sound";
 import {
+  AVATAR_OPTIONS, avatarHairOptions, defaultAvatar, normalizeAvatar, type AvatarDescriptor,
+} from "../game/AvatarDescriptor";
+import {
   buildCodex, buildEndingCollectionView, buildMemoryAlbum, buildPassportBook,
   exportSaveBundle, importSaveBundle, loadEndingCollection, recordEnding,
   type EndingRecord,
 } from "./Collection";
 
 const DEV_LINKS = typeof window !== "undefined" && showDevLinks(window.location.search);
+
+/* 旅行者创建：字段/中文标签/色板与原版 TravelerStudio 完全一致，
+   数据合同复用 AvatarDescriptor，不另 invent 字段。 */
+type AvatarChoiceKey = "gender" | "faceId" | "skinTone" | "hairId" | "hairColor" | "outfitId" | "shoeId";
+const AVATAR_LABELS: Record<string, string> = {
+  male: "男性", female: "女性", male_face_a: "脸型 A", male_face_b: "脸型 B", female_face_a: "脸型 A", female_face_b: "脸型 B",
+  light: "浅色", medium: "中等", deep: "深色", short_clean: "短发", side_part: "侧分", soft_bob: "短波波", tied_back: "束发",
+  black: "黑色", brown: "棕色", dark_ash: "灰棕", blonde: "金色", travel_denim: "旅行牛仔", smart_casual: "都会休闲",
+  street_layer: "街头叠穿", travel_boot: "深棕", smart_loafer: "墨黑", street_sneaker: "米白",
+};
+const AVATAR_SWATCHES: Record<string, string> = {
+  light: "#e7b89c", medium: "#ae745b", deep: "#774537", black: "#171923", brown: "#653e2c",
+  dark_ash: "#514d53", blonde: "#d9b378", travel_denim: "#305782", smart_casual: "#894830", street_layer: "#297268",
+  travel_boot: "#654032", smart_loafer: "#171b20", street_sneaker: "#ede8db",
+};
+const AVATAR_TROUSERS: Record<AvatarDescriptor["outfitId"], string> = {
+  travel_denim: "#24344d", smart_casual: "#2e2a26", street_layer: "#22333a",
+};
 
 /** 剧情补写对白分段呈现（new-design）：旁白整段、角色对白带说话人，手机可读。
  *  按文字速度逐句呈现，点击可立即显示全部。 */
@@ -125,6 +146,7 @@ export default function GameEntry() {
   const [effects, setEffects] = useState<readonly string[]>([]);
   const [dateSession, setDateSession] = useState<DateSession | null>(null);
   const [profileName, setProfileName] = useState("");
+  const [profileAvatar, setProfileAvatar] = useState<AvatarDescriptor>(() => defaultAvatar());
   const [rollbackInfo, setRollbackInfo] = useState("");
   const [soundSettings, setSoundSettings] = useState<SoundSettings>(() => loadSoundSettings(STORAGE));
   const [textSpeed, setTextSpeed] = useState<TextSpeed>(() => loadTextSpeed(STORAGE));
@@ -209,15 +231,27 @@ export default function GameEntry() {
   const recent = useMemo(() => selectRecentSlot(slots), [slots]);
 
   const [vehicle, setVehicle] = useState<DepartureVehicle>("air");
-  const startNewGame = useCallback(() => { setProfileName(""); setScreen("departure"); }, []);
+  const startNewGame = useCallback(() => { setProfileName(""); setProfileAvatar(defaultAvatar()); setScreen("departure"); }, []);
+  /** 与原版 TravelerStudio.studioChoice 相同的联动：换性别保留脸型 A/B、发型回到该性别第一款。 */
+  const chooseAvatar = useCallback((key: AvatarChoiceKey, value: string) => {
+    setProfileAvatar((prev) => {
+      const next: AvatarDescriptor = { ...prev, [key]: value };
+      if (key === "gender" && value !== prev.gender) {
+        const variant = prev.faceId.endsWith("_b") ? "b" : "a";
+        next.faceId = `${value}_face_${variant}`;
+        next.hairId = avatarHairOptions(value === "female" ? "female" : "male")[0];
+      }
+      return normalizeAvatar(next);
+    });
+  }, []);
   const createProfile = useCallback(() => {
     const name = profileName.trim() || "旅人";
-    const fresh = initialGameData(name);
+    const fresh = initialGameData(name, profileAvatar);
     autosaveSkipRef.current = fresh;
     setData(fresh);
     setEffects([]); setPanel("story"); setDialog(null); setOverlayPanel(null); setScreen("arrival_cg");
     notify(`✓ 玩家档案「${name}」已创建`);
-  }, [profileName, notify]);
+  }, [profileName, profileAvatar, notify]);
 
   const loadSlot = useCallback((slot: SaveSlot) => {
     autosaveSkipRef.current = slot.data;
@@ -801,13 +835,70 @@ export default function GameEntry() {
 
   // ============================ 创建玩家档案 ============================
   if (screen === "profile") {
+    const avatarGroups: readonly { key: AvatarChoiceKey; caption: string; options: readonly string[] }[] = [
+      { key: "gender", caption: "性别", options: ["male", "female"] },
+      { key: "faceId", caption: "脸型", options: profileAvatar.gender === "female" ? AVATAR_OPTIONS.femaleFaces : AVATAR_OPTIONS.maleFaces },
+      { key: "skinTone", caption: "肤色", options: AVATAR_OPTIONS.skinTones },
+      { key: "hairId", caption: "发型", options: avatarHairOptions(profileAvatar.gender) },
+      { key: "hairColor", caption: "发色", options: AVATAR_OPTIONS.hairColors },
+      { key: "outfitId", caption: "服装", options: AVATAR_OPTIONS.outfits },
+      { key: "shoeId", caption: "鞋色", options: AVATAR_OPTIONS.shoes },
+    ];
+    const avatarSummary = avatarGroups.map((g) => AVATAR_LABELS[profileAvatar[g.key]]).join(" · ");
     return (
       <ScreenShell title="创建旅行者" subtitle="TRAVELER REGISTRY · 确认后抵达纽约 Day 1" onBack={() => setScreen("title")}>
-        <label className="v4-field">
-          <span>玩家显示名称</span>
-          <input value={profileName} maxLength={16} placeholder="例如：旅人" onChange={(e) => setProfileName(e.target.value)} />
-        </label>
-        <p className="v4-note">名称会写入存档并在剧情、护照与存档摘要中显示；留空则使用「旅人」。创建档案会重置当前内存中的旅程并以新的自动存档开始，手动存档槽不会被删除。</p>
+        <div className="v4-traveler-create">
+          <div className="v4-traveler-preview" role="img" aria-label={`旅行者预览：${avatarSummary}`}>
+            <div
+              className={`v4-tp-figure gender-${profileAvatar.gender} hair-${profileAvatar.hairId} ${profileAvatar.faceId.endsWith("_b") ? "face-b" : "face-a"}`}
+              style={{
+                "--tp-skin": AVATAR_SWATCHES[profileAvatar.skinTone],
+                "--tp-hair": AVATAR_SWATCHES[profileAvatar.hairColor],
+                "--tp-outfit": AVATAR_SWATCHES[profileAvatar.outfitId],
+                "--tp-trousers": AVATAR_TROUSERS[profileAvatar.outfitId],
+                "--tp-shoes": AVATAR_SWATCHES[profileAvatar.shoeId],
+              } as React.CSSProperties}
+              aria-hidden="true"
+            >
+              <div className="v4-tp-hair-back" />
+              <div className="v4-tp-legs"><i /><i /></div>
+              <div className="v4-tp-shoes"><i /><i /></div>
+              <div className="v4-tp-arm left" /><div className="v4-tp-arm right" />
+              <div className="v4-tp-torso" />
+              <div className="v4-tp-neck" />
+              <div className="v4-tp-head"><i className="eye left" /><i className="eye right" /></div>
+              <div className="v4-tp-hair" />
+            </div>
+            <p>{avatarSummary}</p>
+          </div>
+          <div className="v4-traveler-controls">
+            <label className="v4-field">
+              <span>旅行者姓名</span>
+              <input value={profileName} maxLength={16} placeholder="例如：旅人" aria-label="旅行者姓名"
+                onChange={(e) => setProfileName(e.target.value)} />
+            </label>
+            {avatarGroups.map((group) => (
+              <fieldset key={group.key} className="v4-avatar-group">
+                <legend>{group.caption}</legend>
+                <div>
+                  {group.options.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={profileAvatar[group.key] === value ? "selected" : ""}
+                      aria-pressed={profileAvatar[group.key] === value}
+                      onClick={() => chooseAvatar(group.key, value)}
+                    >
+                      {AVATAR_SWATCHES[value] && <i style={{ background: AVATAR_SWATCHES[value] }} aria-hidden="true" />}
+                      {AVATAR_LABELS[value] ?? value}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+          </div>
+        </div>
+        <p className="v4-note">名称与外观会写入存档，外观会带入纽约 Day 1 的 3D 世界；名称留空则使用「旅人」。创建档案会重置当前内存中的旅程并以新的自动存档开始，手动存档槽不会被删除。</p>
         <div className="v4-actions"><button className="primary" onClick={createProfile}>确认旅行者 · 出发去纽约</button></div>
       </ScreenShell>
     );
@@ -1309,6 +1400,7 @@ export default function GameEntry() {
           points={worldModel.points}
           people={worldModel.people}
           playerName={data.playerName}
+          avatar={data.avatar}
           paused={!!dialog || !!overlayPanel || !!dateSession || !!transitionText}
           transitionText={transitionText}
           onInteract={handleWorldInteract}
