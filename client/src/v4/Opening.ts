@@ -5,13 +5,11 @@
  *   开始页（护照）→ 打开护照 → 出发页（邮轮/高铁/飞机）→ 管家 CG
  *   → 创建旅行者 → 纽约 Day 1 抵达 CG → 纽约 Day 1（3D 世界）
  *
- * 资产实情（如实标注，不编造）：两段锁定 CG 本体
- * （butler_intro_final.mp4 / new_york_day1_arrival_final.mp4）与管家图标、
- * 纽约港全景 PNG 在本机只有清单与哈希登记，媒体本体缺失
- * （LOCKED_CINEMATICS_MANIFEST.json 有记录，文件不在仓库/本机资料中）。
- * 因此 CG 阶段用同一视觉语言（深海军蓝 #0D1B2A / 护照金 #C8A46B /
- * 酒红 #6B1D2A、衬线标题、字距 kicker、护照徽记）做电影化分镜序列
- * 占位，媒体本体到位后按同一阶段合同替换为视频播放即可。
+ * 资产实情（如实标注，不编造）：两段锁定 CG 本体与管家图标、纽约港
+ * 全景、出发封面经 Codex 2026-12-19 全仓核实均不存在（只有登记清单）。
+ * gg 拍板由 Muse 按同一视觉语言（深海军蓝 #0D1B2A / 护照金 #C8A46B /
+ * 酒红 #6B1D2A）重做：两段真视频 CG + 管家图标/纽约港全景/出发封面，
+ * 资产在 assets-cg/，标注为 Muse 重制版，不冒充原版原件。
  * 品牌徽记为仓库内真实资产（assets/brand/world-heart-passport-emblem.svg）。
  */
 
@@ -20,9 +18,9 @@ export const FRAMEWORK_MARKER = "dayone-framework";
 export type OpeningStage =
   | "title"        // 开始页：护照封面
   | "departure"    // 出发页：邮轮 / 高铁 / 飞机
-  | "butler_cg"    // 管家 CG（分镜序列占位，媒体本体缺失）
+  | "butler_cg"    // 管家 CG（Muse 重制真视频）
   | "creator"      // 创建旅行者（沿用现有档案创建）
-  | "arrival_cg"   // 纽约抵达 CG（分镜序列占位，媒体本体缺失）
+  | "arrival_cg"   // 纽约抵达 CG（Muse 重制真视频）
   | "world";       // 进入 3D 世界（纽约 Day 1）
 
 export const OPENING_ORDER: readonly OpeningStage[] = [

@@ -2,6 +2,12 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import "./v4.css";
 import "./framework.css";
 import { ARRIVAL_CG_PANELS, BUTLER_CG_PANELS, DEPARTURE_VEHICLES, FRAMEWORK_MARKER, type CinematicPanel, type DepartureVehicle } from "./Opening";
+import butlerCgVideo from "./assets-cg/butler-cg-remake.mp4";
+import arrivalCgVideo from "./assets-cg/arrival-cg-remake.mp4";
+import butlerPoster from "./assets-cg/butler-remake.jpg";
+import butlerIcon from "./assets-cg/butler-icon-remake.jpg";
+import harborPanorama from "./assets-cg/harbor-remake.jpg";
+import departureCover from "./assets-cg/departure-remake.jpg";
 import {
   AUTOSAVE_KEY, BOOT_STEP_LABELS, SHOW_SOURCE_KEY, runBootChecks,
   type BootReport, type BootSettings,
@@ -703,7 +709,8 @@ export default function GameEntry() {
     return (
       <div className="fw-opening" data-framework={FRAMEWORK_MARKER}>
         <RotateHint />
-        <div className="fw-atmosphere" />
+        <img className="fw-bg-art" src={harborPanorama} alt="" aria-hidden="true" />
+        <div className="fw-atmosphere fw-atmosphere-over-art" />
         <div className="fw-center">
           <section className="fw-passport">
             <img src="/assets/brand/world-heart-passport-emblem.svg" alt="世界心动护照徽记" />
@@ -729,7 +736,8 @@ export default function GameEntry() {
     return (
       <div className="fw-opening" data-framework={FRAMEWORK_MARKER}>
         <RotateHint />
-        <div className="fw-atmosphere" />
+        <img className="fw-bg-art" src={departureCover} alt="" aria-hidden="true" />
+        <div className="fw-atmosphere fw-atmosphere-over-art" />
         <div className="fw-center">
           <section className="fw-departure">
             <p className="fw-kicker">WORLD HEART PASSPORT · FIRST DEPARTURE</p>
@@ -751,11 +759,11 @@ export default function GameEntry() {
   }
 
   if (screen === "butler_cg") {
-    return <CinematicSequence panels={BUTLER_CG_PANELS} onDone={() => setScreen("profile")} />;
+    return <CinematicVideo src={butlerCgVideo} poster={butlerPoster} icon={butlerIcon} panels={BUTLER_CG_PANELS} onDone={() => setScreen("profile")} />;
   }
 
   if (screen === "arrival_cg") {
-    return <CinematicSequence panels={ARRIVAL_CG_PANELS} onDone={() => { setScreen("game"); notify("✓ 已抵达纽约 3D 世界 · Day 1"); }} />;
+    return <CinematicVideo src={arrivalCgVideo} poster={harborPanorama} panels={ARRIVAL_CG_PANELS} onDone={() => { setScreen("game"); notify("✓ 已抵达纽约 3D 世界 · Day 1"); }} />;
   }
 
   // ============================ 主菜单 ============================
@@ -1370,15 +1378,66 @@ export default function GameEntry() {
   );
 }
 
-/** CG 分镜序列（Day One 锁定开场阶段合同；CG 媒体本体本机缺失，
- *  以同一视觉语言分镜占位，媒体到位后替换为视频播放，阶段顺序不变）。 */
-function CinematicSequence({ panels, onDone }: { panels: readonly CinematicPanel[]; onDone: () => void }) {
+/** CG 真视频播放（Muse 重制版，非原版原件：原版两段 CG 本体经 Codex
+ *  2026-12-19 核实不存在，gg 拍板由 Muse 按 Day One 视觉重做）。
+ *  静音自动播放兼容 iOS；字幕沿用分镜文案按进度叠加；可跳过；
+ *  视频加载/播放失败时兜底回分镜序列，不卡开场流程。 */
+function CinematicVideo({ src, poster, icon, panels, onDone }: {
+  src: string; poster: string; icon?: string;
+  panels: readonly CinematicPanel[]; onDone: () => void;
+}) {
+  const [failed, setFailed] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const [progress, setProgress] = useState(0);
+  if (failed) return <CinematicSequence panels={panels} poster={poster} onDone={onDone} />;
+  const index = Math.min(panels.length - 1, Math.floor(progress * panels.length));
+  const panel = panels[index];
+  return (
+    <div className="fw-opening" data-framework={FRAMEWORK_MARKER}>
+      <video
+        className="fw-cg-video"
+        src={src}
+        poster={poster}
+        autoPlay
+        muted
+        playsInline
+        preload="auto"
+        onTimeUpdate={(e) => {
+          const v = e.currentTarget;
+          if (v.duration > 0) setProgress(Math.min(1, v.currentTime / v.duration));
+        }}
+        onEnded={() => { setEnded(true); setProgress(1); }}
+        onError={() => setFailed(true)}
+      />
+      <div className="fw-cg-vignette" />
+      <div className="fw-cg">
+        <div className="fw-cg-body">
+          {icon && <img className="fw-cg-icon" src={icon} alt="管家" />}
+          <p className="fw-kicker">{panel.kicker}</p>
+          <h1>{panel.title}</h1>
+          <div className="fw-cg-lines">{panel.lines.map((l, i) => <p key={i}>{l}</p>)}</div>
+        </div>
+        <div className="fw-cg-bar">
+          <div className="fw-cg-dots">{panels.map((_, i) => <i key={i} className={i <= index ? "on" : ""} />)}</div>
+          {ended
+            ? <button className="fw-btn primary" onClick={onDone}>继续</button>
+            : <button className="fw-cg-skip" onClick={onDone}>跳过</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** CG 分镜序列（视频兜底；阶段顺序不变）。 */
+function CinematicSequence({ panels, poster, onDone }: { panels: readonly CinematicPanel[]; poster?: string; onDone: () => void }) {
   const [index, setIndex] = useState(0);
   const panel = panels[index];
   const last = index >= panels.length - 1;
   return (
     <div className="fw-opening" data-framework={FRAMEWORK_MARKER}>
-      <div className={`fw-cg-scene ${panel.scene}`} />
+      {poster
+        ? <img className="fw-bg-art" src={poster} alt="" aria-hidden="true" />
+        : <div className={`fw-cg-scene ${panel.scene}`} />}
       <div className="fw-cg-vignette" />
       <div className="fw-cg">
         <div className="fw-cg-body">

@@ -153,3 +153,9 @@ button.primary { background: linear-gradient(180deg, #d8b875, #c8a46b); color: #
 .v4-dialog-head small, .v4-overlay-head small { color: #d5b16d; letter-spacing: .17em; font-weight: 700; }
 .v4-choices button, .v4-dialog-choices button { background: linear-gradient(135deg, rgba(30,47,59,.92), rgba(8,18,27,.94)); border-color: rgba(200,164,107,.24); }
 .v4-choices button:hover:not(:disabled), .v4-dialog-choices button:hover:not(:disabled) { border-color: #d8b875; }
+
+/* CG 重制版（Muse 重做，非原版原件）：真视频 + 开场图 */
+.fw-bg-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fw-atmosphere-over-art { background: radial-gradient(1000px 560px at 50% 0%, rgba(107,29,42,.35) 0%, transparent 60%), linear-gradient(180deg, rgba(7,16,25,.55) 0%, rgba(7,16,25,.35) 45%, rgba(4,9,15,.82) 100%); }
+.fw-cg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #071019; }
+.fw-cg-icon { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(200,164,107,.8); box-shadow: 0 0 0 3px rgba(13,27,42,.65); margin-bottom: 10px; }
