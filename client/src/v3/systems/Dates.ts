@@ -1,7 +1,7 @@
 import { CITIES, DATE_SPOTS, TIMES_OF_DAY } from "../codex/WorldAtlas";
 import { getLead } from "../codex/NineLeads";
 import { getLore } from "../codex/CharacterLore";
-import type { UnlockState } from "./ChapterUnlock";
+import { hasMetLead, type UnlockState } from "./ChapterUnlock";
 import { syncUnlock, type FreeRoamState } from "./FreeRoam";
 import { adjustRelation, type RelationshipState } from "./Relationship";
 
@@ -17,7 +17,24 @@ export interface DateSession {
 type DateWorld = { free: FreeRoamState; unlock: UnlockState; rel: RelationshipState };
 export type DateChoice = "invite" | "leave" | "share" | "listen";
 export type DateResult = DateWorld & { ok: boolean; session: DateSession | null; message: string };
-const token = (day: number, id: string) => `date_day${day}_${id}`;
+/**
+ * 正式约会与约会副本共用同一同日 token：同一天同一人只能约一次，
+ * 不能正式约会 + 副本各刷一次。旧存档的 date_dungeon_day* 一并认账。
+ */
+export const dateDayToken = (day: number, id: string) => `date_day${day}_${id}`;
+export function hasDatedToday(completedSides: readonly string[], day: number, id: string): boolean {
+  return completedSides.includes(dateDayToken(day, id))
+    || completedSides.includes(`date_dungeon_day${day}_${id}`);
+}
+const token = dateDayToken;
+
+/**
+ * lore 约会文本发生的地点。Noah 的文本写在海堤雨棚（第二地点），
+ * 其余角色在第一地点；UI 选地点与 dateView 判定共用此函数，避免对不齐。
+ */
+export function dateSpotFor(leadId: string): string | undefined {
+  return DATE_SPOTS[leadId]?.[leadId === "noah" ? 1 : 0];
+}
 
 // The venues and character backgrounds are existing canon. The invitation and dialogue are new.
 export function dateView(s: DateSession) {
@@ -26,7 +43,7 @@ export function dateView(s: DateSession) {
     title: `${lead?.localizedName ?? s.leadId} · ${s.spot}`,
     text: s.step === "invite"
       ? "问他愿不愿意单独待一会儿。今天不合适，也可以改天。"
-      : (s.spot === DATE_SPOTS[s.leadId]?.[s.leadId === "noah" ? 1 : 0]
+      : (s.spot === dateSpotFor(s.leadId)
         ? getLore(s.leadId)?.dateScenario
         : `你们在${s.spot}停下来。聊到彼此接下来想做的事时，他没有急着替你回答。`),
     choices: (s.step === "invite"
@@ -35,12 +52,19 @@ export function dateView(s: DateSession) {
   };
 }
 
+/** 新加坡汇合段（Day20–23 锁线前）九人都在同一座城市，可在汇合地点约会。 */
+export const CONVERGENCE_DATE_SPOT = "新加坡 · 海边夜间栈道";
+export function inConvergence(w: { free: FreeRoamState; unlock: UnlockState }): boolean {
+  return w.free.cityId === "singapore_city" && w.unlock.currentDay >= 20 && w.unlock.currentDay <= 23;
+}
+
 function unavailable(w: DateWorld, leadId: string, spot: string): string | null {
-  if (!getLead(leadId) || !DATE_SPOTS[leadId]?.includes(spot)) return "没有这场约会";
+  const convergence = inConvergence(w);
+  if (!getLead(leadId) || !(DATE_SPOTS[leadId]?.includes(spot) || (convergence && spot === CONVERGENCE_DATE_SPOT))) return "没有这场约会";
   if (w.rel.endingLocked || w.rel.flags.includes("single_route") || (w.rel.lockedLeadId && w.rel.lockedLeadId !== leadId)) return "当前路线不接受这场约会";
-  if (!CITIES.some(c => c.id === w.free.cityId && c.characterIds.includes(leadId))) return "先前往对方所在的城市";
-  if (!w.unlock.completedMain.some(id => /^nine_day\d+_/.test(id) && id.endsWith(`_${leadId}_m`))) return "先完成与他的初遇剧情";
-  if (w.unlock.completedSides.includes(token(w.unlock.currentDay, leadId))) return "今天已经和他约过会了";
+  if (!convergence && !CITIES.some(c => c.id === w.free.cityId && c.characterIds.includes(leadId))) return "先前往对方所在的城市";
+  if (!hasMetLead(w.unlock, leadId)) return "先完成与他的初遇剧情";
+  if (hasDatedToday(w.unlock.completedSides, w.unlock.currentDay, leadId)) return "今天已经和他约过会了";
   if (w.free.energy < 2) return "至少需要 2 点精力";
   if (w.free.timeOfDay === "night") return "时间太晚，明天再约吧";
   return null;

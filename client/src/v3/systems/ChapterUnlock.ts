@@ -6,7 +6,7 @@
  * 关键剧情与必要伏笔必须保留（requiredForeshadowing），避免自由探索破坏故事连贯性。
  */
 
-import { DAY_COUNT, LOCK_DAY, TIMELINE_PAIRS } from "../codex/WorldAtlas";
+import { DAY_COUNT, EARLY_END_DAY, FINAL_DAY, LOCK_DAY, SPECIAL_SCENES, TIMELINE_PAIRS } from "../codex/WorldAtlas";
 
 export type UnlockKind =
   | "main_quest"
@@ -47,8 +47,8 @@ export interface UnlockState {
   soloChallenges: readonly string[];
 }
 
-/** The lock decision is recorded after entering Day 21, never as its own entry gate. */
-export const LOCK_EVENT_ID = "nine_day21_lock";
+/** The lock decision is recorded after entering the lock day, never as its own entry gate. */
+export const LOCK_EVENT_ID = `nine_day${LOCK_DAY}_lock`;
 
 export interface ConditionResult {
   condition: UnlockCondition;
@@ -81,17 +81,26 @@ export function initialUnlockState(): UnlockState {
   };
 }
 
-/** 历史主线事件 id 规则：nine_day{day}_{leadId}_{type.toLowerCase()} */
+/**
+ * 主线事件 id 规则：nine_day{day}_{leadId}_{type.toLowerCase()}；
+ * Day3 T / Day20 R 两场 new-design 用覆盖表 id（nine_day3_davis_departure /
+ * nine_day20_davis_reunion）。
+ */
 export function mainEventId(day: number, leadId: string, type: string): string {
-  return `nine_day${day}_${leadId}_${type.toLowerCase()}`;
+  return SPECIAL_SCENES[`${day}:${leadId}:${type}`]?.id ?? `nine_day${day}_${leadId}_${type.toLowerCase()}`;
+}
+
+/** 是否已完成与该角色的初遇（M）主线。支线/偶遇/约会都以此为登场门槛。 */
+export function hasMetLead(unlock: UnlockState, leadId: string): boolean {
+  return unlock.completedMain.some((id) => /^nine_day\d+_/.test(id) && id.endsWith(`_${leadId}_m`));
 }
 
 /**
- * 生成 30 天章节定义。
- * - Day1-20：主线条件来自历史 TIMELINE_PAIRS，并附加替代解锁路径（支线/印章/探索/隐藏事件/独行挑战）。
- * - Day21：锁线日，要求所有主线核心事件已完成（历史规则），并保留必要伏笔。
- * - Day22-29：路线日，条件随章节变化，允许好感度或支线推进。
- * - Day30：最终章，要求锁线后的伏笔。
+ * 生成 32 天章节定义。
+ * - Day1-22：主线条件来自 TIMELINE_PAIRS，并附加替代解锁路径（支线/印章/探索/隐藏事件/独行挑战）。
+ * - Day23：锁线日，入场只要求印章门槛，锁线选择本身不作入场条件。
+ * - Day24-31：路线日，条件随章节变化，允许好感度或支线推进。
+ * - Day32：最终章，要求锁线后的伏笔。
  */
 export function buildChapters(): readonly ChapterDefinition[] {
   const chapters: ChapterDefinition[] = [];
@@ -102,7 +111,7 @@ export function buildChapters(): readonly ChapterDefinition[] {
       label: `完成今日主线 · ${leadId} ${type}`,
     }));
 
-    if (day <= 20) {
+    if (day <= EARLY_END_DAY) {
       const alternatives: UnlockCondition[] = [
         { kind: "side_quest", target: `side_day${day}`, label: `完成 Day ${day} 指定支线` },
         { kind: "stamps", threshold: Math.max(1, Math.ceil(day / 3)), label: `收集 ${Math.max(1, Math.ceil(day / 3))} 枚护照印章` },
@@ -121,9 +130,9 @@ export function buildChapters(): readonly ChapterDefinition[] {
     } else if (day === LOCK_DAY) {
       chapters.push({
         day,
-        title: "Day 21 · 锁线抉择",
-        // 锁线选择发生在 Day 21 场景内，因此不能把它本身作为入场条件；
-        // 否则 Day 21 会形成“先进入才能选择、先选择才能进入”的循环。
+        title: `Day ${LOCK_DAY} · 锁线抉择`,
+        // 锁线选择发生在锁线日场景内，因此不能把它本身作为入场条件；
+        // 否则会形成“先进入才能选择、先选择才能进入”的循环。
         requiredForeshadowing: [],
         mode: "all",
         conditions: [
@@ -146,11 +155,11 @@ export function buildChapters(): readonly ChapterDefinition[] {
     } else {
       chapters.push({
         day,
-        title: "Day 30 · 最终章",
+        title: `Day ${FINAL_DAY} · 最终章`,
         requiredForeshadowing: [LOCK_EVENT_ID],
         mode: "any",
         conditions: [
-          { kind: "main_quest", target: "nine_day30_final", label: "完成最终选择" },
+          { kind: "main_quest", target: `nine_day${FINAL_DAY}_final`, label: "完成最终选择" },
           { kind: "solo_challenge", target: "solo_final", label: "完成独行最终挑战" },
         ],
       });
@@ -161,7 +170,7 @@ export function buildChapters(): readonly ChapterDefinition[] {
 
 export const CHAPTERS: readonly ChapterDefinition[] = buildChapters();
 
-/** Record the Day 21 choice without duplicating an existing unlock event. */
+/** Record the lock-day choice without duplicating an existing unlock event. */
 export function recordLockChoice(s: UnlockState): UnlockState {
   return withCompletedMain(s, LOCK_EVENT_ID);
 }
@@ -204,7 +213,7 @@ export function evaluateChapter(day: number, s: UnlockState): ChapterEvaluation 
 
 /** 推进到下一天：只接受顺序推进，且目标章节必须已解锁。 */
 export function advanceChapter(s: UnlockState): { ok: boolean; state: UnlockState; reason: string } {
-  if (s.currentDay >= DAY_COUNT) return { ok: false, state: s, reason: "已到达 Day 30" };
+  if (s.currentDay >= DAY_COUNT) return { ok: false, state: s, reason: `已到达 Day ${DAY_COUNT}` };
   const next = s.currentDay + 1;
   const ev = evaluateChapter(next, s);
   if (!ev.unlocked) return { ok: false, state: s, reason: `Day ${next} 未解锁：${ev.reason}` };

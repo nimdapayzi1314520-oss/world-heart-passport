@@ -1,18 +1,22 @@
 /**
- * Global 9-lead × 30-day world index.
+ * Global 9-lead × 32-day world index (288 lead-day cells).
  *
  * This bridges restored V3 story/world data into the current Babylon production
- * layer. It is an inventory and routing contract, not a claim that 270 3D levels
+ * layer. It is an inventory and routing contract, not a claim that 288 3D levels
  * or fully authored scenes already exist. Only Davis / Day 1 is currently in the
  * playable Babylon slice; all other cells remain locked from scene loading.
+ * Schedule: Singapore convergence Day20-22, lock Day23, route Day24-31 back in
+ * each lead's home city, final Day32 in Singapore.
  */
 import { NINE_LEADS } from "../v3/codex/NineLeads";
 import {
-  CITIES, DAY_COUNT, EXPLORE_DATA, LOCK_DAY, ROUTE_DAYS, TIMELINE_PAIRS,
+  CITIES, DAY_COUNT, EXPLORE_DATA, FINAL_DAY, LOCK_DAY, ROUTE_DAYS,
+  ROUTE_START_DAY, SINGAPORE_START_DAY, SPECIAL_SCENES, TIMELINE_PAIRS,
 } from "../v3/codex/WorldAtlas";
 
 export type WorldStoryCoverage =
   | "RESTORED_CORE_EVENT"
+  | "NEW_DESIGN_SPECIAL_EVENT"
   | "SHARED_LOCK_CHOICE"
   | "RESTORED_ROUTE_BEAT"
   | "RESTORED_FINAL_THEME"
@@ -34,10 +38,10 @@ export interface LeadDayWorldCell {
   id: string;
   leadId: string;
   day: number;
-  /** Home city before the Singapore hub; later days use the shared hub. */
+  /** Home city, except Singapore convergence/lock/final days. */
   cityId: string;
   storyCoverage: WorldStoryCoverage;
-  coreEventTypes: readonly ("M" | "C" | "B" | "D")[];
+  coreEventTypes: readonly ("M" | "C" | "B" | "D" | "T" | "R")[];
   storyText: string | null;
   /** Babylon scene availability is deliberately separate from story coverage. */
   babylonSceneState: BabylonSceneState;
@@ -62,14 +66,14 @@ const routeDays = new Set(ROUTE_DAYS.map((item) => item.day));
 
 function storyFor(leadId: string, day: number): Pick<LeadDayWorldCell, "storyCoverage" | "coreEventTypes" | "storyText"> {
   if (day === LOCK_DAY) {
-    return { storyCoverage: "SHARED_LOCK_CHOICE", coreEventTypes: [], storyText: "Day 21 · 选择一条专属角色路线或继续独行。" };
+    return { storyCoverage: "SHARED_LOCK_CHOICE", coreEventTypes: [], storyText: `Day ${LOCK_DAY} · 选择一条专属角色路线或继续独行。` };
   }
   if (day === DAY_COUNT) {
     return { storyCoverage: "RESTORED_FINAL_THEME", coreEventTypes: ["D"], storyText: finalDayIndex.get(leadId) ?? null };
   }
   if (routeDays.has(day)) {
     const lead = lockDayIndex.get(leadId);
-    const line = lead?.routeLines[day - 22] ?? null;
+    const line = lead?.routeLines[day - ROUTE_START_DAY] ?? null;
     return line
       ? { storyCoverage: "RESTORED_ROUTE_BEAT", coreEventTypes: [], storyText: line }
       : { storyCoverage: "NO_AUTHORED_BEAT", coreEventTypes: [], storyText: null };
@@ -78,10 +82,14 @@ function storyFor(leadId: string, day: number): Pick<LeadDayWorldCell, "storyCov
   const events = (TIMELINE_PAIRS[day] ?? []).filter(([id]) => id === leadId);
   if (!events.length) return { storyCoverage: "NO_AUTHORED_BEAT", coreEventTypes: [], storyText: null };
   const lead = lockDayIndex.get(leadId);
+  const special = events.map(([, type]) => SPECIAL_SCENES[`${day}:${leadId}:${type}`]).find((d) => d?.text);
   return {
-    storyCoverage: "RESTORED_CORE_EVENT",
+    storyCoverage: special ? "NEW_DESIGN_SPECIAL_EVENT" : "RESTORED_CORE_EVENT",
     coreEventTypes: events.map(([, type]) => type),
-    storyText: events.map(([, type]) => lead?.themes[type] ?? "").filter(Boolean).join("\n"),
+    storyText: events.map(([, type]) =>
+      SPECIAL_SCENES[`${day}:${leadId}:${type}`]?.text ??
+      (type === "M" || type === "C" || type === "B" ? lead?.themes[type] ?? "" : ""),
+    ).filter(Boolean).join("\n"),
   };
 }
 
@@ -89,7 +97,8 @@ export const CAMPAIGN_WORLD_CELLS: readonly LeadDayWorldCell[] = NINE_LEADS.flat
   Array.from({ length: DAY_COUNT }, (_, index): LeadDayWorldCell => {
     const day = index + 1;
     const story = storyFor(lead.id, day);
-    const cityId = day >= 18 && singapore ? singapore.id : lead.cityId;
+    const inSingapore = (day >= SINGAPORE_START_DAY && day <= LOCK_DAY) || day === FINAL_DAY;
+    const cityId = inSingapore && singapore ? singapore.id : lead.cityId;
     return {
       id: `${lead.id}_day_${day}`,
       leadId: lead.id,
@@ -133,7 +142,7 @@ export const validateCampaignWorldAtlas = (): string[] => {
   for (const city of CAMPAIGN_WORLD_CITIES) if (!city.mapPin) errors.push(`${city.id} is missing its restored world-map pin`);
   for (const cell of CAMPAIGN_WORLD_CELLS) {
     if (!CITIES.some((city) => city.id === cell.cityId)) errors.push(`${cell.id} references unknown city ${cell.cityId}`);
-    if (cell.storyCoverage === "RESTORED_CORE_EVENT" && !cell.coreEventTypes.length) errors.push(`${cell.id} has core-event coverage without event types`);
+    if ((cell.storyCoverage === "RESTORED_CORE_EVENT" || cell.storyCoverage === "NEW_DESIGN_SPECIAL_EVENT") && !cell.coreEventTypes.length) errors.push(`${cell.id} has core-event coverage without event types`);
     if (cell.babylonSceneState === "PLAYABLE_DAY1" && !(cell.leadId === "davis" && cell.day === 1)) errors.push(`${cell.id} is incorrectly marked playable`);
   }
   return errors;

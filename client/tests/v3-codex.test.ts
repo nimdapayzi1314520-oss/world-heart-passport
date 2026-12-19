@@ -77,24 +77,32 @@ describe("全球旅行设定恢复", () => {
     }
   });
 
-  it("30 天时间线涵盖 Day1-20 全部历史主线事件", () => {
+  it("32 天时间线涵盖 Day1-22 全部主线事件（27 场数值 + T/R 两场零数值）", () => {
     const total = Object.values(TIMELINE_PAIRS).flat().length;
-    expect(total).toBe(27);
+    expect(total).toBe(29);
     expect(TIMELINE_PAIRS[1]).toEqual([["davis", "M"]]);
     expect(TIMELINE_PAIRS[20]).toHaveLength(3);
+    expect(TIMELINE_PAIRS[3]).toEqual([["davis", "T"]]);
+    expect(TIMELINE_PAIRS[7]).toEqual([["luca", "C"], ["davis", "B"]]);
+    expect(TIMELINE_PAIRS[14]).toEqual([["conor", "M"]]);
+    expect(TIMELINE_PAIRS[16]).toEqual([["alonso", "M"]]);
     const themes: Record<string, { M: string; C: string; B: string; D: string }> = {};
     const cities: Record<string, string> = {};
     for (const l of NINE_LEADS) { themes[l.id] = l.themes; cities[l.id] = `${l.country} · ${l.city}`; }
     const events = buildTimelineEvents(themes, cities);
     expect(events).toHaveLength(total);
-    expect(events.every((e) => e.source === "restored" && e.text.length > 0)).toBe(true);
+    expect(events.every((e) => e.text.length > 0)).toBe(true);
+    expect(events.filter((e) => !e.numeric).map((e) => e.id)).toEqual(["nine_day3_davis_departure", "nine_day20_davis_reunion"]);
+    expect(events.filter((e) => e.numeric)).toHaveLength(27);
     expect(events.find((e) => e.day === 2)?.text).toContain("真实素材");
-    expect(events.find((e) => e.day === 18)?.location).toBe("新加坡 · 转运节点");
+    expect(events.find((e) => e.day === 20 && e.leadId === "noah")?.location).toBe("新加坡 · 汇合节点");
+    expect(events.find((e) => e.day === 7 && e.leadId === "davis")?.remote).toBe(true);
   });
 
-  it("锁线后 8 个路线日与 30 天章节数", () => {
+  it("锁线后 8 个路线日与 32 天章节数", () => {
     expect(ROUTE_DAYS).toHaveLength(8);
-    expect(DAY_COUNT).toBe(30);
+    expect(DAY_COUNT).toBe(32);
+    expect(ROUTE_DAYS.map((r) => r.day)).toEqual([24, 25, 26, 27, 28, 29, 30, 31]);
     expect(ROUTE_DAYS[0].title).toBe("锁线后的第一天");
   });
 

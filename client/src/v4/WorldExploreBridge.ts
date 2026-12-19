@@ -14,7 +14,7 @@ export function exploreWorldPoint(data: GameData, venueKey: string, index: numbe
   if (worldVenueKey(data.free.cityId) !== venueKey) {
     return { ok: false, data, message: "城市已经变化，请重新进入探索。", outcome: "" };
   }
-  const result = explorePlace(data.free, index, choiceId);
+  const result = explorePlace(data.free, index, choiceId, data.unlock);
   if (!result.ok) return { ok: false, data, message: result.message, outcome: "" };
   return {
     ok: true,

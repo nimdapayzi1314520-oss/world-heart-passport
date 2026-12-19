@@ -1,5 +1,12 @@
 /**
- * 全球旅行设定与 30 天时间线 —— V3.0 恢复层 + 半开放世界扩展层
+ * 全球旅行设定与 32 天时间线 —— V3.0 恢复层 + 半开放世界扩展层
+ *
+ * 排期（gg 2026-12-18/19 拍板，new-design 调整）：统一路线 32 天，
+ * 纽约 1–3、温哥华 4–5、里约 6–7、东京 8–9、首尔 10–11、日内瓦 12–13、
+ * 都柏林 14–15、巴塞罗那 16–17、哥本哈根 18–19、新加坡汇合 20–22、
+ * 锁线 23、路线 24–31（排他 29、补确认 31）、结局 32 回新加坡最终门站。
+ * M/C/B 主题文本仍逐字恢复；新增 Day3 启程（T）与 Day20 Davis 汇合（R）
+ * 两场为 new-design，零数值零旗标零印章，不改变九人主线公平（16/22）。
  *
  * 恢复来源：~/Downloads/世界心动护照_30天可玩版.zip
  *   - js/data/world/{cities,countries,continents}.js
@@ -13,6 +20,17 @@
  */
 
 import type { SourceTag } from "./NineLeads";
+
+/** 32 天排期单一常量源：全仓天数判定从这里取，不再各处写死。 */
+export const DAY_COUNT = 32;
+export const EARLY_END_DAY = 22;
+export const LOCK_DAY = 23;
+export const ROUTE_START_DAY = 24;
+export const ROUTE_END_DAY = 31;
+export const EXCLUSIVITY_DAY = 29;
+export const RECONFIRM_DAY = 31;
+export const FINAL_DAY = 32;
+export const SINGAPORE_START_DAY = 20;
 
 export interface Continent {
   id: string; nameZh: string; nameEn: string; order: number; source: "restored";
@@ -52,17 +70,79 @@ export interface CityExploreData {
   source: "restored";
 }
 
+export type TimelineEventType = "M" | "C" | "B" | "T" | "R";
+
 export interface TimelineEvent {
+  id: string;
   day: number;
   leadId: string;
-  type: "M" | "C" | "B";
-  /** 历史 themes[leadId][type] 文本 */
+  type: TimelineEventType;
+  /** M/C/B 为历史 themes[leadId][type] 文本；T/R 为 new-design 覆盖表文本 */
   text: string;
-  /** 历史 location 规则：Day>=18 为新加坡转运节点，否则角色所在城市 */
   location: string;
   period: string;
-  source: "restored";
+  source: "restored" | "new-design";
+  /** 远程事件（如 Day7 Davis 通话）：不占行程，玩家留在当前城市即可完成。 */
+  remote?: boolean;
+  /** 是否写入好感/信任/旗标/印章；T/R 两场为 false（零数值零旗标零印章）。 */
+  numeric: boolean;
 }
+
+/** 特殊场景覆盖表（new-design）：T=启程过渡场，R=汇合重逢场，及个别地点覆盖。 */
+export interface SpecialSceneDef {
+  id?: string;
+  location: string;
+  period: string;
+  text?: string;
+  /** new-design 进场/过渡前缀，拼在 restored 主题文本之前，不吞原文。 */
+  prefix?: string;
+  remote?: boolean;
+  numeric: boolean;
+  source: "new-design";
+}
+
+export const SPECIAL_SCENES: Readonly<Record<string, SpecialSceneDef>> = {
+  // Day1 Davis M 初遇正史：时代广场拍摄现场（与 lore firstMeeting 一致）；
+  // DUMBO 书店降为探索/约会地点，不再是第二套初遇。
+  "1:davis:M": { location: "美国 · 纽约 · 时代广场拍摄现场", period: "傍晚", numeric: true, source: "new-design",
+    prefix: "航班落地后你在 Heartline 酒店安顿下来，傍晚走到时代广场。拍摄现场的灯还亮着，一个人把镜头先转向自己，问你是否愿意被记录。" },
+  // Day2 Davis C 地点覆盖：布鲁克林独立纪录片工作室（主题文本仍为历史恢复）。
+  "2:davis:C": { location: "美国 · 纽约 · 布鲁克林独立纪录片工作室", period: "下午", numeric: true, source: "new-design",
+    prefix: "第二天下午，你按 Davis 留的地址找到布鲁克林的工作室。素材墙上贴着昨天时代广场的分镜，他把一段牵涉他人的真实素材推到你面前。" },
+  // Day3 启程过渡场：曼哈顿试映室，零数值零旗标零印章。
+  "3:davis:T": {
+    id: "nine_day3_davis_departure",
+    location: "美国 · 纽约 · 曼哈顿试映室", period: "上午", numeric: false, source: "new-design",
+    prefix: "第三天上午退房后，你拖着行李来到曼哈顿试映室；下午的航班已经订好，下一站是温哥华的山海。",
+    text: "试映室的灯亮起来时，Davis 把昨天的素材停在最后一帧。他问你愿不愿意在离开纽约前，亲口说一句这段旅程接下来想去哪里。屏幕上没有字幕，只有你们两个人的倒影。",
+  },
+  // Day20 Davis 新加坡汇合场：零数值零旗标零印章，Day7 远程仍是唯一数值 B。
+  "20:davis:R": {
+    id: "nine_day20_davis_reunion",
+    location: "新加坡 · 海边夜间栈道", period: "深夜", numeric: false, source: "new-design",
+    text: "海边夜间栈道上，Davis 带着那台没有关机的相机站在船灯前面。他说这次不是隔着屏幕：素材里缺的那一格，他想当面问你愿不愿意补上。",
+  },
+};
+
+/** Day20 首场前的共享汇合交代（new-design），逐人原因见 LeadProfile.convergence。 */
+export const CONVERGENCE_INTRO =
+  "你收到护照旅程的汇合邀请：汇合站设在新加坡，九位同行者各自因工作交流、演出、培训或转机，在三天内陆续抵达这座城市。你们不再是隔着时差的联系人，而是要在同一座城市里把话说完的人。";
+
+/**
+ * 跨城过渡文案（new-design）：每城抵达时由行程系统呈现，
+ * 交代上一城告别、航班/时差与为何来到下一城，不新增场景、不改印章逻辑。
+ */
+export const CITY_TRANSITIONS: Readonly<Record<string, string>> = {
+  vancouver: "离开纽约的航班在夜里跨过大陆，你在温哥华清晨落地。护照下一页指向山海之间——这里有人常年在救援线上确认每个人的安全。",
+  rio: "从温哥华南下的长途航班把时差拉得很长，里约的鼓声在午后迎上来。这一站不赶时间，先听完一整段节拍再说。",
+  tokyo: "跨过太平洋的航班让你在东京的下午醒来。剧场后台很安静，这一站要听见面具之外的呼吸。",
+  seoul: "短途航班落地首尔，训练中心的灯还亮着。这一站有人把失败停在屏幕上，等你一起复盘。",
+  geneva: "飞往日内瓦的航班准点得像钟表。湖畔的钟声里，这一站要谈时间该怎么被对待。",
+  dublin: "抵达都柏林时天色已晚，酒吧楼上的音乐室还留着一盏灯。这一站有一首歌只唱给一个人听。",
+  barcelona: "从都柏林飞往巴塞罗那，旧城的清晨没有掌声。这一站要看舞台之外的人。",
+  copenhagen: "北上的航班落在哥本哈根的港湾边。这一站的平面图上，有人为临时起意留了空白。",
+  singapore_city: "飞往新加坡的航班穿过夜色，汇合站的提示光已经亮起。九个人将在三天里陆续抵达同一座城市。",
+};
 
 export interface RouteDay {
   day: number; title: string; source: "restored";
@@ -70,15 +150,19 @@ export interface RouteDay {
 
 /** V3.0 新设计：半开放世界可进入场所 */
 export interface Venue {
-  id: string; name: string; type: "hotel" | "cafe" | "gym" | "mall" | "landmark" | "hidden";
+  id: string; name: string; type: "hotel" | "cafe" | "gym" | "mall" | "landmark" | "hidden" | "studio";
   cityId: string; description: string; openHours: readonly string[]; source: "new-design";
 }
 export interface Npc {
   id: string; name: string; role: string; cityId: string; venueId: string; line: string; source: "new-design";
+  /** 本城男主偶遇 NPC 标记 leadId：初遇后首次对话发一次好感并发现本城隐藏场所。 */
+  leadId?: string;
 }
 export interface TimeOfDay { id: string; label: string; source: "new-design" }
 export interface RandomEvent {
-  id: string; title: string; text: string; reward: string; source: "new-design";
+  id: string; cityId: string; title: string; text: string; reward: string; source: "new-design";
+  /** 真实结算效果：恢复精力 / 纪念品 / 印章 / 发现本城隐藏场所。 */
+  effect: "energy" | "souvenir" | "stamp" | "hidden";
 }
 
 export const CONTINENTS: readonly Continent[] = [
@@ -133,7 +217,7 @@ function place(name: string, opening: string, keepsake: string, encounterId: str
   return {
     name, opening, keepsake, encounterId, localDetail, pin, source: "restored",
     choices: [
-      { id: "observe", text: "停下来，把最容易被忽略的细节记进护照。", preview: "观察城市 · 自主与诚实小幅提升",
+      { id: "observe", text: "停下来，把最容易被忽略的细节记进护照。", preview: "观察城市 · 收藏纪念品与观察印章",
         effects: { I: 1, S: 1 }, outcome: `你没有急着拍下一张标准旅行照，而是先记住光线、温度和脚边的声音。离开前，你为护照收藏了「${keepsake}」。这段记忆没有宏大转折，却因此更像真正属于你的旅程。` },
       { id: "talk", text: encounterId ? "走近那个熟悉的背影，问他为什么也会来这里。" : "和附近的人聊聊这里平常是什么样子。",
         preview: encounterId ? "偶遇同行者 · 关系小幅变化" : "听见在地生活 · 精力小幅恢复",
@@ -201,46 +285,59 @@ export const EXPLORE_DATA: Readonly<Record<string, CityExploreData>> = {
   ] },
 };
 
-/** 历史 30 天时间线：Day1-20 核心事件、Day21 锁线、Day22-29 路线、Day30 最终。 */
-export const TIMELINE_PAIRS: Readonly<Record<number, readonly (readonly [string, "M" | "C" | "B"])[]>> = {
-  1: [["davis", "M"]], 2: [["davis", "C"]], 3: [["noah", "M"]], 4: [["noah", "C"]],
-  5: [["luca", "M"]], 6: [["luca", "C"]], 7: [["davis", "B"]],
+/**
+ * 32 天时间线（排期为 new-design 调整，M/C/B 主题文本为历史恢复）：
+ * Day1–22 核心事件（含 Day3 T、Day20 R 两场零数值 new-design）、
+ * Day23 锁线、Day24–31 路线、Day32 最终。
+ */
+export const TIMELINE_PAIRS: Readonly<Record<number, readonly (readonly [string, TimelineEventType])[]>> = {
+  1: [["davis", "M"]], 2: [["davis", "C"]], 3: [["davis", "T"]],
+  4: [["noah", "M"]], 5: [["noah", "C"]],
+  6: [["luca", "M"]], 7: [["luca", "C"], ["davis", "B"]],
   8: [["minato", "M"]], 9: [["minato", "C"]], 10: [["jaewon", "M"]], 11: [["jaewon", "C"]],
-  12: [["elian", "M"]], 13: [["elian", "C"]], 14: [["conor", "M"], ["alonso", "M"]],
-  15: [["conor", "C"], ["alonso", "C"]], 16: [["mikkel", "M"]], 17: [["mikkel", "C"]],
-  18: [["noah", "B"], ["luca", "B"]],
-  19: [["minato", "B"], ["jaewon", "B"], ["elian", "B"]],
-  20: [["conor", "B"], ["mikkel", "B"], ["alonso", "B"]],
+  12: [["elian", "M"]], 13: [["elian", "C"]],
+  14: [["conor", "M"]], 15: [["conor", "C"]],
+  16: [["alonso", "M"]], 17: [["alonso", "C"]],
+  18: [["mikkel", "M"]], 19: [["mikkel", "C"]],
+  20: [["noah", "B"], ["luca", "B"], ["davis", "R"]],
+  21: [["minato", "B"], ["jaewon", "B"], ["elian", "B"]],
+  22: [["conor", "B"], ["mikkel", "B"], ["alonso", "B"]],
 };
 
 export const ROUTE_DAYS: readonly RouteDay[] = [
-  { day: 22, title: "锁线后的第一天", source: "restored" },
-  { day: 23, title: "日常亲密", source: "restored" },
-  { day: 24, title: "现实冲突", source: "restored" },
-  { day: 25, title: "共同计划", source: "restored" },
-  { day: 26, title: "关系压力", source: "restored" },
-  { day: 27, title: "排他确认", source: "restored" },
-  { day: 28, title: "关系危机", source: "restored" },
-  { day: 29, title: "最终准备", source: "restored" },
+  { day: 24, title: "锁线后的第一天", source: "restored" },
+  { day: 25, title: "日常亲密", source: "restored" },
+  { day: 26, title: "现实冲突", source: "restored" },
+  { day: 27, title: "共同计划", source: "restored" },
+  { day: 28, title: "关系压力", source: "restored" },
+  { day: 29, title: "排他确认", source: "restored" },
+  { day: 30, title: "关系危机", source: "restored" },
+  { day: 31, title: "最终准备", source: "restored" },
 ];
 
-export const DAY_COUNT = 30;
-export const LOCK_DAY = 21;
-export const FINAL_DAY = 30;
+/** B 场同夜拆时段：傍晚 / 夜晚 / 深夜，避免三场挤在同一时刻。 */
+export const B_PERIODS: readonly string[] = ["傍晚", "夜晚", "深夜"];
 
-/** 从历史 themes 与 timeline 生成逐日核心事件清单（供章节解锁与 Day2 剧情呈现使用）。 */
+/** 从历史 themes 与 timeline 生成逐日核心事件清单（供章节解锁与剧情呈现使用）。 */
 export function buildTimelineEvents(themesByLead: Readonly<Record<string, { M: string; C: string; B: string; D: string }>>, cityByLead: Readonly<Record<string, string>>): readonly TimelineEvent[] {
   const out: TimelineEvent[] = [];
-  for (let day = 1; day <= 20; day++) {
-    for (const [leadId, type] of TIMELINE_PAIRS[day] ?? []) {
+  for (let day = 1; day <= EARLY_END_DAY; day++) {
+    const pairs = TIMELINE_PAIRS[day] ?? [];
+    pairs.forEach(([leadId, type], index) => {
+      const special = SPECIAL_SCENES[`${day}:${leadId}:${type}`];
+      // Day7 Davis B 的恢复文本是远程通话，不要求玩家身在纽约。
+      const remote = special?.remote ?? (day === 7 && leadId === "davis" && type === "B");
       out.push({
+        id: special?.id ?? `nine_day${day}_${leadId}_${type.toLowerCase()}`,
         day, leadId, type,
-        text: themesByLead[leadId]?.[type] ?? "",
-        location: day >= 18 ? "新加坡 · 转运节点" : (cityByLead[leadId] ?? ""),
-        period: type === "B" ? "夜晚" : "下午",
-        source: "restored",
+        text: special?.text ?? (type === "M" || type === "C" || type === "B" ? themesByLead[leadId]?.[type] ?? "" : ""),
+        location: special?.location ?? (remote ? "远程通话" : day >= SINGAPORE_START_DAY ? "新加坡 · 汇合节点" : (cityByLead[leadId] ?? "")),
+        period: special?.period ?? (type === "B" ? B_PERIODS[Math.min(index, B_PERIODS.length - 1)] : "下午"),
+        source: special && special.text ? "new-design" : "restored",
+        ...(remote ? { remote: true } : {}),
+        numeric: special?.numeric ?? true,
       });
-    }
+    });
   }
   return out;
 }
@@ -255,8 +352,11 @@ export const NEW_YORK_VENUES: readonly Venue[] = [
   { id: "hudson_gym", name: "哈德逊河公园健身区", type: "gym", cityId: "new_york", description: "健身及运动互动副本入口。", openHours: ["morning", "afternoon"], source: "new-design" },
   { id: "midtown_mall", name: "中城商场", type: "mall", cityId: "new_york", description: "旅行纪念品、美食探索与兼职机会。", openHours: ["afternoon", "evening"], source: "new-design" },
   { id: "high_line", name: "高架公园旧轨道", type: "landmark", cityId: "new_york", description: "历史探索地点，拍照打卡与城市寻宝节点。", openHours: ["morning", "afternoon", "evening"], source: "new-design" },
-  { id: "dumbo_bookstore", name: "DUMBO 独立书店", type: "landmark", cityId: "new_york", description: "Davis 偶遇地点，也是隐藏恋爱剧情入口。", openHours: ["afternoon", "evening"], source: "new-design" },
+  { id: "times_square", name: "时代广场拍摄现场", type: "landmark", cityId: "new_york", description: "Day 1 与 Davis 初遇的地方；拍摄灯与人流之间，他先问你是否愿意被记录。", openHours: ["afternoon", "evening", "night"], source: "new-design" },
+  { id: "dumbo_bookstore", name: "DUMBO 独立书店", type: "landmark", cityId: "new_york", description: "探索与约会地点，也是隐藏恋爱剧情入口。", openHours: ["afternoon", "evening"], source: "new-design" },
   { id: "rooftop_hidden", name: "无标识天台", type: "hidden", cityId: "new_york", description: "满足隐藏条件后才出现的观景地点。", openHours: ["night"], source: "new-design" },
+  { id: "brooklyn_studio", name: "布鲁克林独立纪录片工作室", type: "studio", cityId: "new_york", description: "Davis 的剪辑工作室，Day 2 冲突场发生地；素材墙与旧木桌并排。", openHours: ["morning", "afternoon", "evening"], source: "new-design" },
+  { id: "screening_room", name: "曼哈顿试映室", type: "studio", cityId: "new_york", description: "Day 3 启程过渡场：离开纽约前的小型试映与告别。", openHours: ["morning", "afternoon", "evening"], source: "new-design" },
 ];
 
 export const NEW_YORK_NPCS: readonly Npc[] = [
@@ -264,7 +364,8 @@ export const NEW_YORK_NPCS: readonly Npc[] = [
   { id: "diner_owner", name: "午夜餐车老板", role: "店主", cityId: "new_york", venueId: "riverside_cafe", line: "我记得每位常客的糖量，却从不追问他们为什么这么晚还不回家。", source: "new-design" },
   { id: "bookseller", name: "书店店员", role: "店员", cityId: "new_york", venueId: "dumbo_bookstore", line: "今天到了一批没有署名的社区影像集。", source: "new-design" },
   { id: "trainer", name: "公园健身教练", role: "教练", cityId: "new_york", venueId: "hudson_gym", line: "先热身，再决定今天要练到哪里。", source: "new-design" },
-  { id: "davis_encounter", name: "Davis", role: "九位男主之一", cityId: "new_york", venueId: "dumbo_bookstore", line: "这里最好的部分是没有人逼故事变得完整。", source: "new-design" },
+  { id: "davis_encounter", name: "Davis", role: "九位男主之一", cityId: "new_york", venueId: "dumbo_bookstore", line: "这里最好的部分是没有人逼故事变得完整。", source: "new-design", leadId: "davis" },
+  { id: "davis_times_square", name: "Davis", role: "九位男主之一", cityId: "new_york", venueId: "times_square", line: "先问一句：你愿意被记录吗？不愿意的话，我就把镜头转向自己。", source: "new-design", leadId: "davis" },
 ];
 
 export function exploreDataForCity(cityId: string): CityExploreData | undefined {
@@ -277,14 +378,14 @@ export function exploreDataForCity(cityId: string): CityExploreData | undefined 
 /** 首访由真实剧情日解锁，之后也兼容旧存档中的印章和已探索城市。 */
 export function unlockTravelCities(chapterDay: number, stamps: readonly string[] = [], exploredCityIds: readonly string[] = []): string[] {
   const available = new Set(["new_york"]);
-  for (let day = 1; day <= Math.min(chapterDay, 20); day++) {
+  for (let day = 1; day <= Math.min(chapterDay, EARLY_END_DAY); day++) {
     for (const [leadId, type] of TIMELINE_PAIRS[day] ?? []) {
       if (type !== "M") continue;
       const city = CITIES.find((entry) => entry.characterIds.includes(leadId));
       if (city) available.add(city.id);
     }
   }
-  if (chapterDay >= 18) available.add("singapore_city");
+  if (chapterDay >= SINGAPORE_START_DAY) available.add("singapore_city");
   return CITIES.filter((city) => available.has(city.id) || exploredCityIds.includes(city.id) ||
     stamps.some((stamp) => stamp.startsWith(city.nameZh + " ·"))).map((city) => city.id);
 }
@@ -297,11 +398,11 @@ export const TIMES_OF_DAY: readonly TimeOfDay[] = [
 ];
 
 export const NEW_YORK_RANDOM_EVENTS: readonly RandomEvent[] = [
-  { id: "street_photo", title: "街头摄影邀约", text: "一位街头摄影师问你愿不愿意被拍进一组关于旅客的系列。", reward: "独立 +1 · 拍照打卡记录", source: "new-design" },
-  { id: "lost_stamp", title: "遗落的印章册", text: "长椅上有一本盖到一半的印章册，旁边留着一张没写完的便条。", reward: "护照印章线索", source: "new-design" },
-  { id: "rain_shelter", title: "突来的雨", text: "雨落下来，你和其他人一起挤进雨棚，短暂地共享了一小段空白。", reward: "精力 +2", source: "new-design" },
-  { id: "busker", title: "地铁口的即兴演出", text: "一段没有预告的演奏让路口慢了下来。", reward: "纪念品线索", source: "new-design" },
-  { id: "night_taxi", title: "夜班司机的建议", text: "司机指给你一条旅游指南上不会写的夜路。", reward: "隐藏地点线索", source: "new-design" },
+  { id: "street_photo", cityId: "new_york", effect: "souvenir", title: "街头摄影邀约", text: "一位街头摄影师问你愿不愿意被拍进一组关于旅客的系列。", reward: "一段街头见闻", source: "new-design" },
+  { id: "lost_stamp", cityId: "new_york", effect: "stamp", title: "遗落的印章册", text: "长椅上有一本盖到一半的印章册，旁边留着一张没写完的便条。", reward: "护照印章线索", source: "new-design" },
+  { id: "rain_shelter", cityId: "new_york", effect: "energy", title: "突来的雨", text: "雨落下来，你和其他人一起挤进雨棚，短暂地共享了一小段空白。", reward: "精力 +2", source: "new-design" },
+  { id: "busker", cityId: "new_york", effect: "souvenir", title: "地铁口的即兴演出", text: "一段没有预告的演奏让路口慢了下来。", reward: "纪念品线索", source: "new-design" },
+  { id: "night_taxi", cityId: "new_york", effect: "hidden", title: "夜班司机的建议", text: "司机指给你一条旅游指南上不会写的夜路。", reward: "隐藏地点线索", source: "new-design" },
 ];
 
 export const DATE_SPOTS: Readonly<Record<string, readonly string[]>> = {

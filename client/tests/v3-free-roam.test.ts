@@ -84,7 +84,8 @@ describe("纽约半开放世界样板引擎", () => {
     expect(r1.place?.name).toBe("高架公园旧轨道");
     expect(r1.state.souvenirs).toContain("铁轨间的一片黄叶");
     expect(r1.state.stamps).toContain("纽约 · 观察");
-    const r2 = explorePlace(r1.state, 1, "talk");
+    const metDavis = { ...initialUnlockState(), completedMain: ["nine_day1_davis_m"] };
+    const r2 = explorePlace(r1.state, 1, "talk", metDavis);
     expect(r2.ok).toBe(true);
     expect(r2.state.affinity.davis).toBe(1);
     const r3 = explorePlace(r2.state, 2, "rest");
@@ -132,7 +133,8 @@ describe("12 类支线玩法", () => {
   });
 
   it("约会副本有真实资金/精力/好感度/纪念品变更", () => {
-    const r = runSideActivity("date_dungeon", initialFreeRoamState(), initialUnlockState(), { leadId: "davis", placeIndex: 0 });
+    const met = { ...initialUnlockState(), completedMain: ["nine_day1_davis_m"] };
+    const r = runSideActivity("date_dungeon", initialFreeRoamState(), met, { leadId: "davis", placeIndex: 0 });
     expect(r.ok).toBe(true);
     expect(r.freeRoam.affinity.davis).toBe(6);
     expect(r.freeRoam.funds).toBe(100);
@@ -161,14 +163,14 @@ describe("12 类支线玩法", () => {
 
 describe("V4.0 支线模板补完（节日 / 隐藏恋爱 / 特殊相遇）", () => {
   it("节日活动：按 Day 开放、消耗资金精力、真实写入纪念品与印章且不重复", () => {
-    const fr = { ...initialFreeRoamState(), day: 5 };
+    const fr = { ...initialFreeRoamState(), day: 6, cityId: "rio" };
     const r = runSideActivity("festival", fr, initialUnlockState());
     expect(r.ok).toBe(true);
     expect(r.freeRoam.funds).toBe(100);
     expect(r.freeRoam.energy).toBeLessThan(fr.energy);
     expect(r.freeRoam.souvenirs).toContain("里约街头色彩节 · 限定纪念");
     expect(r.freeRoam.stamps).toContain("里约热内卢 · 里约街头色彩节");
-    expect(r.unlock.completedSides).toContain("festival_day5");
+    expect(r.unlock.completedSides).toContain("festival_day6");
     expect(runSideActivity("festival", r.freeRoam, r.unlock).ok).toBe(false);
     expect(runSideActivity("festival", initialFreeRoamState(), initialUnlockState()).ok).toBe(false); // Day1 无节日
   });
@@ -180,28 +182,30 @@ describe("V4.0 支线模板补完（节日 / 隐藏恋爱 / 特殊相遇）", ()
     rel = adjustRelation(rel, "davis", { affinity: 45, trust: 30, positiveFlag: "truth_over_comfort" });
     rel = adjustRelation(rel, "davis", { positiveFlag: "honest_cut" });
     const fr = { ...fr0, hiddenPlaces: ["rooftop_hidden"] };
-    const r = runSideActivity("hidden_romance", fr, initialUnlockState(), {}, rel);
+    const met = { ...initialUnlockState(), completedMain: ["nine_day1_davis_m"] };
+    const r = runSideActivity("hidden_romance", fr, met, {}, rel);
     expect(r.ok).toBe(true);
     expect(r.rel.leads.davis.affinity).toBe(53);
     expect(r.rel.leads.davis.dates).toBe(1);
     expect(r.rel.leads.davis.memories.some((m) => m.includes("隐藏恋爱剧情"))).toBe(true);
-    expect(r.rel.leads.davis.positiveFlags).toContain("truth_over_comfort");
+    expect(r.rel.leads.davis.positiveFlags).toEqual(["truth_over_comfort", "honest_cut"]); // 隐藏剧情不补发第三枚旗标
     expect(r.unlock.hiddenEvents).toContain("hidden_romance_davis");
-    expect(runSideActivity("hidden_romance", r.freeRoam, r.unlock, {}, r.rel).ok).toBe(false);
+    expect(runSideActivity("hidden_romance", r.freeRoam, r.unlock, {}, r.rel).ok).toBe(false); // 已发生，不重复
   });
 
   it("特殊相遇：需 3 处探索，确定性选择未锁线男主，同日不重复", () => {
     const ach = ["explore_davis_0", "explore_davis_1", "explore_davis_2"];
     const fr = { ...initialFreeRoamState(), achievements: ach };
     expect(runSideActivity("special_encounter", { ...fr, achievements: ach.slice(0, 2) }, initialUnlockState()).ok).toBe(false);
-    const r = runSideActivity("special_encounter", fr, initialUnlockState(), {}, initialRelationshipState());
+    const met = { ...initialUnlockState(), completedMain: ["nine_day1_davis_m"] };
+    const r = runSideActivity("special_encounter", fr, met, {}, initialRelationshipState());
     expect(r.ok).toBe(true);
     expect(r.message).toContain("好感度 +4");
     expect(r.unlock.hiddenEvents).toContain("encounter_day1");
     const again = runSideActivity("special_encounter", r.freeRoam, r.unlock, {}, r.rel);
     expect(again.ok).toBe(false);
     // 同输入同结果（确定性）
-    const again2 = runSideActivity("special_encounter", fr, initialUnlockState(), {}, initialRelationshipState());
+    const again2 = runSideActivity("special_encounter", fr, met, {}, initialRelationshipState());
     expect(again2.message).toBe(r.message);
   });
 });

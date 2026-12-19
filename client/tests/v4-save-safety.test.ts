@@ -18,9 +18,14 @@ class MemoryStorage implements StorageLike {
   removeItem(key: string) { this.values.delete(key); }
 }
 
+// 旧 30 天排期的真实进度：day 之前的早期场景全部完成（32 天迁移按最早未完成重算 currentDay）。
+const OLD_EARLY_BY_DAY: Record<number, string> = {
+  1: "nine_day1_davis_m", 2: "nine_day2_davis_c", 3: "nine_day3_noah_m", 4: "nine_day4_noah_c",
+};
 function legacy(day: number) {
   const { unlock, free } = initialGameData();
-  return ` ${JSON.stringify({ unlock: { ...unlock, currentDay: day }, free: { ...free, day } })}\n`;
+  const completedMain = Object.entries(OLD_EARLY_BY_DAY).filter(([d]) => Number(d) < day).map(([, id]) => id);
+  return ` ${JSON.stringify({ unlock: { ...unlock, currentDay: day, completedMain }, free: { ...free, day } })}\n`;
 }
 
 const first = slotKey("slot-1");
@@ -58,7 +63,8 @@ describe("V3 导入安全", () => {
     deleteSlot(s, "slot-1");
     expect(upgradeSaves(s, 2)).toMatchObject({ migrated: 0, backupKey: null, slots: [] });
     s.setItem(V3_LEGACY_KEY, legacy(5));
-    expect(upgradeSaves(s, 3).slots.map(slot => slot.day)).toEqual([5]);
+    // 旧 Day5（里约 Luca M 前）迁移后落在新 Day6
+    expect(upgradeSaves(s, 3).slots.map(slot => slot.day)).toEqual([6]);
     expect(s.getItem(V3_LEGACY_KEY)).toBe(legacy(5));
   });
 

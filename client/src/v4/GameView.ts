@@ -6,7 +6,8 @@
  */
 
 import { NINE_LEADS } from "../v3/codex/NineLeads";
-import { CITIES, NEW_YORK_VENUES, TIMES_OF_DAY } from "../v3/codex/WorldAtlas";
+import { CITIES, DAY_COUNT, EARLY_END_DAY, TIMES_OF_DAY } from "../v3/codex/WorldAtlas";
+import { venueById } from "../v3/codex/CityDepth";
 import { areDayScenesDone, buildDayScenes } from "../v3/systems/DayScene";
 import { CHAPTERS } from "../v3/systems/ChapterUnlock";
 import type { GameData } from "./SaveSystem";
@@ -43,7 +44,7 @@ export function cityLabel(cityId: string): string {
 
 export function venueLabel(free: GameData["free"]): string {
   if (!free.venueId) return "街头 · 未进入场所";
-  return NEW_YORK_VENUES.find((v) => v.id === free.venueId)?.name ?? free.venueId;
+  return venueById(free.venueId)?.name ?? free.venueId;
 }
 
 export function timeLabel(timeOfDay: string): string {
@@ -67,13 +68,13 @@ export function currentObjective(data: GameData): Objective {
       done: false,
     };
   }
-  if (data.rel.endingLocked) return { title: "三十天旅程已完成", detail: "你的最终选择已记录在存档中。", done: true };
+  if (data.rel.endingLocked) return { title: "三十二天旅程已完成", detail: "你的最终选择已记录在存档中。", done: true };
   const destination = nextStoryDestination(data);
   if (destination && destination.cityId !== free.cityId) return {
     title: `前往${destination.cityName}`,
     detail: "打开「剧情 · 对话」，选择前往主线地点。", done: false,
   };
-  if (unlock.currentDay > 20) {
+  if (unlock.currentDay > EARLY_END_DAY) {
     const scene = currentLateScene(data);
     if (scene && scene.choices.length) return { title: `Day ${unlock.currentDay} · 继续当前剧情`,
       detail: `${scene.location} · 请在「剧情 · 对话」做出选择。`, done: false };
@@ -89,7 +90,7 @@ export function currentObjective(data: GameData): Objective {
       done: false,
     };
   }
-  if (areDayScenesDone(unlock.currentDay, unlock) && unlock.currentDay < 30) {
+  if (areDayScenesDone(unlock.currentDay, unlock) && unlock.currentDay < DAY_COUNT) {
     return {
       title: "推进到下一天",
       detail: `当日核心事件已完成，Day ${unlock.currentDay + 1} 需满足章节解锁条件`,

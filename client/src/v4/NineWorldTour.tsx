@@ -97,6 +97,14 @@ export default function NineWorldTour({ initialCity = "davis", onExit, onExplore
       }
       if (path.length && Math.hypot(camera.position.x - path[0].x, camera.position.z - path[0].z) < .04) path.shift();
       if (!path.length && pending) { setMessage(pending.detail); setArrived(pending); pending = null; }
+      // 手动行走走近锚点同样触发到达选择（此前只有点按钮自动前往才触发）。
+      if (!path.length && !pending) {
+        const near = venue.points.find(point => Math.hypot(camera.position.x - point.x, camera.position.z - point.z) < 1.5);
+        setArrived(prev => {
+          if (near && prev?.id !== near.id) setMessage(near.detail);
+          return near ?? prev;
+        });
+      }
       scene.render();
     });
     return () => {
@@ -119,7 +127,7 @@ export default function NineWorldTour({ initialCity = "davis", onExit, onExplore
         {NINE_LEADS.map(lead => <option key={lead.id} value={lead.id}>{lead.city} · {lead.localizedName}</option>)}
         <option value="singapore">新加坡 · 汇合节点</option>
       </select></label>}
-      <small>十城开发缩景，人物和正式美术继续制作中</small>
+      <small>{venueInfo.subtitle}</small>
     </div>
     <section className="world-tour-details"><p>{message}</p><div>{venueInfo.points.map(point =>
       <button key={point.id} onClick={() => go.current(point)}>{point.title}</button>

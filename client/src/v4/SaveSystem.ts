@@ -22,7 +22,9 @@ import {
 import {
   initialRelationshipState, validateRelationshipState, type RelationshipState,
 } from "../v3/systems/Relationship";
+import { migrateScheduleBundle, stripMemoryBurn, type ScheduleBundle } from "../v3/systems/ScheduleMigration";
 import { BUILD_CHANNEL, GAME_VERSION, SAVE_SCHEMA_VERSION } from "./Version";
+import { normalizeAvatar, type AvatarDescriptor } from "../game/AvatarDescriptor";
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -47,6 +49,8 @@ export function initialIntroProgress(): IntroProgress {
 
 export interface GameData {
   playerName: string;
+  /** 旅行者外观（原版 AvatarDescriptor 合同）；旧档无此字段时读入为默认外观。 */
+  avatar: AvatarDescriptor;
   unlock: UnlockState;
   free: FreeRoamState;
   rel: RelationshipState;
@@ -77,6 +81,10 @@ export const V3_LEGACY_KEY = "whp-v3-playtest-save-v1";
 /** Keeps legacy data for rollback while making its migration idempotent. */
 export const V3_LEGACY_MIGRATED_KEY = "whp-v4-legacy-migrated";
 export const BACKUP_PREFIX = "whp-v4-backup:";
+/** 旧纽约独立线存档键（?mode=3d 基线）：统一路线下只归档/纪念导入，不再是平行进度。 */
+export const NY_CAMPAIGN_KEY = "whp-campaign-v1";
+export const NY_DAY1_KEY = "whp-day1-save-v2";
+export const LEGACY_ARCHIVE_KEY = "whp-legacy-archive-v1";
 export const LAST_BACKUP_KEY = "whp-v4-last-backup";
 
 export function slotKey(id: string): string {
@@ -91,9 +99,19 @@ export function selectRecentSlot(slots: readonly SaveSlot[]): SaveSlot | null {
   return slots[0] ?? null;
 }
 
-export function initialGameData(playerName = "旅人"): GameData {
+/**
+ * 自动存档写入判定：刚创建档案或刚读入存档的那份数据不立即回写 autosave，
+ * 避免新游戏一创建就覆盖已有自动存档、读档改写 autosave 时间。
+ * 玩家做出第一个真实动作（数据对象变化）后恢复正常自动存档。
+ */
+export function shouldWriteAutosave(data: GameData, pendingSkip: GameData | null): boolean {
+  return data !== pendingSkip;
+}
+
+export function initialGameData(playerName = "旅人", avatar?: AvatarDescriptor): GameData {
   return {
     playerName: playerName.trim() || "旅人",
+    avatar: normalizeAvatar(avatar),
     unlock: initialUnlockState(),
     free: initialFreeRoamState(1),
     rel: initialRelationshipState(),
@@ -124,10 +142,19 @@ export function validateGameData(input: unknown): { ok: boolean; data: GameData;
     firstChoice: typeof rawIntro.firstChoice === "string" ? rawIntro.firstChoice : null,
     firstStamp: typeof rawIntro.firstStamp === "string" ? rawIntro.firstStamp : null,
   };
+  // 已推进到 Day 2 以后却标记开场未完成，只可能是旧档字段损坏；
+  // 按已完成开场读入，避免玩家被锁回开场面板（正常流程不开场完成无法推进天数）。
+  if (!intro.completed && u.state.currentDay > 1) {
+    intro.completed = true;
+    intro.step = Math.max(intro.step, 5);
+  }
   return {
     ok: true,
     data: {
       playerName: typeof v.playerName === "string" && v.playerName.trim() ? v.playerName : "旅人",
+      // 旧档无 avatar 字段（或字段损坏）→ normalizeAvatar 给默认外观，
+      // 不报错、不丢其他字段；新档的外观原样保留（非法值逐项回退）。
+      avatar: normalizeAvatar(v.avatar),
       unlock: u.state, free: f.state, rel: r.state, intro,
     },
     reason: "有效",
@@ -179,8 +206,9 @@ export interface MigrationResult {
 /**
  * 存档迁移：
  * - v3 legacy（无 schemaVersion 的 {unlock, free, rel}）→ 当前版本
- * - schemaVersion 1 → 当前版本（补齐 playerName / intro，保留全部已有可能字段）
- * - 已是当前版本 → 原样返回并校验
+ * - schemaVersion 1/2 → 当前版本（补齐 playerName / intro，保留全部已有可能字段；
+ *   v3 起为 32 天排期，旧版事件 id 在校验前按 ScheduleMigration 映射，只跑一次）
+ * - 已是当前版本 → 原样返回并校验（仅做 memory_burn 幂等清理）
  * - 更高版本 / 无法识别 → 拒绝，绝不猜测或伪造
  */
 export function migrateSave(raw: unknown, id: string, now: number): MigrationResult {
@@ -194,13 +222,44 @@ export function migrateSave(raw: unknown, id: string, now: number): MigrationRes
     return { ok: false, reason: `存档版本 ${version} 高于当前程序 ${SAVE_SCHEMA_VERSION}，拒绝加载以免破坏数据` };
   }
   const source = (v.data && typeof v.data === "object" ? v.data : v) as Record<string, unknown>;
-  // 兼容 v3 legacy：关系字段可能缺失，用初始关系而不是伪造进度
+  // V3 试玩台已按新排期写回的 legacy 束带 scheduleVersion=3：不得二次映射。
+  const legacySchedule = version === 0 && typeof source.scheduleVersion === "number" ? source.scheduleVersion : null;
+  if (legacySchedule !== null && legacySchedule > SAVE_SCHEMA_VERSION) {
+    return { ok: false, reason: `存档排期版本 ${legacySchedule} 高于当前程序 ${SAVE_SCHEMA_VERSION}，拒绝加载以免破坏数据` };
+  }
+  const needsScheduleMigration = version < SAVE_SCHEMA_VERSION && legacySchedule !== SAVE_SCHEMA_VERSION;
+  // v4 存档（schemaVersion>=1）缺 rel 意味着好感/旗标已丢失：明确拒绝迁移并
+  // 保留原存档，不用初始关系静默顶替后报告成功。v3 legacy（无版本号）的
+  // 旧格式本就没有 rel 字段，初始化空关系是如实迁移，没有数据可丢。
+  if ((!source.rel || typeof source.rel !== "object") && version >= 1) {
+    return { ok: false, reason: "旧存档缺少关系数据（rel），拒绝迁移以免丢失好感与旗标；原存档已保留" };
+  }
+  // 32 天排期映射在校验前完成（版本门控只跑一次）；memory_burn 清理幂等。
+  let bundle: ScheduleBundle = { unlock: source.unlock, free: source.free, rel: source.rel };
+  if (needsScheduleMigration) {
+    const migrated = migrateScheduleBundle(bundle);
+    if (!migrated.ok) return { ok: false, reason: migrated.reason };
+    bundle = migrated.bundle;
+  }
+  bundle = stripMemoryBurn(bundle);
+  // 旧版无 intro 字段：已有主线进度说明开场早已完成，按已完成读入，
+  // 不把中后期存档锁回开场面板；无任何进度才从开场第一步开始。
+  let intro = source.intro;
+  if (!intro || typeof intro !== "object") {
+    const unlockRaw = (bundle.unlock ?? {}) as Partial<UnlockState>;
+    const hasProgress = (typeof unlockRaw.currentDay === "number" && unlockRaw.currentDay > 1)
+      || (Array.isArray(unlockRaw.completedMain) && unlockRaw.completedMain.length > 0);
+    intro = hasProgress
+      ? { step: 5, completed: true, metLeadId: null, firstChoice: null, firstStamp: null }
+      : initialIntroProgress();
+  }
   const dataInput = {
     playerName: typeof source.playerName === "string" ? source.playerName : "旅人",
-    unlock: source.unlock,
-    free: source.free,
-    rel: source.rel ?? initialRelationshipState(),
-    intro: source.intro ?? initialIntroProgress(),
+    avatar: source.avatar,
+    unlock: bundle.unlock,
+    free: bundle.free,
+    rel: bundle.rel ?? initialRelationshipState(),
+    intro,
   };
   const checked = validateGameData(dataInput);
   if (!checked.ok) return { ok: false, reason: checked.reason };
@@ -260,7 +319,7 @@ export function recoverLastValid(storage: StorageLike, now = Date.now()): SaveSl
 }
 
 const SLOT_KEYS = SLOT_IDS.map(slotKey);
-const SAVE_KEYS = [...SLOT_KEYS, V3_LEGACY_KEY];
+const SAVE_KEYS = [...SLOT_KEYS, V3_LEGACY_KEY, NY_CAMPAIGN_KEY, NY_DAY1_KEY, LEGACY_ARCHIVE_KEY];
 interface BackupBundle {
   createdAt: number;
   reason: string;
@@ -343,6 +402,11 @@ export function restoreLastBackup(storage: StorageLike): { ok: boolean; restored
     const parsed = parseRecord(value);
     const current = storage.getItem(k);
     if (k === V3_LEGACY_KEY && current !== null && current !== value) return fail("V3 原存档已更改，已中止回退");
+    if (!SLOT_KEYS.includes(k) && k !== V3_LEGACY_KEY) {
+      // 纽约旧档/归档键：原文快照，回退时原样恢复，不做统一存档校验。
+      saved.set(k, value);
+      continue;
+    }
     const id = k === V3_LEGACY_KEY ? "slot-1" : k.slice(SLOT_PREFIX.length);
     if (k !== V3_LEGACY_KEY && parsed?.id !== undefined && parsed.id !== id) return fail("备份槽位不匹配");
     const newer = typeof parsed?.schemaVersion === "number" && parsed.schemaVersion > SAVE_SCHEMA_VERSION;
@@ -374,6 +438,47 @@ export interface UpgradeReport {
   slots: readonly SaveSlot[];
 }
 
+
+/** 旧纽约存档 -> 统一存档纪念导入：只带名字、已初遇事实与纪念物，零数值零旗标。 */
+export function nyLegacyImportData(entries: readonly (readonly [string, string])[]): GameData | null {
+  let name = "";
+  let legacyAvatar: unknown;
+  let met = false;
+  let completedDay1 = false;
+  let parsedAny = false;
+  for (const [k, raw] of entries) {
+    const rec = parseRecord(raw);
+    if (!rec) continue;
+    parsedAny = true;
+    if (k === NY_DAY1_KEY) {
+      if (typeof rec.playerName === "string" && rec.playerName.trim() && rec.playerName.trim() !== "旅行者") name = rec.playerName.trim();
+      // 旧纽约 Day 1 档带原版 avatar 描述符：纪念导入时一并带过来（normalize 兜底）。
+      if (rec.avatar && typeof rec.avatar === "object") legacyAvatar = rec.avatar;
+      const d1 = rec.day1 && typeof rec.day1 === "object" ? rec.day1 as Record<string, unknown> : {};
+      met = met || d1.met_davis_day1 === true || d1.davisFirstEncounter === true;
+      completedDay1 = completedDay1 || d1.completed === true || rec.stage === "complete";
+    }
+    if (k === NY_CAMPAIGN_KEY) {
+      const days = Array.isArray(rec.completedDays) ? rec.completedDays : [];
+      completedDay1 = completedDay1 || days.includes(1);
+      met = met || completedDay1;
+    }
+  }
+  if (!parsedAny) return null;
+  const data = initialGameData(name || "旅人", normalizeAvatar(legacyAvatar));
+  if (met || completedDay1) {
+    data.intro = { step: 5, completed: true, metLeadId: "davis", firstChoice: null, firstStamp: null };
+  }
+  data.free = { ...data.free, souvenirs: [...data.free.souvenirs, "纽约旧行程纪念"],
+    log: [...data.free.log, "旧纽约行程已归档，纪念物收进护照；统一路线从 Day 1 主线继续。"] };
+  const davis = data.rel.leads.davis;
+  if (davis) {
+    data.rel = { ...data.rel, leads: { ...data.rel.leads, davis: { ...davis,
+      memories: [...davis.memories, "（旧纽约行程纪念：你们曾在时代广场初遇。）"] } } };
+  }
+  return validateGameData(data).ok ? validateGameData(data).data : null;
+}
+
 /**
  * 启动时执行的新版本升级：先备份，再迁移旧存档。
  * - v3 legacy 键迁移到第一个空槽，绝不覆盖已有槽
@@ -386,13 +491,48 @@ export function upgradeSaves(storage: StorageLike, now = Date.now()): UpgradeRep
   let migrated = 0;
   let reason = "没有需要迁移的旧存档";
   if (legacy !== null && storage.getItem(V3_LEGACY_MIGRATED_KEY) !== legacy) {
-    const empty = SLOT_IDS.find(id => storage.getItem(slotKey(id)) === null);
+    const empty = SLOT_IDS.filter(id => id !== "autosave").find(id => storage.getItem(slotKey(id)) === null);
     const result = empty && migrateSave(parseRecord(legacy), empty, now);
     if (empty && result?.slot) {
       changes.push([slotKey(empty), JSON.stringify(result.slot)], [V3_LEGACY_MIGRATED_KEY, legacy]);
       migrated++;
     } else {
       reason = empty ? "旧存档无效，保留原文" : "没有空槽，暂不导入旧存档";
+    }
+  }
+  // 旧纽约独立线（campaign/day1）：原文归档永不删除；尚无统一存档时生成
+  // 一份纪念导入（名字/已初遇/纪念物），不伪造统一路线选择、数值或印章门槛进度。
+  const nyEntries: [string, string][] = [];
+  for (const k of [NY_CAMPAIGN_KEY, NY_DAY1_KEY]) {
+    const v = storage.getItem(k);
+    if (v !== null) nyEntries.push([k, v]);
+  }
+  if (nyEntries.length) {
+    const archiveRaw = storage.getItem(LEGACY_ARCHIVE_KEY);
+    const archive = parseRecord(archiveRaw);
+    const archived = archive && typeof archive.entries === "object" && archive.entries !== null
+      ? archive.entries as Record<string, unknown> : {};
+    const alreadyArchived = nyEntries.every(([k, v]) => archived[k] === v);
+    if (!alreadyArchived) {
+      const entries = { ...archived };
+      for (const [k, v] of nyEntries) entries[k] = v;
+      changes.push([LEGACY_ARCHIVE_KEY, JSON.stringify({
+        version: 1, archivedAt: now, entries,
+        note: "旧纽约独立线存档原文归档；统一路线进度只存 whp-v4-save 多槽，原键保留不删。",
+      })]);
+      const hasUnified = SLOT_IDS.some(id => storage.getItem(slotKey(id)) !== null) || changes.some(([k]) => k.startsWith(SLOT_PREFIX));
+      if (!hasUnified) {
+        const data = nyLegacyImportData(nyEntries);
+        if (data) {
+          changes.push([slotKey("slot-1"), JSON.stringify(buildSlot("slot-1", data, now))]);
+          migrated++;
+          reason = "已把旧纽约行程归档并导入统一存档（纪念导入，不伪造选择与数值）";
+        } else {
+          reason = "旧纽约存档已归档原文，未能解析出可导入内容";
+        }
+      } else {
+        reason = "旧纽约存档已归档原文，统一存档已有进度，未合并以免覆盖";
+      }
     }
   }
   for (const id of SLOT_IDS) {

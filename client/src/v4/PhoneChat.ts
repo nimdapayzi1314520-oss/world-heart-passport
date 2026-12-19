@@ -1,4 +1,5 @@
 import { getLead } from "../v3/codex/NineLeads";
+import { phoneExtra, type PhoneStageScript } from "../v3/codex/scripts/index";
 import { TIMELINE_PAIRS } from "../v3/codex/WorldAtlas";
 import { mainEventId } from "../v3/systems/ChapterUnlock";
 import { adjustRelation } from "../v3/systems/Relationship";
@@ -62,6 +63,47 @@ const beatPrefix = "phone-intro-v1:";
 const FIRST_MEETING = new Map(Object.entries(TIMELINE_PAIRS).flatMap(([day, events]) =>
   events.filter(([, type]) => type === "M").map(([id]) => [id, mainEventId(Number(day), id, "M")] as const)
 ));
+const CONFLICT_EVENT = new Map(Object.entries(TIMELINE_PAIRS).flatMap(([day, events]) =>
+  events.filter(([, type]) => type === "C").map(([id]) => [id, mainEventId(Number(day), id, "C")] as const)
+));
+
+/**
+ * 手机多轮（第 3 批 new-design）：初遇后（原有，id/文本不变）→
+ * 汇合前（C 事件后）→ 锁线后（与他锁线走 locked，其余走 friend）。
+ * 每阶段只回一次，engage 小额信任（初遇 +2 不变，后两轮 +1），不刷数值。
+ */
+interface PhoneStage {
+  prefix: string;
+  script: PhoneStageScript;
+  unlocked: boolean;
+  trust: number;
+}
+
+function phoneStages(data: GameData, leadId: string): PhoneStage[] {
+  const extra = phoneExtra(leadId);
+  const stages: PhoneStage[] = [{
+    prefix: beatPrefix, script: THREADS[leadId], unlocked: true, trust: 2,
+  }];
+  if (extra) {
+    const conflictId = CONFLICT_EVENT.get(leadId);
+    stages.push({
+      prefix: "phone-converge-v1:", script: extra.converge,
+      unlocked: !!conflictId && data.unlock.completedMain.includes(conflictId), trust: 1,
+    });
+    stages.push({
+      prefix: "phone-post-v1:",
+      script: data.rel.lockedLeadId === leadId ? extra.locked : extra.friend,
+      unlocked: data.rel.flags.includes("nine_day23_done"), trust: 1,
+    });
+  }
+  return stages;
+}
+
+function stageReply(data: GameData, leadId: string, stage: PhoneStage): ReplyId | undefined {
+  return (["engage", "boundary"] as const).find(id =>
+    data.rel.leads[leadId]?.pivotalChoices.includes(stage.prefix + id)
+  );
+}
 
 export interface PhoneContact {
   available: boolean;
@@ -80,18 +122,26 @@ export function phoneContact(data: GameData, leadId: string): PhoneContact | nul
     (lead.id === "davis" && data.free.npcTalks.includes("davis_encounter"));
   if (!available) return { available: false, opened: false, canReply: false, history: [], choices: [] };
 
-  const selected = (["engage", "boundary"] as const).find(id =>
-    data.rel.leads[lead.id]?.pivotalChoices.includes(beatPrefix + id)
-  );
-  const history: Message[] = [{ sender: "lead", text: script.opener }];
-  if (selected) {
-    history.push({ sender: "player", text: script[selected][0] }, { sender: "lead", text: script[selected][1] });
+  void script;
+  const stages = phoneStages(data, lead.id).filter(s => s.unlocked);
+  const history: Message[] = [];
+  let opened = false;
+  let current: PhoneStage | undefined;
+  for (const stage of stages) {
+    const selected = stageReply(data, lead.id, stage);
+    history.push({ sender: "lead", text: stage.script.opener });
+    if (selected) {
+      opened = true;
+      history.push({ sender: "player", text: stage.script[selected][0] }, { sender: "lead", text: stage.script[selected][1] });
+    } else if (!current) {
+      current = stage;
+    }
   }
-  const canReply = !selected && !data.rel.endingLocked;
-  const choices = canReply
-    ? (["engage", "boundary"] as const).map(id => ({ id, text: script[id][0] }))
+  const canReply = !!current && !data.rel.endingLocked;
+  const choices = canReply && current
+    ? (["engage", "boundary"] as const).map(id => ({ id, text: current!.script[id][0] }))
     : [];
-  return { available, opened: !!selected, canReply, history, choices };
+  return { available, opened, canReply, history, choices };
 }
 
 export function replyToContact(data: GameData, leadId: string, choiceId: string): { ok: boolean; data: GameData; message: string } {
@@ -100,9 +150,12 @@ export function replyToContact(data: GameData, leadId: string, choiceId: string)
   if (!contact.canReply) return { ok: false, data, message: "这段对话已结束" };
   const choice = contact.choices.find(c => c.id === choiceId);
   if (!choice) return { ok: false, data, message: "这条回复不存在" };
+  const stage = phoneStages(data, leadId).find(s => s.unlocked && !stageReply(data, leadId, s));
+  if (!stage) return { ok: false, data, message: "这段对话已结束" };
+  const trust = choice.id === "engage" ? stage.trust : 0;
   const rel = adjustRelation(data.rel, leadId, {
-    trust: choice.id === "engage" ? 2 : 0,
-    pivotalChoice: beatPrefix + choice.id,
+    trust,
+    pivotalChoice: stage.prefix + choice.id,
   });
-  return { ok: true, data: { ...data, rel }, message: choice.id === "engage" ? "已收到游戏内回复 · 信任 +2" : "已收到游戏内回复" };
+  return { ok: true, data: { ...data, rel }, message: trust ? `已收到游戏内回复 · 信任 +${trust}` : "已收到游戏内回复" };
 }

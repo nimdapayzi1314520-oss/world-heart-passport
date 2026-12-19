@@ -7,12 +7,12 @@ import {
 
 const s0 = initialUnlockState();
 
-describe("30 天多条件章节解锁", () => {
-  it("生成 30 个章节，每章至少一条解锁条件", () => {
-    expect(CHAPTERS).toHaveLength(30);
+describe("32 天多条件章节解锁", () => {
+  it("生成 32 个章节，每章至少一条解锁条件", () => {
+    expect(CHAPTERS).toHaveLength(32);
     expect(CHAPTERS.every((c) => c.conditions.length > 0)).toBe(true);
     expect(CHAPTERS[0].day).toBe(1);
-    expect(CHAPTERS[29].day).toBe(30);
+    expect(CHAPTERS[31].day).toBe(32);
   });
 
   it("条件类型覆盖全部 7 种解锁方式", () => {
@@ -47,21 +47,21 @@ describe("30 天多条件章节解锁", () => {
     expect(ev.reason).toContain("关键伏笔未完成");
   });
 
-  it("Day 21 可由入场前条件解锁，锁线选择随后写入锁线伏笔", () => {
-    const readyToEnter = { ...s0, currentDay: 20, stamps: ["1", "2", "3", "4", "5", "6"] };
-    expect(evaluateChapter(21, readyToEnter).unlocked).toBe(true);
-    const beforeChoice = { ...readyToEnter, currentDay: 21, affinity: { davis: 90 } };
-    expect(evaluateChapter(22, beforeChoice).unlocked).toBe(false);
+  it("Day 23 可由入场前条件解锁，锁线选择随后写入锁线伏笔", () => {
+    const readyToEnter = { ...s0, currentDay: 22, stamps: ["1", "2", "3", "4", "5", "6"] };
+    expect(evaluateChapter(23, readyToEnter).unlocked).toBe(true);
+    const beforeChoice = { ...readyToEnter, currentDay: 23, affinity: { davis: 90 } };
+    expect(evaluateChapter(24, beforeChoice).unlocked).toBe(false);
     const afterChoice = recordLockChoice(beforeChoice);
     expect(afterChoice.completedMain).toContain(LOCK_EVENT_ID);
-    expect(evaluateChapter(22, afterChoice).unlocked).toBe(true);
+    expect(evaluateChapter(24, afterChoice).unlocked).toBe(true);
   });
 
   it("好感度可解锁锁线后路线日，但需先完成锁线伏笔", () => {
-    const noLock = { ...s0, currentDay: 21, affinity: { davis: 90 } };
-    expect(evaluateChapter(22, noLock).unlocked).toBe(false);
-    const withLock = { ...noLock, completedMain: ["nine_day21_lock"] };
-    expect(evaluateChapter(22, withLock).unlocked).toBe(true);
+    const noLock = { ...s0, currentDay: 23, affinity: { davis: 90 } };
+    expect(evaluateChapter(24, noLock).unlocked).toBe(false);
+    const withLock = { ...noLock, completedMain: ["nine_day23_lock"] };
+    expect(evaluateChapter(24, withLock).unlocked).toBe(true);
   });
 
   it("顺序推进：未解锁章节不能跳过", () => {

@@ -166,3 +166,7 @@ assets/3d/source/external/
 client/public/__manus__/version.json
 .project-config.json
 client/public/assets/3d/dev/players/r3-player-candidate-manifest.json
+
+# CG 重制版资产（Muse 重做，非原版原件）需要入库
+!client/src/v4/assets-cg/*.mp4
+!client/src/v4/assets-cg/*.jpg

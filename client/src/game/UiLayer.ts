@@ -44,6 +44,7 @@ export class UiLayer {
   private root: HTMLDivElement;
   private touchControls?: ReturnType<typeof bindTouchControls>;
   private avatarPreview: AvatarPreview | null = null;
+  private confirmOverlay: HTMLDivElement | null = null;
   private transitionOverlay: HTMLDivElement | null = null;
   private transitionStartedAt = 0;
   private transitionTimeout: number | null = null;
@@ -276,11 +277,53 @@ export class UiLayer {
     if (canContinue) {
       this.root.innerHTML = `<main class="whp-title whp-title--resume"><section class="whp-passport"><img class="whp-passport__mark" src="${ASSETS.mark}" alt="${CANONICAL_TITLE_ZH}徽记" /><p>${CANONICAL_TITLE_EN}</p><h1>继续旅程</h1><span>NEW YORK · DAY 1</span><button type="button" class="whp-primary" data-continue>继续旅程</button><button type="button" class="whp-quiet" data-new>新旅程</button></section></main>`;
       this.root.querySelector("[data-continue]")?.addEventListener("click", this.callbacks.onContinue);
-      this.root.querySelector("[data-new]")?.addEventListener("click", () => { if (window.confirm("开始新旅程会覆盖当前进度，是否继续？")) this.callbacks.onNewGame(); });
+      this.root.querySelector("[data-new]")?.addEventListener("click", () => this.showNewGameConfirm());
       return;
     }
     this.root.innerHTML = `<main class="whp-title"><div class="whp-title__atmosphere"></div><section class="whp-passport"><img class="whp-passport__mark" src="${ASSETS.mark}" alt="${CANONICAL_TITLE_ZH}徽记" /><p>${CANONICAL_TITLE_EN}</p><h1>${CANONICAL_TITLE_ZH}</h1><span>点击护照，开始旅程</span><button type="button" class="whp-primary">打开护照</button></section></main>`;
     this.root.querySelector(".whp-primary")?.addEventListener("click", this.callbacks.onNewGame);
+  }
+
+  /** 游戏内确认框（Day One 视觉：深海军蓝/护照金），替代浏览器原生弹窗。
+   *  点取消 / 点遮罩 / 按 Esc 都只关闭确认框，绝不触发 onNewGame。 */
+  private showNewGameConfirm(): void {
+    this.removeConfirm();
+    const overlay = document.createElement("div");
+    overlay.className = "whp-confirm-overlay";
+    overlay.setAttribute("role", "alertdialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "whp-confirm-title");
+    overlay.setAttribute("aria-describedby", "whp-confirm-detail");
+    overlay.style.cssText = "position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:rgba(4,9,15,.72);backdrop-filter:blur(6px);";
+    overlay.innerHTML = `<section style="width:min(400px,100%);box-sizing:border-box;text-align:center;padding:30px 28px 24px;color:#f7f0e5;background:linear-gradient(165deg,#12263c 0%,#0d1b2a 55%,#081420 100%);border:1px solid rgba(200,164,107,.65);border-radius:2px;box-shadow:30px 34px 75px rgba(0,0,0,.46),inset 0 0 0 8px rgba(200,164,107,.055);">
+      <p style="margin:0;font-size:10px;letter-spacing:.34em;text-indent:.34em;color:#c8a46b;">WORLD HEART PASSPORT</p>
+      <h2 id="whp-confirm-title" style="margin:14px 0 0;font-family:'Noto Serif SC',serif;font-weight:600;font-size:24px;letter-spacing:.18em;text-indent:.18em;">开始新旅程</h2>
+      <p id="whp-confirm-detail" style="margin:16px 0 26px;font-size:14px;line-height:1.9;color:#d8cdb4;">开始新旅程会覆盖当前进度，是否继续？</p>
+      <div style="display:flex;gap:10px;">
+        <button type="button" data-confirm-cancel style="flex:1;min-height:50px;padding:12px 16px;font-family:inherit;font-size:15px;letter-spacing:.14em;cursor:pointer;color:#f7f0e5;background:rgba(16,35,48,.7);border:1px solid rgba(200,164,107,.55);border-radius:1px;">取消</button>
+        <button type="button" data-confirm-ok style="flex:1;min-height:50px;padding:12px 16px;font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.14em;cursor:pointer;color:#1a1408;background:linear-gradient(180deg,#d8b875,#c8a46b);border:1px solid #c8a46b;border-radius:1px;">确认开始</button>
+      </div>
+    </section>`;
+    const cancel = () => {
+      this.removeConfirm();
+      this.root.querySelector<HTMLButtonElement>("[data-new]")?.focus();
+    };
+    overlay.querySelector("[data-confirm-cancel]")?.addEventListener("click", cancel);
+    overlay.querySelector("[data-confirm-ok]")?.addEventListener("click", () => {
+      this.removeConfirm();
+      this.callbacks.onNewGame();
+    });
+    overlay.addEventListener("click", (event) => { if (event.target === overlay) cancel(); });
+    overlay.addEventListener("keydown", (event) => { if (event.key === "Escape") cancel(); });
+    this.root.appendChild(overlay);
+    this.confirmOverlay = overlay;
+    // 默认焦点落在「取消」，回车/空格不会误覆盖进度。
+    overlay.querySelector<HTMLButtonElement>("[data-confirm-cancel]")?.focus();
+  }
+
+  private removeConfirm(): void {
+    this.confirmOverlay?.remove();
+    this.confirmOverlay = null;
   }
 
   private renderDeparture(): void {
@@ -425,6 +468,7 @@ export class UiLayer {
   }
 
   private clearControls(): void {
+    this.removeConfirm();
     this.touchControls?.dispose();
     this.touchControls = undefined;
     this.avatarPreview?.dispose();
