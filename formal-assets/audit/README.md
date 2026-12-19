@@ -11,7 +11,19 @@
 - 每位结果依序为直接确认 HE、Day 29 暂缓且 Day 31 补确认 HE、两次暂缓 NE、就此别过 BE、告别独行 NE。Day 23 起独行是 single_he，进度 10。锁线要求好感 24、信任 28、至少一枚本人正旗、零越界。HE 还需 45/55、全部本人正旗、明确承诺、排他确认且未暂停，无 final_part。steady 可取正旗。未发现九条 HE 被排期整体封死。
 - 检查了 ScheduleMigration 的版本门控、早期 M/C/B 重排、Day 3 离别及 Day 20 重逢补记、旧 21→23 锁线与 22–29→24–31 路线、30→32 结局、memory_burn 清理，以及 SaveSystem 的备份与升级。下列部分属于边界风险，未声称正常新档必然触发。
 
+### 跨版本复跑
+
+运行 `node_modules/.bin/tsx formal-assets/audit/legacy.mts`，从 git archive 7d09978 读取 #8 的真实 v2 逻辑，在临时目录逐日模拟九人及独行，在日初和每次选项后存档。跳过引导，旧 Day 21 为恋爱线预置好感 68 和信任 65，单测迁移而非旧版数值可达性。759 次全部读入，二次迁移一致，锁定角色与独行进度保留，日历同步，未发现未结算且无目标又不能推进的状态。见 [legacy.txt](legacy.txt)。旧 21 日尚未锁线落在新 22 日重验印章，完成路线细节后存的档会直接指向下一未完成日。探针没有逐字段比较所有纪念品或测全部异常组合。
+
 ## 高风险
+
+**优先处理自动覆盖。** v4/SaveSystem.ts 214–225、280–308 和 GameEntry.tsx 199–204。拒读未来版本及损坏 JSON 后，writeSlot 仍将无效槽当空槽直接 setItem。用临时 Chromium 配置在 whp-v4-save:autosave 写入 schemaVersion=4，打开护照 → 开始游戏 → 跳过 → 确认旅行者 → 跳过 → 打开菜单 → 人物互动。在这些步骤版本仍为 4，选「拍照打卡」后变成 3，原文丢失。真实 UI 已复现；损坏 JSON 另经函数层验证。建议区分空槽和不可读槽，自动写入不得覆盖不可读原文，提供导出、隔离及明确重置选项。
+
+**存储访问被禁时白屏。** GameEntry.tsx 128 在模块初始化读取 window.localStorage，早于 BootChecks 的异常处理。用 getter 抛 SecurityError 模拟禁用存储，body 为空且记录 Storage denied，正常对照可进入标题。建议将获取 storage 对象本身也包入异常处理并进入可读的启动失败界面。
+
+以上两例在打包后运行 `node formal-assets/audit/storage.cjs`，需要 Playwright 和 Chromium。脚本使用独立临时上下文、本地拦截的 HTTP 响应和模拟存档，不访问用户真实数据。输出见 [storage.txt](storage.txt)。本机文件 URL 受浏览器策略限制，未验证直接双击。
+
+
 
 1. **关系缺失仍被当作成功迁移**。v4/SaveSystem.ts 214–274、488–555，v3/systems/Relationship.ts 278–302。用 buildSlot 创建好感 42 的存档，删除 data.rel.leads，保留 rel.schemaVersion=1，再 migrateSave。返回成功且 Davis 好感为 0，其他人也由空值补齐。与删除整个 rel 会拒绝的行为不一致。旧版升级可能写回降级数据，升级备份可用于恢复。建议对已有关系的版本校验容器和既有角色记录，区分历史缺字段与损坏。
 2. **可读入无法推进的中途档**。同上及 v4/CampaignItinerary.ts 12–14、StoryFlow.ts 67–84。用 Day 24、free.day=1、endingLocked=true、endingId=null 的槽读档。通过校验，目的地为 null，推进仍要求完成 Day 24。单独将 free.day 改成 24 也无法解除结局锁。应校验结局与天数的一致性，明确拒绝或提供可恢复路径，并统一两份日历。

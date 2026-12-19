@@ -1,0 +1,21 @@
+blocked true errors [ 'Storage denied' ] body
+blocked false errors [] body WORLD HEART PASSPORT
+
+世界心动护照
+
+九位男主 · 三十二天 · 十座城市
+
+打开护照
+开始三十二天的旅程
+主菜单
+护照 · 图鉴 · 回忆 · 设置
+
+0.13.0-detai
+打开护照 autosave schema 4
+开始游戏 autosave schema 4
+跳过 autosave schema 4
+确认旅行者 autosave schema 4
+跳过 autosave schema 4
+打开菜单 autosave schema 4
+人物互动 autosave schema 4
+拍照打卡 autosave schema 3

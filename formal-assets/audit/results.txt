@@ -16,3 +16,5 @@ social x20 20
 hidden romance {"flags":["single_route"]} true 49 触发 戴维斯 的隐藏恋爱剧情
 hidden romance {"lockedLeadId":"noah"} true 49 触发 戴维斯 的隐藏恋爱剧情
 hidden romance {"endingLocked":true,"endingId":"ne"} true 49 触发 戴维斯 的隐藏恋爱剧情
+overwrite 存档版本 4 高于当前程序 3，拒绝加载以免破坏数据 true false
+overwrite 存档 JSON 损坏 true false
