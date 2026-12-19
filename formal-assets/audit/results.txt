@@ -1,0 +1,18 @@
+date -99 true 6 0 今天已经和他约过会了
+repeated stamps true
+davis [["he",0],["he",0],["ne",0],["be",0],["ne",1]]
+noah [["he",0],["he",0],["ne",0],["be",0],["ne",1]]
+luca [["he",0],["he",0],["ne",0],["be",0],["ne",1]]
+minato [["he",0],["he",0],["ne",0],["be",0],["ne",1]]
+jaewon [["he",0],["he",0],["ne",0],["be",0],["ne",1]]
+elian [["he",0],["he",0],["ne",0],["be",0],["ne",1]]
+conor [["he",0],["he",0],["ne",0],["be",0],["ne",1]]
+mikkel [["he",0],["he",0],["ne",0],["be",0],["ne",1]]
+alonso [["he",0],["he",0],["ne",0],["be",0],["ne",1]]
+solo [ 'single_he', 10 ]
+missing leads 0
+inconsistent save 24 1 null 请先完成 Day 24 的当前路线剧情
+social x20 20
+hidden romance {"flags":["single_route"]} true 49 触发 戴维斯 的隐藏恋爱剧情
+hidden romance {"lockedLeadId":"noah"} true 49 触发 戴维斯 的隐藏恋爱剧情
+hidden romance {"endingLocked":true,"endingId":"ne"} true 49 触发 戴维斯 的隐藏恋爱剧情
