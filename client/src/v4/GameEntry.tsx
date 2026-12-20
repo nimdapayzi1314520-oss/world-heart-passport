@@ -63,6 +63,11 @@ import {
   exportSaveBundle, importSaveBundle, loadEndingCollection, recordEnding,
   type EndingRecord,
 } from "./Collection";
+import {
+  cueForLateChoiceKind, leadIdFromLines, leadIdFromSpeaker, leadLinesText,
+  resolvePortraitExpression, type PortraitCue, type PortraitExpression,
+} from "./PortraitExpression";
+import { portraitUrl } from "./Portraits";
 
 const DEV_LINKS = (() => {
   try { return typeof window !== "undefined" && showDevLinks(window.location.search); }
@@ -117,13 +122,32 @@ const World3DGame = lazy(() => import("./World3DGame"));
 /** 3D 世界里的对白/选择覆盖层：剧情、探索、约会、活动都在世界里触发，
  *  对白框只是覆盖层，选完回到 3D，不跳回文字主界面。 */
 interface WorldDialogChoice { id: string; label: string; detail?: string; primary?: boolean; onChoose: () => void }
+/** 对白框旁的男主立绘（0.14.0-portraits）：说话人是九位男主之一才有，
+ *  旁白/玩家/管家不带 portrait，保持原样。表情规则见 PortraitExpression.ts。 */
+interface DialogPortrait { leadId: string; expression: PortraitExpression }
 interface WorldDialog {
   title: string;
   subtitle?: string;
   text?: string;
   lines?: readonly { speaker: string; text: string }[];
   effects?: readonly string[];
+  portrait?: DialogPortrait;
   choices: readonly WorldDialogChoice[];
+}
+
+/** 由男主 id + 线索组装立绘；leadId 为空（旁白/玩家/管家）返回 undefined。 */
+function dialogPortrait(
+  leadId: string | null | undefined,
+  cue: PortraitCue = {},
+): DialogPortrait | undefined {
+  if (!leadId) return undefined;
+  return { leadId, expression: resolvePortraitExpression(cue) };
+}
+
+function LeadPortrait({ portrait, className }: { portrait?: DialogPortrait; className: string }) {
+  const url = portrait ? portraitUrl(portrait.leadId, portrait.expression) : undefined;
+  if (!url) return null;
+  return <img className={className} src={url} alt="" aria-hidden="true" draggable={false} />;
 }
 
 type Screen = "world" | "boot" | "title" | "departure" | "butler_cg" | "arrival_cg" | "menu" | "profile" | "game" | "slots" | "passport" | "codex" | "album" | "endings" | "settings" | "help" | "changelog" | "devpanel";
@@ -473,9 +497,9 @@ export default function GameEntry() {
 
   // ============================ 3D 世界互动 ============================
   const closeDialog = useCallback(() => setDialog(null), []);
-  const resultDialog = useCallback((title: string, text: string, effects?: readonly string[]) => {
+  const resultDialog = useCallback((title: string, text: string, effects?: readonly string[], portrait?: DialogPortrait) => {
     setDialog({
-      title, text, effects: effects?.filter(Boolean),
+      title, text, effects: effects?.filter(Boolean), portrait,
       choices: [{ id: "close", label: "继续探索", primary: true, onChoose: closeDialog }],
     });
   }, [closeDialog]);
@@ -489,11 +513,19 @@ export default function GameEntry() {
         title: `${scene.speaker} · ${scene.location}`,
         subtitle: `Day ${scene.day} · ${scene.period} · ${scene.type} 事件`,
         text: scene.text, lines: scene.lines,
+        portrait: dialogPortrait(scene.leadId, {
+          text: leadLinesText(scene.lines, scene.leadId),
+          affinity: data.rel.leads[scene.leadId]?.affinity,
+        }),
         choices: scene.choices.map((c, i) => ({
           id: String(i), label: c.text, detail: c.preview,
           onChoose: () => {
             const r = applyDay(scene, i);
-            resultDialog(r.ok ? "剧情推进" : "还不能这样选", r.message, r.lines);
+            resultDialog(r.ok ? "剧情推进" : "还不能这样选", r.message, r.lines,
+              r.ok ? dialogPortrait(scene.leadId, {
+                quality: c.quality, text: r.lines.join("\n"),
+                affinity: r.data.rel.leads[scene.leadId]?.affinity,
+              }) : undefined);
           },
         })),
       });
@@ -501,17 +533,28 @@ export default function GameEntry() {
     }
     const scene = currentLateScene(data);
     if (!scene) { resultDialog("今日剧情", "今日路线已完成，回旅馆休息推进到下一天。"); return; }
+    const sceneLeadId = leadIdFromSpeaker(scene.speaker) ?? leadIdFromLines(scene.lines);
     setDialog({
       title: `${scene.speaker} · ${scene.location}`,
       subtitle: `Day ${scene.day} · ${scene.period}`,
       text: scene.text, lines: scene.lines,
+      portrait: dialogPortrait(sceneLeadId, {
+        text: sceneLeadId ? leadLinesText(scene.lines, sceneLeadId) : undefined,
+        affinity: sceneLeadId ? data.rel.leads[sceneLeadId]?.affinity : undefined,
+      }),
       choices: scene.choices.map((c) => ({
         id: c.id, label: c.text, detail: c.preview,
         onChoose: () => {
           const r = applyLate(scene, c.id);
           const endingNow = r.ok && r.data.rel.endingLocked ? resolveEnding(r.data.rel) : null;
+          const cue = cueForLateChoiceKind(c.kind);
+          const leadId = c.leadId ?? sceneLeadId;
           resultDialog(endingNow ? `结局 · ${endingNow.name}` : r.ok ? "剧情推进" : "还不能这样选",
-            endingNow ? `${endingNow.description}（${endingNow.reason}）` : r.message, r.lines);
+            endingNow ? `${endingNow.description}（${endingNow.reason}）` : r.message, r.lines,
+            r.ok && cue ? dialogPortrait(leadId, {
+              ...cue, text: r.lines.join("\n"),
+              affinity: leadId ? r.data.rel.leads[leadId]?.affinity : undefined,
+            }) : undefined);
         },
       })),
     });
@@ -565,6 +608,7 @@ export default function GameEntry() {
           setDialog({
             title: `${scene.speaker} · ${scene.location}`, subtitle: "Day 1 · 第一项剧情选择",
             text: scene.text, lines: scene.lines, effects: r.lines,
+            portrait: dialogPortrait(scene.leadId, { text: leadLinesText(scene.lines, scene.leadId) }),
             choices: scene.choices.map((c, i) => ({
               id: String(i), label: c.text, detail: c.preview,
               onChoose: () => {
@@ -574,6 +618,10 @@ export default function GameEntry() {
                   title: "第一枚护照印章",
                   text: cr.stamp ? `护照第一页盖下了「${cr.stamp}」。` : "这次选择没有发放印章，可以在纽约探索中盖下第一枚。",
                   effects: cr.lines,
+                  portrait: cr.ok ? dialogPortrait(scene.leadId, {
+                    quality: c.quality, text: cr.lines.join("\n"),
+                    affinity: cr.data.rel.leads[scene.leadId]?.affinity,
+                  }) : undefined,
                   choices: [
                     ...(!cr.stamp ? [{
                       id: "stamp", label: "在高架公园观察，盖下第一枚印章",
@@ -685,6 +733,9 @@ export default function GameEntry() {
           title: lead ? `${lead.localizedName} · ${lead.occupation}` : point.label,
           subtitle: lead && rel ? `阶段 ${rel.stage} · 好感 ${rel.affinity} / 信任 ${rel.trust}` : point.detail,
           text: npc ? `「${npc.line}」` : lead ? getLore(lead.id)?.firstMeeting ?? point.detail : point.detail,
+          portrait: dialogPortrait(lead?.id ?? npc?.leadId, {
+            text: npc?.line, affinity: rel?.affinity,
+          }),
           choices: [
             ...(npc ? [{
               id: "talk", label: `和${npc.name}交谈`, primary: true,
@@ -1207,6 +1258,10 @@ export default function GameEntry() {
                 const done = data.unlock.completedMain.includes(scene.id);
                 return (
                   <article className={`v4-scene ${done ? "done" : ""}`} key={scene.id}>
+                    <LeadPortrait className="v4-scene-portrait" portrait={dialogPortrait(scene.leadId, {
+                      text: leadLinesText(scene.lines, scene.leadId),
+                      affinity: data.rel.leads[scene.leadId]?.affinity,
+                    })} />
                     <div className="v4-scene-meta">{scene.location} · {scene.period} · {scene.speaker} · {scene.type} 事件</div>
                     {done || (destination?.sceneId === scene.id && destination.cityId === data.free.cityId)
                       ? <><p className="v4-scene-text">{scene.text}</p>{scene.lines && <ScriptLines lines={scene.lines} textSpeed={textSpeed} />}</>
@@ -1229,6 +1284,10 @@ export default function GameEntry() {
                   const scene = lateScenes[0];
                   return (
                     <article className="v4-scene">
+                      <LeadPortrait className="v4-scene-portrait" portrait={dialogPortrait(
+                        leadIdFromSpeaker(scene.speaker) ?? leadIdFromLines(scene.lines),
+                        { text: scene.text },
+                      )} />
                       <div className="v4-scene-meta">{scene.location} · {scene.period} · {scene.speaker} · Day {scene.day}</div>
                       {data.rel.endingLocked || (destination?.sceneId === scene.id && destination.cityId === data.free.cityId)
                         ? <><p className="v4-scene-text">{scene.text}</p>{scene.lines && <ScriptLines lines={scene.lines} textSpeed={textSpeed} />}</>
@@ -1496,12 +1555,20 @@ export default function GameEntry() {
       {dateSession && dateDialogView && (
         <div className="v4-dialog-backdrop">
           <section className="v4-dialog" role="dialog" aria-label={dateDialogView.title}>
-            <h2>{dateDialogView.title}</h2>
-            <p className="v4-dialog-text">{dateDialogView.text}</p>
-            <div className="v4-dialog-choices">
-              {dateDialogView.choices.map((c) => (
-                <button key={c.id} className="primary" onClick={() => applyDate(c.id)}>{c.text}</button>
-              ))}
+            <div className="v4-dialog-layout">
+              <LeadPortrait className="v4-dialog-portrait" portrait={dialogPortrait(dateSession.leadId, {
+                quality: dateSession.step === "conversation" ? "positive" : undefined,
+                affinity: data.rel.leads[dateSession.leadId]?.affinity,
+              })} />
+              <div className="v4-dialog-main">
+                <h2>{dateDialogView.title}</h2>
+                <p className="v4-dialog-text">{dateDialogView.text}</p>
+                <div className="v4-dialog-choices">
+                  {dateDialogView.choices.map((c) => (
+                    <button key={c.id} className="primary" onClick={() => applyDate(c.id)}>{c.text}</button>
+                  ))}
+                </div>
+              </div>
             </div>
           </section>
         </div>
@@ -1510,21 +1577,26 @@ export default function GameEntry() {
       {dialog && !dateSession && (
         <div className="v4-dialog-backdrop">
           <section className="v4-dialog" role="dialog" aria-label={dialog.title}>
-            <div className="v4-dialog-head">
-              <div><h2>{dialog.title}</h2>{dialog.subtitle && <small>{dialog.subtitle}</small>}</div>
-              <button aria-label="关闭对白" onClick={closeDialog}>×</button>
-            </div>
-            {dialog.text && <p className="v4-dialog-text">{dialog.text}</p>}
-            {dialog.lines && dialog.lines.length > 0 && <ScriptLines lines={dialog.lines} textSpeed={textSpeed} />}
-            {dialog.effects && dialog.effects.length > 0 && (
-              <div className="v4-effects">{dialog.effects.join(" · ")}</div>
-            )}
-            <div className="v4-dialog-choices">
-              {dialog.choices.map((c) => (
-                <button key={c.id} className={c.primary ? "primary" : ""} onClick={c.onChoose}>
-                  <strong>{c.label}</strong>{c.detail && <small>{c.detail}</small>}
-                </button>
-              ))}
+            <div className="v4-dialog-layout">
+              <LeadPortrait className="v4-dialog-portrait" portrait={dialog.portrait} />
+              <div className="v4-dialog-main">
+                <div className="v4-dialog-head">
+                  <div><h2>{dialog.title}</h2>{dialog.subtitle && <small>{dialog.subtitle}</small>}</div>
+                  <button aria-label="关闭对白" onClick={closeDialog}>×</button>
+                </div>
+                {dialog.text && <p className="v4-dialog-text">{dialog.text}</p>}
+                {dialog.lines && dialog.lines.length > 0 && <ScriptLines lines={dialog.lines} textSpeed={textSpeed} />}
+                {dialog.effects && dialog.effects.length > 0 && (
+                  <div className="v4-effects">{dialog.effects.join(" · ")}</div>
+                )}
+                <div className="v4-dialog-choices">
+                  {dialog.choices.map((c) => (
+                    <button key={c.id} className={c.primary ? "primary" : ""} onClick={c.onChoose}>
+                      <strong>{c.label}</strong>{c.detail && <small>{c.detail}</small>}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </section>
         </div>
@@ -1702,6 +1774,8 @@ function CodexView({ data }: { data: GameData }) {
       <div className="v4-rel-grid">
         {entries.map((e) => (
           <article className={`v4-rel ${e.met ? "" : "locked"}`} key={e.id}>
+            {/* 图鉴用 calm 立绘；未相遇不露脸，保持解锁悬念 */}
+            {e.met && <LeadPortrait className="v4-codex-portrait" portrait={{ leadId: e.id, expression: "calm" }} />}
             <h3>{e.met ? e.localizedName : "？？？"} <small>{e.met ? `${e.englishName} · ${e.age} 岁 · ${e.country} · ${e.city}` : `${e.city} · 尚未相遇`}</small></h3>
             {e.met && e.profile ? (
               <>

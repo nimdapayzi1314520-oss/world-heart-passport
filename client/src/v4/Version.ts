@@ -7,7 +7,7 @@
  */
 
 /** 游戏版本号：每次可运行版本升级时递增。 */
-export const GAME_VERSION = "0.13.1-audit-fixes";
+export const GAME_VERSION = "0.14.0-portraits";
 
 /** 存档数据版本号：结构变化时才递增；迁移逻辑见 SaveSystem.ts。 */
 export const SAVE_SCHEMA_VERSION = 3;
@@ -33,6 +33,7 @@ export const CHANNEL_LABEL: Record<BuildChannel, string> = {
 
 /** 本次更新内容（真实代码变更，逐条对应已实现模块）。 */
 export const RELEASE_NOTES: readonly string[] = [
+  "九位男主立绘表情接入：每人六表情（平静/微笑/脸红/认真/疲惫/惊讶）切格去白底透明、宽 384px WebP 共 54 张约 1.0MB；对白框/约会框/剧情面板旁显示当前说话男主，表情按选择质量+好感+惊讶语气标记映射（positive 好感≥45 脸红、distant 认真、告别疲惫），人物图鉴用平静立绘（未相遇不露脸）；卢卡原图低清先行接入、待补高清。剧情/数值/存档未改",
   "审核修复（Codex PR #9 审核）：不可读存档槽（未来版本/损坏）不再被自动覆盖，原文保留可导出/隔离/明确重置；存储被禁时进入可读启动失败界面不白屏；关系数据损坏拒绝迁移不静默清零；结局/天数不一致的中途档拒绝读入；隐藏恋爱支线与正式约会共用路线守卫；约会副本好感计入关系、汇合地点合法 ID、非法下标扣费前拒绝；社交回精力改为每日一次；印章按集合计数；打包脚本自建输出目录。剧情/数值/判定规则未改，旧存档兼容",
   "细节优化第一批：旅行者创建对齐原版 TravelerStudio（性别/脸型/肤色/发型/发色/服装/鞋色实时预览并写入存档、3D 玩家形象同步，旧档兼容）；九位男主开发代理加五官/服装/配件细节与更自然走路待机；十城地标剪影+渐变天空+街面细节，纽约新增可进入的 Day2 纪录片工作室与 Day3 试映室（程序化室内，非正式 GLB）；修复标题页手机横向溢出与沙箱内 window.confirm 被拦截（换游戏内确认框）",
   "CG 重制：原版两段 CG 与开场图本体经核实不存在，Muse 按 Day One 视觉重做管家交护照、纽约抵达两段真视频 CG（可跳过、字幕叠加、失败兜底分镜）及管家图标、纽约港全景、出发封面，标注为重制版不冒充原件",
@@ -83,6 +84,7 @@ export const MODULES: readonly ModuleStatus[] = [
 ];
 
 export const KNOWN_ISSUES: readonly string[] = [
+  "卢卡立绘原图为 452×301 低清（其余八位 1536×1024），已先行接入对白/图鉴，待补高清原图后重切（文件名不变）",
   "正式 3D 人物模型、表情与骨骼动画缺失，当前为程序化开发代理人物（走路摆动动画）与开发城市街区，不冒充正式美术",
   "7 张发布站参考 PNG 在本机与线上均返回 404，build:review 因此不可用；构建使用 build:ci-source 口径",
   "3 个 *.local-assets.test.ts 需要正式 GLB/Blend 资产，CI 测试口径排除它们",
@@ -100,7 +102,8 @@ export const CHANGELOG: readonly { version: string; date: string; lines: readonl
   { version: "0.11.0-dayone-framework", date: "2026-12-19", lines: ["Day One 大框架：护照标题→出发页→管家 CG→创建旅行者→抵达 CG→3D 世界，UI 统一 Day One 语言"] },
   { version: "0.12.0-cg-remake", date: "2026-12-19", lines: ["CG 重制：两段真视频 CG 与开场图替换分镜占位"] },
   { version: "0.13.0-detail-1", date: "2026-12-19", lines: ["细节优化第一批：捏脸、人物五官动作、十城地标、纽约室内"] },
-  { version: "0.13.1-audit-fixes", date: "2026-12-20", lines: RELEASE_NOTES },
+  { version: "0.13.1-audit-fixes", date: "2026-12-20", lines: ["审核修复（Codex PR #9 审核）：存档槽保护、存储被禁不白屏、关系/中途档校验、支线路线守卫、约会副本口径、社交日标记、印章集合计数、打包自建目录；剧情/数值未改，旧存档兼容"] },
+  { version: "0.14.0-portraits", date: "2026-12-21", lines: RELEASE_NOTES },
 ];
 
 export function completedModules(): readonly ModuleStatus[] {

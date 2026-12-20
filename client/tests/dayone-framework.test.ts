@@ -28,6 +28,6 @@ describe("dayone framework opening", () => {
 
   it("框架标记与版本", () => {
     expect(FRAMEWORK_MARKER).toBe("dayone-framework");
-    expect(GAME_VERSION).toContain("audit-fixes");
+    expect(GAME_VERSION).toContain("portraits");
   });
 });
