@@ -1,20 +1,23 @@
-import { CITIES, CITY_TRANSITIONS, EARLY_END_DAY, FINAL_DAY, LOCK_DAY, ROUTE_END_DAY, ROUTE_START_DAY, SINGAPORE_START_DAY } from "../v3/codex/WorldAtlas";
+import { CITIES, CITY_TRANSITIONS, FINAL_DAY, ROUTE_START_DAY, SINGAPORE_START_DAY } from "../v3/codex/WorldAtlas";
 import { getLead } from "../v3/codex/NineLeads";
 import { applyDayChoice, buildDayScenes } from "../v3/systems/DayScene";
 import { syncUnlock } from "../v3/systems/FreeRoam";
 import type { GameData } from "./SaveSystem";
-import { chooseLate, currentLateScene, recordEarlyRelationship } from "./StoryFlow";
+import { chooseLate, currentLateScene, recordEarlyRelationship, storyPhase } from "./StoryFlow";
 
 export interface StoryDestination { cityId: string; cityName: string; sceneId: string; remote?: boolean }
 
 /** The first unfinished scene is the next stop, including multi-person days. */
 export function nextStoryDestination(data: GameData): StoryDestination | null {
+  // 结局已结算（正常存档必为 Day32）没有待前往的主线地点；天数不一致的
+  // 损坏状态同样不伪造目的地，读入校验与 advanceStory 会明确报错。
   if (!data.intro.completed || data.rel.endingLocked) return null;
   const day = data.unlock.currentDay;
-  const early = day <= EARLY_END_DAY
+  const phase = storyPhase(day);
+  const early = phase === "early"
     ? buildDayScenes(day).find(scene => !data.unlock.completedMain.includes(scene.id))
     : undefined;
-  const late = day > EARLY_END_DAY ? currentLateScene(data) : null;
+  const late = phase !== "early" ? currentLateScene(data) : null;
   const sceneId = early?.id ?? late?.id;
   if (!sceneId) return null;
   // 远程事件（Day7 Davis 通话）不占行程：目的地就是玩家当前城市。
@@ -24,10 +27,10 @@ export function nextStoryDestination(data: GameData): StoryDestination | null {
   }
   // 汇合段（Day20-22）与锁线日（Day23）在新加坡；路线段（Day24-31）回锁线
   // 角色的城市（独行留新加坡）；结局 Day32 回新加坡最终门站。
-  const cityId = day >= SINGAPORE_START_DAY && day <= LOCK_DAY ? "singapore_city"
-    : day >= ROUTE_START_DAY && day <= ROUTE_END_DAY
+  const cityId = day >= SINGAPORE_START_DAY && phase !== "route" && phase !== "final" ? "singapore_city"
+    : phase === "route"
       ? (data.rel.lockedLeadId ? getLead(data.rel.lockedLeadId)?.cityId : "singapore_city")
-      : day === FINAL_DAY ? "singapore_city"
+      : phase === "final" ? "singapore_city"
       : getLead(early?.leadId ?? "")?.cityId;
   const city = CITIES.find(item => item.id === cityId);
   return city ? { cityId: city.id, cityName: city.nameZh, sceneId } : null;

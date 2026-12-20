@@ -275,6 +275,70 @@ export function finalizeEnding(s: RelationshipState): RelationshipState {
   return { ...s, endingId: result.id, endingLocked: true };
 }
 
+const RELATION_STAGES: readonly RelationStage[] = ["acquaintance", "familiar", "close", "romantic", "locked", "parted"];
+
+/**
+ * 已有关系版本（schemaVersion=1）的容器严格校验：区分历史缺字段与损坏。
+ * - leads 容器缺失 / 非对象（含数组）→ 损坏（好感与旗标已丢失，拒绝迁移）；
+ * - 既有角色记录非对象，或记录内已有字段类型损坏 → 损坏；
+ * - 记录内缺字段、缺单个角色键 → 历史缺字段，由 validateRelationshipState 补默认，不误杀。
+ * 返回损坏原因；无损坏（含 rel 本身不是已有关系版本，交由既有校验拒绝）返回 null。
+ */
+export function relationshipContainerProblem(input: unknown): string | null {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const v = input as Partial<RelationshipState>;
+  if (v.schemaVersion !== 1) return null;
+  const leads = (v as { leads?: unknown }).leads;
+  if (!leads || typeof leads !== "object" || Array.isArray(leads)) {
+    return "关系数据 leads 容器缺失或损坏，拒绝迁移以免好感与旗标被清零；原存档已保留";
+  }
+  // 顶层既有字段类型损坏同样拒绝（缺字段是历史兼容，补默认不误杀）：
+  // flags 含锁线/结局旗标，静默清空与删 leads 同等丢数据。
+  const top = v as Record<string, unknown>;
+  for (const field of ["flags", "soloMemories"] as const) {
+    const value = top[field];
+    if (value !== undefined && (!Array.isArray(value) || !value.every((i) => typeof i === "string"))) {
+      return `关系数据字段 ${field} 损坏，拒绝迁移以免好感与旗标被清零；原存档已保留`;
+    }
+  }
+  if (top.soloProgress !== undefined && (typeof top.soloProgress !== "number" || !Number.isFinite(top.soloProgress))) {
+    return "关系数据字段 soloProgress 损坏，拒绝迁移以免好感与旗标被清零；原存档已保留";
+  }
+  if (top.endingLocked !== undefined && typeof top.endingLocked !== "boolean") {
+    return "关系数据字段 endingLocked 损坏，拒绝迁移以免好感与旗标被清零；原存档已保留";
+  }
+  for (const field of ["lockedLeadId", "endingId"] as const) {
+    if (top[field] !== undefined && top[field] !== null && typeof top[field] !== "string") {
+      return `关系数据字段 ${field} 损坏，拒绝迁移以免好感与旗标被清零；原存档已保留`;
+    }
+  }
+  const numericFields = ["affinity", "trust", "boundaryBrokenCount", "dates"] as const;
+  const stringArrayFields = ["memories", "positiveFlags", "negativeFlags", "pivotalChoices"] as const;
+  for (const lead of NINE_LEADS) {
+    const raw = (leads as Record<string, unknown>)[lead.id];
+    if (raw === undefined) continue; // 缺单个角色键：历史缺字段，补空记录
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      return `关系数据角色记录 leads.${lead.id} 损坏，拒绝迁移以免好感与旗标被清零；原存档已保留`;
+    }
+    const record = raw as Record<string, unknown>;
+    for (const field of numericFields) {
+      if (record[field] !== undefined && (typeof record[field] !== "number" || !Number.isFinite(record[field]))) {
+        return `关系数据角色记录 leads.${lead.id}.${field} 损坏，拒绝迁移以免好感与旗标被清零；原存档已保留`;
+      }
+    }
+    for (const field of stringArrayFields) {
+      const value = record[field];
+      if (value !== undefined && (!Array.isArray(value) || !value.every((i) => typeof i === "string"))) {
+        return `关系数据角色记录 leads.${lead.id}.${field} 损坏，拒绝迁移以免好感与旗标被清零；原存档已保留`;
+      }
+    }
+    if (record.stage !== undefined && !RELATION_STAGES.includes(record.stage as RelationStage)) {
+      return `关系数据角色记录 leads.${lead.id}.stage 损坏，拒绝迁移以免好感与旗标被清零；原存档已保留`;
+    }
+  }
+  return null;
+}
+
 export function validateRelationshipState(input: unknown): { ok: boolean; state: RelationshipState; reason: string } {
   const fresh = initialRelationshipState();
   if (!input || typeof input !== "object") return { ok: false, state: fresh, reason: "非对象" };

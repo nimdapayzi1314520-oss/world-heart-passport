@@ -117,7 +117,8 @@ function sceneContext(data: GameData): SceneContext {
   const mainDone = day <= EARLY_END_DAY
     ? areDayScenesDone(day, data.unlock)
     : lateDayDone(data.unlock) || data.rel.endingLocked;
-  const stampBlocked = day === EARLY_END_DAY && mainDone && data.unlock.stamps.length < 6;
+  const stampCount = new Set(data.unlock.stamps).size;
+  const stampBlocked = day === EARLY_END_DAY && mainDone && stampCount < 6;
   return {
     day,
     cityId,
@@ -131,7 +132,7 @@ function sceneContext(data: GameData): SceneContext {
     convergence: inConvergence(data),
     canAdvance: data.intro.completed && day < FINAL_DAY && mainDone && !stampBlocked,
     advanceBlockedReason: stampBlocked
-      ? `需要至少 6 枚护照印章才能进入锁线日（当前 ${data.unlock.stamps.length} 枚），可通过旅行与探索补齐`
+      ? `需要至少 6 枚护照印章才能进入锁线日（当前 ${stampCount} 枚），可通过旅行与探索补齐`
       : null,
   };
 }

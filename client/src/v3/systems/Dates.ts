@@ -54,6 +54,18 @@ export function dateView(s: DateSession) {
 
 /** 新加坡汇合段（Day20–23 锁线前）九人都在同一座城市，可在汇合地点约会。 */
 export const CONVERGENCE_DATE_SPOT = "新加坡 · 海边夜间栈道";
+/** 汇合地点的合法 ID（写 token 用，不借用某位男主的数字下标）。 */
+export const CONVERGENCE_DATE_SPOT_ID = "convergence";
+
+/**
+ * 路线守卫（正式约会 / 约会副本 / 隐藏恋爱支线共用）：独行、锁线他人、
+ * 已结算结局时不接受恋爱推进；锁本人或未锁线不挡。
+ */
+export function romanceRouteBlocked(rel: RelationshipState, leadId: string): boolean {
+  return rel.endingLocked || rel.flags.includes("single_route")
+    || (!!rel.lockedLeadId && rel.lockedLeadId !== leadId);
+}
+
 export function inConvergence(w: { free: FreeRoamState; unlock: UnlockState }): boolean {
   return w.free.cityId === "singapore_city" && w.unlock.currentDay >= 20 && w.unlock.currentDay <= 23;
 }
@@ -61,7 +73,7 @@ export function inConvergence(w: { free: FreeRoamState; unlock: UnlockState }): 
 function unavailable(w: DateWorld, leadId: string, spot: string): string | null {
   const convergence = inConvergence(w);
   if (!getLead(leadId) || !(DATE_SPOTS[leadId]?.includes(spot) || (convergence && spot === CONVERGENCE_DATE_SPOT))) return "没有这场约会";
-  if (w.rel.endingLocked || w.rel.flags.includes("single_route") || (w.rel.lockedLeadId && w.rel.lockedLeadId !== leadId)) return "当前路线不接受这场约会";
+  if (romanceRouteBlocked(w.rel, leadId)) return "当前路线不接受这场约会";
   if (!convergence && !CITIES.some(c => c.id === w.free.cityId && c.characterIds.includes(leadId))) return "先前往对方所在的城市";
   if (!hasMetLead(w.unlock, leadId)) return "先完成与他的初遇剧情";
   if (hasDatedToday(w.unlock.completedSides, w.unlock.currentDay, leadId)) return "今天已经和他约过会了";

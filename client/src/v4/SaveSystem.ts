@@ -11,7 +11,7 @@
  * 所有函数接受可注入的 StorageLike，便于在 Node/Vitest 下用内存存储测试。
  */
 
-import { CITIES } from "../v3/codex/WorldAtlas";
+import { CITIES, FINAL_DAY } from "../v3/codex/WorldAtlas";
 import { NINE_LEADS } from "../v3/codex/NineLeads";
 import {
   initialUnlockState, validateUnlockState, type UnlockState,
@@ -20,7 +20,8 @@ import {
   initialFreeRoamState, validateFreeRoamState, type FreeRoamState,
 } from "../v3/systems/FreeRoam";
 import {
-  initialRelationshipState, validateRelationshipState, type RelationshipState,
+  initialRelationshipState, relationshipContainerProblem, validateRelationshipState,
+  type RelationshipState,
 } from "../v3/systems/Relationship";
 import { migrateScheduleBundle, stripMemoryBurn, type ScheduleBundle } from "../v3/systems/ScheduleMigration";
 import { BUILD_CHANNEL, GAME_VERSION, SAVE_SCHEMA_VERSION } from "./Version";
@@ -134,6 +135,28 @@ export function validateGameData(input: unknown): { ok: boolean; data: GameData;
   if (!u.ok) return { ok: false, data: fresh, reason: `章节数据无效：${u.reason}` };
   if (!f.ok) return { ok: false, data: fresh, reason: `自由探索数据无效：${f.reason}` };
   if (!r.ok) return { ok: false, data: fresh, reason: `关系数据无效：${r.reason}` };
+  // 已有关系版本下 leads 容器/角色记录损坏：拒绝而不是清零好感后报成功。
+  // 历史缺字段（记录内缺字段、缺单个角色键）已由校验补默认，不在此误杀。
+  const containerProblem = relationshipContainerProblem(v.rel);
+  if (containerProblem) return { ok: false, data: fresh, reason: containerProblem };
+  // 结局一致性：结局只在 Day32 结算。已结算却不在 Day32、或已结算却无
+  // 结局 id 的存档读入后无法推进（目的地为空、推进被锁），明确拒绝读入
+  // 并保留原文，而不是让玩家进游戏后软锁。
+  const day = u.state.currentDay;
+  if (r.state.endingLocked && day !== FINAL_DAY) {
+    return { ok: false, data: fresh, reason: `结局已结算但当前为 Day ${day}，与 Day ${FINAL_DAY} 结局不一致，拒绝读入以免无法推进；原存档已保留` };
+  }
+  if (r.state.endingLocked && !r.state.endingId) {
+    return { ok: false, data: fresh, reason: "结局已结算但缺少结局 id，拒绝读入以免无法推进；原存档已保留" };
+  }
+  // 未结算却带 endingId：该 id 尚未生效（结算时才写入），清除后如实读入，
+  // 不丢任何已结算进度。
+  const rel = !r.state.endingLocked && r.state.endingId
+    ? { ...r.state, endingId: null }
+    : r.state;
+  // 日历以 unlock.currentDay 为准：free.day 只是自由探索的同日镜像，
+  // 不一致时同步而不是拒绝，避免节日/探索计数按错误天数判定。
+  const free = f.state.day === day ? f.state : { ...f.state, day };
   const rawIntro = (v.intro ?? {}) as Partial<IntroProgress>;
   const intro: IntroProgress = {
     step: typeof rawIntro.step === "number" && Number.isInteger(rawIntro.step) && rawIntro.step >= 0 ? rawIntro.step : 0,
@@ -155,7 +178,7 @@ export function validateGameData(input: unknown): { ok: boolean; data: GameData;
       // 旧档无 avatar 字段（或字段损坏）→ normalizeAvatar 给默认外观，
       // 不报错、不丢其他字段；新档的外观原样保留（非法值逐项回退）。
       avatar: normalizeAvatar(v.avatar),
-      unlock: u.state, free: f.state, rel: r.state, intro,
+      unlock: u.state, free, rel, intro,
     },
     reason: "有效",
   };
@@ -201,6 +224,8 @@ export interface MigrationResult {
   slot?: SaveSlot;
   upgradedFrom?: number;
   reason: string;
+  /** 槽内有原文但当前程序读不了（未来版本/损坏/校验失败）；空槽不算不可读。 */
+  unreadable?: boolean;
 }
 
 /**
@@ -234,6 +259,10 @@ export function migrateSave(raw: unknown, id: string, now: number): MigrationRes
   if ((!source.rel || typeof source.rel !== "object") && version >= 1) {
     return { ok: false, reason: "旧存档缺少关系数据（rel），拒绝迁移以免丢失好感与旗标；原存档已保留" };
   }
+  // rel 存在且已是关系版本时，leads 容器/角色记录损坏与删整个 rel 同等
+  // 对待：拒绝迁移、保留原文。legacy 无 rel 时上面已放行（空关系如实导入）。
+  const containerProblem = relationshipContainerProblem(source.rel);
+  if (containerProblem) return { ok: false, reason: containerProblem };
   // 32 天排期映射在校验前完成（版本门控只跑一次）；memory_burn 清理幂等。
   let bundle: ScheduleBundle = { unlock: source.unlock, free: source.free, rel: source.rel };
   if (needsScheduleMigration) {
@@ -277,12 +306,88 @@ export function migrateSave(raw: unknown, id: string, now: number): MigrationRes
   };
 }
 
-export function readSlot(storage: StorageLike, id: string, now = Date.now()): MigrationResult {
-  const raw = storage.getItem(slotKey(id));
-  if (!raw) return { ok: false, reason: "存档槽为空" };
+/**
+ * 存档槽状态：空槽与不可读槽必须区分。不可读槽（未来版本 / 损坏 JSON /
+ * 校验失败）内有玩家原文，自动写入与默认手动写入都不得覆盖它；只能经
+ * 导出原文、隔离重置，或显式 force 确认后覆盖。
+ */
+export type SlotStatus = "empty" | "readable" | "unreadable";
+export interface SlotInspection {
+  id: string;
+  status: SlotStatus;
+  /** 槽内原文；空槽为 null。 */
+  raw: string | null;
+  reason: string;
+  slot?: SaveSlot;
+}
+
+/** 不可读原文隔离区键前缀：隔离重置时原文逐字保存在这里，不删除。 */
+export const QUARANTINE_PREFIX = "whp-v4-quarantine:";
+
+export function inspectSlot(storage: StorageLike, id: string, now = Date.now()): SlotInspection {
+  let raw: string | null;
+  try {
+    raw = storage.getItem(slotKey(id));
+  } catch {
+    return { id, status: "unreadable", raw: null, reason: "浏览器存储访问被拒绝，无法读取存档槽" };
+  }
+  if (raw === null) return { id, status: "empty", raw: null, reason: "存档槽为空" };
   let parsed: unknown;
-  try { parsed = JSON.parse(raw); } catch { return { ok: false, reason: "存档 JSON 损坏" }; }
-  return migrateSave(parsed, id, now);
+  try { parsed = JSON.parse(raw); } catch {
+    return { id, status: "unreadable", raw, reason: "存档 JSON 损坏" };
+  }
+  const r = migrateSave(parsed, id, now);
+  if (!r.ok || !r.slot) return { id, status: "unreadable", raw, reason: r.reason };
+  return { id, status: "readable", raw, reason: r.reason, slot: r.slot };
+}
+
+export function listSlotInspections(storage: StorageLike, now = Date.now()): readonly SlotInspection[] {
+  return SLOT_IDS.map((id) => inspectSlot(storage, id, now));
+}
+
+/** 导出不可读槽原文（逐字），供玩家备份/反馈；可读或空槽明确拒绝。 */
+export function exportUnreadableSlot(
+  storage: StorageLike, id: string, now = Date.now(),
+): { ok: boolean; raw?: string; reason: string } {
+  const inspection = inspectSlot(storage, id, now);
+  if (inspection.status !== "unreadable" || inspection.raw === null) {
+    return { ok: false, reason: inspection.status === "empty" ? "该存档槽为空，没有可导出的原文" : "该存档槽可正常读取，请用存档导出功能" };
+  }
+  return { ok: true, raw: inspection.raw, reason: `已导出${slotLabel(id)}不可读原文（${inspection.reason}）` };
+}
+
+/**
+ * 隔离并重置不可读槽：先把原文逐字复制到隔离区，成功后才清空槽位，
+ * 之后自动/手动写入可正常使用该槽。复制失败时原槽原文保持不变。
+ */
+export function quarantineSlot(
+  storage: StorageLike, id: string, now = Date.now(),
+): { ok: boolean; quarantineKey?: string; reason: string } {
+  const inspection = inspectSlot(storage, id, now);
+  if (inspection.status !== "unreadable" || inspection.raw === null) {
+    return { ok: false, reason: inspection.status === "empty" ? "该存档槽为空，无需隔离重置" : "该存档槽可正常读取，无需隔离重置" };
+  }
+  let quarantineKey = `${QUARANTINE_PREFIX}${id}:${now}`;
+  try {
+    for (let n = 2; storage.getItem(quarantineKey) !== null; n++) {
+      quarantineKey = `${QUARANTINE_PREFIX}${id}:${now}-${n}`;
+    }
+    storage.setItem(quarantineKey, inspection.raw);
+    if (storage.getItem(quarantineKey) !== inspection.raw) {
+      return { ok: false, reason: "隔离复制校验失败，原存档原文保持不变" };
+    }
+    storage.removeItem(slotKey(id));
+  } catch {
+    return { ok: false, reason: "浏览器存储不可用，隔离重置未完成，原存档原文保持不变" };
+  }
+  return { ok: true, quarantineKey, reason: `${slotLabel(id)}原文已隔离保存（${quarantineKey}），槽位已重置可重新使用` };
+}
+
+export function readSlot(storage: StorageLike, id: string, now = Date.now()): MigrationResult {
+  const inspection = inspectSlot(storage, id, now);
+  if (inspection.status === "empty") return { ok: false, reason: "存档槽为空" };
+  if (inspection.status === "unreadable") return { ok: false, reason: inspection.reason, unreadable: true };
+  return { ok: true, slot: inspection.slot, reason: inspection.reason };
 }
 
 export function listSlots(storage: StorageLike, now = Date.now()): readonly SaveSlot[] {
@@ -294,11 +399,27 @@ export function listSlots(storage: StorageLike, now = Date.now()): readonly Save
   return out.sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
-export function writeSlot(storage: StorageLike, id: string, data: GameData, now = Date.now()): MigrationResult {
+export interface WriteSlotOptions {
+  /**
+   * 显式确认覆盖不可读槽原文。自动存档与默认手动保存绝不传此项；
+   * 只有玩家在界面明确确认（或先隔离重置）后才允许覆盖。
+   */
+  forceOverwriteUnreadable?: boolean;
+}
+
+export function writeSlot(
+  storage: StorageLike, id: string, data: GameData, now = Date.now(), options: WriteSlotOptions = {},
+): MigrationResult {
   const checked = validateGameData(data);
   if (!checked.ok) return { ok: false, reason: `拒绝写入无效存档：${checked.reason}` };
-  const prev = readSlot(storage, id, now);
-  const slot = buildSlot(id, checked.data, now, prev.ok ? prev.slot : undefined);
+  const existing = inspectSlot(storage, id, now);
+  if (existing.status === "unreadable" && !options.forceOverwriteUnreadable) {
+    return {
+      ok: false, unreadable: true,
+      reason: `${slotLabel(id)}是不可读存档（${existing.reason}），原文已保留、未被覆盖；请先导出原文或隔离重置，确认后才能覆盖`,
+    };
+  }
+  const slot = buildSlot(id, checked.data, now, existing.status === "readable" ? existing.slot : undefined);
   try {
     storage.setItem(slotKey(id), JSON.stringify(slot));
     return { ok: true, slot, reason: `${slot.label} 已保存` };

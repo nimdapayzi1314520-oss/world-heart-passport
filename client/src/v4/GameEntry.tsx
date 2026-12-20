@@ -9,12 +9,13 @@ import butlerIcon from "./assets-cg/butler-icon-remake.jpg";
 import harborPanorama from "./assets-cg/harbor-remake.jpg";
 import departureCover from "./assets-cg/departure-remake.jpg";
 import {
-  AUTOSAVE_KEY, BOOT_STEP_LABELS, SHOW_SOURCE_KEY, runBootChecks,
+  AUTOSAVE_KEY, BOOT_STEP_LABELS, SHOW_SOURCE_KEY, acquireBrowserStorage, runBootChecks,
   type BootReport, type BootSettings,
 } from "./BootChecks";
 import {
-  SLOT_IDS, deleteSlot, formatSlotTime, initialGameData, listSlots, restoreLastBackup,
-  selectRecentSlot, shouldWriteAutosave, slotSummary, stampCount, writeSlot, type GameData, type SaveSlot, type StorageLike,
+  SLOT_IDS, deleteSlot, exportUnreadableSlot, formatSlotTime, initialGameData, listSlotInspections,
+  listSlots, quarantineSlot, restoreLastBackup, selectRecentSlot, shouldWriteAutosave, slotLabel,
+  slotSummary, stampCount, writeSlot, type GameData, type SaveSlot, type SlotInspection,
 } from "./SaveSystem";
 import {
   BUILD_CHANNEL, CHANGELOG, CHANNEL_LABEL, GAME_VERSION, KNOWN_ISSUES, MODULES,
@@ -63,7 +64,10 @@ import {
   type EndingRecord,
 } from "./Collection";
 
-const DEV_LINKS = typeof window !== "undefined" && showDevLinks(window.location.search);
+const DEV_LINKS = (() => {
+  try { return typeof window !== "undefined" && showDevLinks(window.location.search); }
+  catch { return false; }
+})();
 
 /* 旅行者创建：字段/中文标签/色板与原版 TravelerStudio 完全一致，
    数据合同复用 AvatarDescriptor，不另 invent 字段。 */
@@ -125,7 +129,6 @@ interface WorldDialog {
 type Screen = "world" | "boot" | "title" | "departure" | "butler_cg" | "arrival_cg" | "menu" | "profile" | "game" | "slots" | "passport" | "codex" | "album" | "endings" | "settings" | "help" | "changelog" | "devpanel";
 type Panel = "story" | "interact" | "map" | "phone" | "passport" | "codex" | "album" | "quest" | "relation" | "menu";
 
-const STORAGE: StorageLike | null = typeof window !== "undefined" ? window.localStorage : null;
 const PANELS: readonly (readonly [Panel, string])[] = [
   ["story", "剧情 · 对话"], ["interact", "人物互动"], ["map", "地图"], ["phone", "手机"],
   ["passport", "护照 · 印章"], ["codex", "人物图鉴"], ["album", "回忆相册"],
@@ -133,9 +136,17 @@ const PANELS: readonly (readonly [Panel, string])[] = [
 ];
 
 export default function GameEntry() {
+  // 存储对象在组件内安全获取：window.localStorage getter 本身可能抛
+  // SecurityError（禁用存储），绝不能在模块初始化阶段直接读导致白屏。
+  // 获取失败时进入启动失败界面（可读错误 + 重试时重新获取）。
+  const [storageState, setStorageState] = useState(acquireBrowserStorage);
+  const STORAGE = storageState.storage;
   const [screen, setScreen] = useState<Screen>("boot");
   const [data, setData] = useState<GameData>(() => initialGameData());
   const [slots, setSlots] = useState<readonly SaveSlot[]>([]);
+  const [inspections, setInspections] = useState<readonly SlotInspection[]>([]);
+  // 不可读槽的覆盖/隔离重置需二次明确确认：记录待确认的动作。
+  const [confirmAction, setConfirmAction] = useState<{ id: string; action: "overwrite" | "reset" } | null>(null);
   const [boot, setBoot] = useState<BootReport | null>(null);
   const [bootProgress, setBootProgress] = useState(0);
   const [bootLabel, setBootLabel] = useState("准备启动");
@@ -160,6 +171,8 @@ export default function GameEntry() {
   const transitionTimers = useRef<number[]>([]);
   // 刚创建档案/刚读入存档的数据不立即回写 autosave，避免覆盖已有自动存档。
   const autosaveSkipRef = useRef<GameData | null>(null);
+  // autosave 槽不可读被拒写时只提示一次，避免每次状态变化刷屏。
+  const autosaveBlockedRef = useRef(false);
 
   const notify = useCallback((text: string) => setToast(text), []);
   // 3D 世界里的提示自动消失，不长期遮挡画面。
@@ -168,7 +181,11 @@ export default function GameEntry() {
     const t = window.setTimeout(() => setToast(""), 4200);
     return () => window.clearTimeout(t);
   }, [toast]);
-  const refreshSlots = useCallback(() => { if (STORAGE) setSlots(listSlots(STORAGE)); }, []);
+  const refreshSlots = useCallback(() => {
+    if (!STORAGE) return;
+    setSlots(listSlots(STORAGE));
+    setInspections(listSlotInspections(STORAGE));
+  }, [STORAGE]);
 
   // 任务 1：启动检查（真实分阶段进度、失败可重试）
   useEffect(() => {
@@ -177,7 +194,7 @@ export default function GameEntry() {
     if (!STORAGE) {
       setBoot({
         ok: false, progress: 0, completed: [], failedStep: "检查浏览器存储可用性",
-        error: "当前环境无法访问浏览器存储", upgrade: null, slots: [], settings: { autosave: true, showSource: true },
+        error: storageState.error ?? "当前环境无法访问浏览器存储", upgrade: null, slots: [], settings: { autosave: true, showSource: true },
         version: GAME_VERSION, saveSchemaVersion: SAVE_SCHEMA_VERSION,
       });
       return;
@@ -185,14 +202,20 @@ export default function GameEntry() {
     void runBootChecks(STORAGE, (p, l) => { if (!cancelled) { setBootProgress(p); setBootLabel(l); } }).then((r) => {
       if (cancelled) return;
       setBoot(r); setSlots(r.slots); setSettings(r.settings);
+      setInspections(listSlotInspections(STORAGE));
+      setEndingCollection(loadEndingCollection(STORAGE));
       if (r.ok) {
         setScreen("title");
         const rec = r.upgrade?.recovered ?? null;
-        setToast(rec ? `检测到最近有效存档：${slotSummary(rec)}，可用「继续游戏」恢复。` : (r.upgrade?.attempted ? r.upgrade.reason : "启动检查完成，可以开始新旅程。"));
+        const unreadable = listSlotInspections(STORAGE).filter((i) => i.status === "unreadable");
+        const warning = unreadable.length
+          ? `注意：${unreadable.map((i) => slotLabel(i.id)).join("、")}是不可读存档，原文已保留、不会被自动覆盖，可在「选择存档」导出原文或隔离重置。`
+          : "";
+        setToast(`${rec ? `检测到最近有效存档：${slotSummary(rec)}，可用「继续游戏」恢复。` : (r.upgrade?.attempted ? r.upgrade.reason : "启动检查完成，可以开始新旅程。")}${warning}`);
       }
     });
     return () => { cancelled = true; };
-  }, [bootAttempt]);
+  }, [bootAttempt, STORAGE, storageState.error]);
 
   // 任务 5 / 6：自动存档在每次真实状态变化后写入
   useEffect(() => {
@@ -200,8 +223,17 @@ export default function GameEntry() {
     if (!shouldWriteAutosave(data, autosaveSkipRef.current)) { autosaveSkipRef.current = null; return; }
     autosaveSkipRef.current = null;
     const r = writeSlot(STORAGE, "autosave", data);
-    if (r.ok) setSlots(listSlots(STORAGE));
-  }, [data, screen, settings.autosave]);
+    if (r.ok) {
+      autosaveBlockedRef.current = false;
+      setSlots(listSlots(STORAGE));
+      setInspections(listSlotInspections(STORAGE));
+    } else if (r.unreadable && !autosaveBlockedRef.current) {
+      // 自动存档绝不覆盖不可读原文；提示玩家去导出/隔离重置，只提示一次。
+      autosaveBlockedRef.current = true;
+      setInspections(listSlotInspections(STORAGE));
+      setToast(`⚠ ${r.reason}。当前进度未写入自动存档槽，可手动保存到其他槽。`);
+    }
+  }, [data, screen, settings.autosave, STORAGE]);
 
   // 声音：首次用户手势解锁（浏览器自动播放策略），城市切换换环境音，
   // 对话/手机面板压低环境与音乐。
@@ -224,7 +256,7 @@ export default function GameEntry() {
       soundEngine.play("ending");
       setToast("✓ 结局已收入结局收集，可在主菜单查看");
     }
-  }, [data]);
+  }, [data, STORAGE]);
 
   // The refreshed slot list is authoritative. A recovered boot snapshot must not
   // resurrect a slot that the player deleted after startup.
@@ -264,58 +296,95 @@ export default function GameEntry() {
     loadSlot(recent);
   }, [recent, loadSlot, notify]);
 
-  const saveTo = useCallback((id: string) => {
+  const saveTo = useCallback((id: string, forceOverwriteUnreadable = false) => {
     if (!STORAGE) return;
-    const r = writeSlot(STORAGE, id, data);
+    const r = writeSlot(STORAGE, id, data, Date.now(), { forceOverwriteUnreadable });
     if (r.ok && r.slot) { refreshSlots(); soundEngine.play("stamp"); notify(`✓ ${r.reason} · Day ${r.slot.day} · ${r.slot.cityName} · ${r.slot.route}`); }
-    else notify(`✗ ${r.reason}`);
-  }, [data, refreshSlots, notify]);
+    else { refreshSlots(); notify(`✗ ${r.reason}`); }
+  }, [data, refreshSlots, notify, STORAGE]);
 
   const removeSlot = useCallback((id: string) => {
     if (!STORAGE) return;
     notify(deleteSlot(STORAGE, id) ? "✓ 存档槽已删除" : "✗ 该存档槽为空");
     refreshSlots();
-  }, [refreshSlots, notify]);
+  }, [refreshSlots, notify, STORAGE]);
+
+  /** 导出不可读槽原文为文件，供备份/反馈；原文逐字不改。 */
+  const exportRawSlot = useCallback((id: string) => {
+    if (!STORAGE) return;
+    const r = exportUnreadableSlot(STORAGE, id);
+    if (!r.ok || r.raw === undefined) { notify(`✗ ${r.reason}`); return; }
+    const url = URL.createObjectURL(new Blob([r.raw], { type: "text/plain" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = `world-heart-passport-${id}-unreadable.txt`; a.click();
+    URL.revokeObjectURL(url);
+    notify(`✓ ${r.reason}，已下载原文文件`);
+  }, [notify, STORAGE]);
+
+  /** 隔离并重置不可读槽：原文进隔离区保留，槽位清空后可重新使用。 */
+  const resetUnreadableSlot = useCallback((id: string) => {
+    if (!STORAGE) return;
+    const r = quarantineSlot(STORAGE, id);
+    if (r.ok && id === "autosave") autosaveBlockedRef.current = false;
+    refreshSlots();
+    notify(`${r.ok ? "✓" : "✗"} ${r.reason}`);
+  }, [refreshSlots, notify, STORAGE]);
+
+  /**
+   * 不可读槽的覆盖/重置走二次明确确认：第一次点击只进入待确认态并说明
+   * 后果，再点同一按钮才真正执行；点其他动作会切换待确认目标。
+   */
+  const confirmOrRun = useCallback((id: string, action: "overwrite" | "reset", run: () => void) => {
+    if (confirmAction?.id === id && confirmAction.action === action) {
+      setConfirmAction(null);
+      run();
+      return;
+    }
+    setConfirmAction({ id, action });
+    notify(action === "overwrite"
+      ? `⚠ ${slotLabel(id)}是不可读存档，覆盖将丢失其原文（建议先导出原文或隔离重置）。确认请再点一次「确认覆盖」。`
+      : `⚠ 隔离并重置${slotLabel(id)}：原文会保存在隔离区、槽位清空。确认请再点一次「确认隔离重置」。`);
+  }, [confirmAction, notify]);
 
   const rollback = useCallback(() => {
     if (!STORAGE) return;
     const r = restoreLastBackup(STORAGE);
     setRollbackInfo(r.reason); refreshSlots();
     notify(`${r.ok ? "✓" : "✗"} ${r.reason}`);
-  }, [refreshSlots, notify]);
+  }, [refreshSlots, notify, STORAGE]);
 
   const setAutosave = useCallback((v: boolean) => {
     setSettings((s) => ({ ...s, autosave: v }));
-    if (STORAGE) STORAGE.setItem(AUTOSAVE_KEY, v ? "on" : "off");
+    try { if (STORAGE) STORAGE.setItem(AUTOSAVE_KEY, v ? "on" : "off"); } catch { /* 存储被禁时仅本次会话生效 */ }
     notify(v ? "✓ 自动存档已开启" : "✓ 自动存档已关闭（手动存档仍可用）");
-  }, [notify]);
+  }, [notify, STORAGE]);
   const setShowSource = useCallback((v: boolean) => {
     setSettings((s) => ({ ...s, showSource: v }));
-    if (STORAGE) STORAGE.setItem(SHOW_SOURCE_KEY, v ? "on" : "off");
-  }, []);
+    try { if (STORAGE) STORAGE.setItem(SHOW_SOURCE_KEY, v ? "on" : "off"); } catch { /* 存储被禁时仅本次会话生效 */ }
+  }, [STORAGE]);
 
   const updateSound = useCallback((next: SoundSettings) => {
     setSoundSettings(next);
     saveSoundSettings(STORAGE, next);
     soundEngine.unlock(next);
     soundEngine.updateSettings(next);
-  }, []);
+  }, [STORAGE]);
   const updateTextSpeed = useCallback((speed: TextSpeed) => {
     setTextSpeed(speed);
     saveTextSpeed(STORAGE, speed);
-  }, []);
+  }, [STORAGE]);
   const doExportBundle = useCallback(() => {
     if (!STORAGE) return;
     const r = exportSaveBundle(STORAGE);
     setBundleText(r.text);
     notify(r.slotCount > 0 ? `✓ 已导出 ${r.slotCount} 个存档槽，可复制或下载` : "○ 当前没有可导出的存档槽");
-  }, [notify]);
+  }, [notify, STORAGE]);
   const doImportBundle = useCallback(() => {
     if (!STORAGE) return;
     const r = importSaveBundle(STORAGE, bundleText);
     if (r.ok) { refreshSlots(); setEndingCollection(loadEndingCollection(STORAGE)); }
     notify(`${r.ok ? "✓" : "✗"} ${r.reason}`);
-  }, [bundleText, refreshSlots, notify]);
+  }, [bundleText, refreshSlots, notify, STORAGE]);
   const downloadBundle = useCallback(() => {
     if (!bundleText) return;
     const url = URL.createObjectURL(new Blob([bundleText], { type: "application/json" }));
@@ -701,6 +770,44 @@ export default function GameEntry() {
     }
   }, [data, currentExplore, openIntroDialog, openStoryDialog, goToStory, advanceDay, applyFree, applySide, closeDialog, resultDialog, notify]);
 
+  /** 存档槽行（选择存档页与游戏菜单共用）：不可读槽明确提示且不被自动覆盖。 */
+  const renderSlotRow = (id: string, allowSave: boolean) => {
+    const slot = slots.find((s) => s.id === id);
+    const inspection = inspections.find((i) => i.id === id);
+    const unreadable = inspection?.status === "unreadable";
+    const confirming = (action: "overwrite" | "reset") =>
+      confirmAction?.id === id && confirmAction.action === action;
+    return (
+      <div key={id} className={`v4-slot ${slot ? "filled" : ""}`}>
+        <div><strong>{slot?.label ?? slotLabel(id)}</strong>
+          <p>{slot ? slotSummary(slot)
+            : unreadable ? `不可读存档：${inspection.reason}。原文已保留，不会被自动覆盖。`
+            : "空槽"}</p>
+          {slot && <small>创建 {formatSlotTime(slot.createdAt)} · {slot.gameVersion} · {slot.channel === "release" ? "正式版" : "开发版"}</small>}
+          {unreadable && <small>可导出原文备份，或隔离重置后重新使用该槽；覆盖需二次确认。</small>}
+        </div>
+        <div className="v4-slot-actions">
+          {slot && <button onClick={() => loadSlot(slot)}>读取</button>}
+          {allowSave && id !== "autosave" && !unreadable && (
+            <button onClick={() => saveTo(id)}>{slot ? "覆盖保存" : "保存"}</button>
+          )}
+          {unreadable && <button onClick={() => exportRawSlot(id)}>导出原文</button>}
+          {unreadable && (
+            <button onClick={() => confirmOrRun(id, "reset", () => resetUnreadableSlot(id))}>
+              {confirming("reset") ? "确认隔离重置" : "隔离并重置"}
+            </button>
+          )}
+          {allowSave && id !== "autosave" && unreadable && (
+            <button onClick={() => confirmOrRun(id, "overwrite", () => saveTo(id, true))}>
+              {confirming("overwrite") ? "确认覆盖" : "覆盖保存"}
+            </button>
+          )}
+          {slot && <button onClick={() => removeSlot(id)}>删除</button>}
+        </div>
+      </div>
+    );
+  };
+
   // ============================ 启动页 ============================
   if (screen === "boot") {
     return (
@@ -729,7 +836,7 @@ export default function GameEntry() {
             ))}
           </div>
           <div className="v4-boot-actions">
-            {boot && !boot.ok && <button className="primary" onClick={() => { setBoot(null); setBootAttempt((a) => a + 1); }}>重试启动</button>}
+            {boot && !boot.ok && <button className="primary" onClick={() => { setBoot(null); setStorageState(acquireBrowserStorage()); setBootAttempt((a) => a + 1); }}>重试启动</button>}
             {DEV_LINKS && <a href="/?mode=3d">开发试玩台 · 原 3D Day 1 基线 ↗</a>}
           </div>
           <p className="v4-footnote">{GAME_VERSION} · {CHANNEL_LABEL[BUILD_CHANNEL]} · 存档 v{SAVE_SCHEMA_VERSION}</p>
@@ -898,7 +1005,7 @@ export default function GameEntry() {
             ))}
           </div>
         </div>
-        <p className="v4-note">名称与外观会写入存档，外观会带入纽约 Day 1 的 3D 世界；名称留空则使用「旅人」。创建档案会重置当前内存中的旅程并以新的自动存档开始，手动存档槽不会被删除。</p>
+        <p className="v4-note">名称与外观会写入存档，外观会带入纽约 Day 1 的 3D 世界；名称留空则使用「旅人」。创建档案会重置当前内存中的旅程并以新的自动存档开始，手动存档槽不会被删除；若自动存档槽是不可读存档，其原文会被保留、不会被新旅程覆盖，可在「选择存档」导出原文或隔离重置。</p>
         <div className="v4-actions"><button className="primary" onClick={createProfile}>确认旅行者 · 出发去纽约</button></div>
       </ScreenShell>
     );
@@ -909,23 +1016,10 @@ export default function GameEntry() {
     return (
       <ScreenShell title="选择存档" subtitle="显示存档时间 / Day / 城市 / 路线，全部为真实槽位" onBack={() => setScreen(backTarget)}>
         <div className="v4-slotlist">
-          {SLOT_IDS.map((id) => {
-            const slot = slots.find((s) => s.id === id);
-            return (
-              <div key={id} className={`v4-slot ${slot ? "filled" : ""}`}>
-                <div><strong>{slot?.label ?? (id === "autosave" ? "自动存档" : `存档 ${id.replace("slot-", "")}`)}</strong>
-                  <p>{slot ? slotSummary(slot) : "空槽"}</p>
-                  {slot && <small>创建 {formatSlotTime(slot.createdAt)} · {slot.gameVersion} · {slot.channel === "release" ? "正式版" : "开发版"}</small>}
-                </div>
-                <div className="v4-slot-actions">
-                  {slot && <button onClick={() => loadSlot(slot)}>读取</button>}
-                  {slot && <button onClick={() => removeSlot(id)}>删除</button>}
-                </div>
-              </div>
-            );
-          })}
+          {SLOT_IDS.map((id) => renderSlotRow(id, false))}
         </div>
-        <p className="v4-note">自动存档槽由游戏状态自动写入；手动保存请在游戏内「游戏菜单」进行，避免误覆盖。关闭页面后从主菜单「继续游戏」或此处「读取」恢复。</p>
+        <p className="v4-note">自动存档槽由游戏状态自动写入；手动保存请在游戏内「游戏菜单」进行，避免误覆盖。不可读存档（未来版本/损坏）原文会被保留、不会被自动覆盖，可导出原文或隔离重置。关闭页面后从主菜单「继续游戏」或此处「读取」恢复。</p>
+        <p className="v4-toast">{toast}</p>
       </ScreenShell>
     );
   }
@@ -1210,7 +1304,7 @@ export default function GameEntry() {
               {SIDE_ACTIVITIES.map((a) => {
                 // 约会副本/寻宝可选地点（此前 UI 恒为第 1 个，其余地点不可达）。
                 const choices = a.kind === "date_dungeon"
-                  ? (DATE_SPOTS[data.free.activeLeadId ?? "davis"] ?? []).map((spot, i) => ({ label: spot, payload: { placeIndex: i } }))
+                  ? (inConvergence(data) ? [CONVERGENCE_DATE_SPOT] : (DATE_SPOTS[data.free.activeLeadId ?? "davis"] ?? [])).map((spot, i) => ({ label: spot, payload: { placeIndex: i } }))
                   : a.kind === "city_treasure"
                     ? (currentExplore?.places ?? []).map((place, i) => ({ label: place.name, payload: { placeIndex: i } }))
                     : null;
@@ -1368,17 +1462,7 @@ export default function GameEntry() {
             <h2>游戏菜单</h2>
             <h3 className="v4-sub">存档</h3>
             <div className="v4-slotlist">
-              {SLOT_IDS.map((id) => {
-                const slot = slots.find((s) => s.id === id);
-                return <div className={`v4-slot ${slot ? "filled" : ""}`} key={id}>
-                  <div><strong>{slot?.label ?? (id === "autosave" ? "自动存档" : `存档 ${id.replace("slot-", "")}`)}</strong><p>{slot ? slotSummary(slot) : "空槽"}</p></div>
-                  <div className="v4-slot-actions">
-                    {slot && <button onClick={() => loadSlot(slot)}>读取</button>}
-                    {id !== "autosave" && <button onClick={() => saveTo(id)}>{slot ? "覆盖保存" : "保存"}</button>}
-                    {slot && <button onClick={() => removeSlot(id)}>删除</button>}
-                  </div>
-                </div>;
-              })}
+              {SLOT_IDS.map((id) => renderSlotRow(id, true))}
             </div>
             <div className="v4-actions"><button onClick={() => { setBackTarget("game"); setOverlayPanel(null); setScreen("settings"); }}>游戏设置</button>{DEV_LINKS && <button onClick={() => { setBackTarget("game"); setOverlayPanel(null); setScreen("devpanel"); }}>开发者更新面板</button>}<button onClick={() => { setOverlayPanel(null); setScreen("menu"); }}>返回主菜单</button></div>
             <p className="v4-note">返回主菜单不会丢失进度：自动存档与手动槽均写入本机浏览器存储。{DEV_LINKS && <>开发试玩台：<a href="/?mode=3d">原 3D 基线 ↗</a> · <a href="/?mode=v3">V3 ↗</a></>}</p>

@@ -25,5 +25,7 @@ html = html.replace(/<link rel="stylesheet" crossorigin href="\.\/assets\/style-
 html = html.replace(/<script type="module" crossorigin src="\.\/assets\/index-[^"]+"><\/script>/, () => `<script type="module">\n${js}\n</script>`);
 if (html.includes("assets/index-") || html.includes("assets/style-")) throw new Error("内联失败：仍有外部 JS/CSS 引用");
 const out = path.join(root, "dist/whp-playtest.html");
+// 干净检出时根目录可能没有 dist/，自建输出目录，避免 ENOENT。
+fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);
 console.log(`whp-playtest.html ${Buffer.byteLength(html)} bytes -> ${out}`);

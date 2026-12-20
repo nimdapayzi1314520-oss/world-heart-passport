@@ -12,7 +12,10 @@ import type { FreeRoamState } from "./FreeRoam";
 import { syncUnlock, type ActionResult } from "./FreeRoam";
 import { hasMetLead, type UnlockState } from "./ChapterUnlock";
 import { adjustRelation, initialRelationshipState, type RelationshipState } from "./Relationship";
-import { CONVERGENCE_DATE_SPOT, dateDayToken, hasDatedToday, inConvergence } from "./Dates";
+import {
+  CONVERGENCE_DATE_SPOT, CONVERGENCE_DATE_SPOT_ID, dateDayToken, hasDatedToday,
+  inConvergence, romanceRouteBlocked,
+} from "./Dates";
 
 export type SideActivityKind =
   | "date_dungeon" | "fitness" | "city_treasure" | "part_time_job" | "food_exploration"
@@ -46,12 +49,11 @@ interface CoreResult {
   ok: boolean;
   freeRoam: FreeRoamState;
   unlock: UnlockState;
+  rel: RelationshipState;
   message: string;
 }
 
-export interface SideResult extends CoreResult {
-  rel: RelationshipState;
-}
+export type SideResult = CoreResult;
 
 function pushLog(s: FreeRoamState, text: string): FreeRoamState {
   return { ...s, log: [...s.log.slice(-60), text] };
@@ -61,110 +63,121 @@ function pushLog(s: FreeRoamState, text: string): FreeRoamState {
  * 执行支线玩法。payload 说明：
  *  date_dungeon / city_treasure / food_exploration / travel_challenge / social_event 用 { leadId?, placeIndex?, subject? }
  */
-function runSideActivityCore(kind: SideActivityKind, freeRoam: FreeRoamState, unlock: UnlockState, payload: Record<string, unknown> = {}, rel?: RelationshipState): CoreResult {
+function runSideActivityCore(kind: SideActivityKind, freeRoam: FreeRoamState, unlock: UnlockState, payload: Record<string, unknown> = {}, rel: RelationshipState = initialRelationshipState()): CoreResult {
   const def = SIDE_ACTIVITIES.find((d) => d.kind === kind);
-  if (!def) return { ok: false, freeRoam, unlock, message: "未知支线类型" };
+  if (!def) return { ok: false, freeRoam, unlock, rel, message: "未知支线类型" };
   if (def.status === "template") {
-    return { ok: false, freeRoam: pushLog(freeRoam, `○ ${def.title}：${def.description}`), unlock, message: `${def.title} 目前只是可扩展框架，内容待扩展（未标记为完成）` };
+    return { ok: false, freeRoam: pushLog(freeRoam, `○ ${def.title}：${def.description}`), unlock, rel, message: `${def.title} 目前只是可扩展框架，内容待扩展（未标记为完成）` };
   }
   const P = (k: string) => (typeof payload[k] === "string" ? (payload[k] as string) : undefined);
 
   switch (kind) {
     case "date_dungeon": {
       const leadId = P("leadId") ?? freeRoam.activeLeadId;
-      if (!leadId) return { ok: false, freeRoam, unlock, message: "尚未选择同行男主，先通过探索或相遇确定对象" };
+      if (!leadId) return { ok: false, freeRoam, unlock, rel, message: "尚未选择同行男主，先通过探索或相遇确定对象" };
       const lead = getLead(leadId);
-      if (!lead) return { ok: false, freeRoam, unlock, message: "角色资料缺失" };
+      if (!lead) return { ok: false, freeRoam, unlock, rel, message: "角色资料缺失" };
       // 与正式约会同一标准：已初遇、在对方城市、路线不冲突、每日每人一次。
-      if (!hasMetLead(unlock, leadId)) return { ok: false, freeRoam, unlock, message: "先完成与他的初遇剧情" };
+      if (!hasMetLead(unlock, leadId)) return { ok: false, freeRoam, unlock, rel, message: "先完成与他的初遇剧情" };
       const convergence = inConvergence({ free: freeRoam, unlock });
-      if (lead.cityId !== freeRoam.cityId && !convergence) return { ok: false, freeRoam, unlock, message: "先前往对方所在的城市" };
-      if (rel && (rel.endingLocked || rel.flags.includes("single_route") || (rel.lockedLeadId && rel.lockedLeadId !== leadId))) {
-        return { ok: false, freeRoam, unlock, message: "当前路线不接受这场约会" };
+      if (lead.cityId !== freeRoam.cityId && !convergence) return { ok: false, freeRoam, unlock, rel, message: "先前往对方所在的城市" };
+      if (romanceRouteBlocked(rel, leadId)) {
+        return { ok: false, freeRoam, unlock, rel, message: "当前路线不接受这场约会" };
       }
       // 与正式约会共用同日 token：同一天同一人只能约一次（旧副本 token 一并认账）。
       const dayToken = dateDayToken(unlock.currentDay, leadId);
-      if (hasDatedToday(unlock.completedSides, unlock.currentDay, leadId)) return { ok: false, freeRoam, unlock, message: "今天已经和他约过会了" };
-      const spots = DATE_SPOTS[leadId] ?? [];
-      const index = typeof payload.placeIndex === "number" ? (payload.placeIndex as number) : 0;
-      const spot = convergence ? CONVERGENCE_DATE_SPOT : spots[index];
-      if (!spot) return { ok: false, freeRoam, unlock, message: "该男主暂无此约会地点" };
-      if (freeRoam.funds < 20) return { ok: false, freeRoam, unlock, message: "约会副本需要 20 旅行资金" };
-      if (freeRoam.energy < 3) return { ok: false, freeRoam, unlock, message: "约会副本需要至少 3 点精力" };
+      if (hasDatedToday(unlock.completedSides, unlock.currentDay, leadId)) return { ok: false, freeRoam, unlock, rel, message: "今天已经和他约过会了" };
+      // 扣费/写 token 前先校验下标：汇合段只有一个汇合地点（下标 0），
+      // 其余时候下标须落在该男主 DATE_SPOTS 范围内；非法下标直接拒绝。
+      const spots = convergence ? [CONVERGENCE_DATE_SPOT] : (DATE_SPOTS[leadId] ?? []);
+      const index = payload.placeIndex === undefined ? 0 : payload.placeIndex;
+      if (typeof index !== "number" || !Number.isInteger(index) || index < 0 || index >= spots.length) {
+        return { ok: false, freeRoam, unlock, rel, message: "该男主暂无此约会地点" };
+      }
+      const spot = spots[index];
+      const spotId = convergence ? CONVERGENCE_DATE_SPOT_ID : String(index);
+      if (freeRoam.funds < 20) return { ok: false, freeRoam, unlock, rel, message: "约会副本需要 20 旅行资金" };
+      if (freeRoam.energy < 3) return { ok: false, freeRoam, unlock, rel, message: "约会副本需要至少 3 点精力" };
       const affinity = { ...freeRoam.affinity, [leadId]: (freeRoam.affinity[leadId] ?? 0) + 6 };
       const keepsake = `${spot} · 约会纪念`;
       const delta: ActionResult["unlockDelta"] = {
         affinity: { [leadId]: affinity[leadId] },
-        completedSides: [`date_${leadId}_${index}`, dayToken],
-        hiddenEvents: [`date_spot_${index}`],
+        completedSides: [`date_${leadId}_${spotId}`, dayToken],
+        hiddenEvents: [`date_spot_${spotId}`],
       };
       const fr = pushLog({ ...freeRoam, funds: freeRoam.funds - 20, energy: freeRoam.energy - 3, affinity,
         souvenirs: freeRoam.souvenirs.includes(keepsake) ? freeRoam.souvenirs : [...freeRoam.souvenirs, keepsake] },
         `✓ 约会副本：与 ${leadId} 在「${spot}」共度一段没有镜头的时光，好感度 +6，获得「${keepsake}」`);
-      return { ok: true, freeRoam: fr, unlock: syncUnlock(unlock, delta), message: `完成 ${leadId} 的约会副本：${spot}` };
+      // 奖励口径与正式约会统一：副本占用同日正式约会机会，好感就必须落到
+      // 锁线/HE 读取的 rel（+6，与 free.affinity 同步），约会数一并计。
+      const nextRel = adjustRelation(rel, leadId, { affinity: 6, date: true, memory: `约会副本 · ${spot}` });
+      return { ok: true, freeRoam: fr, unlock: syncUnlock(unlock, delta), rel: nextRel, message: `完成 ${leadId} 的约会副本：${spot}` };
     }
     case "fitness": {
-      if (unlock.completedSides.includes(`fitness_day${freeRoam.day}`)) return { ok: false, freeRoam, unlock, message: "今天已经健身过了，明天再来" };
-      if (freeRoam.energy < 4) return { ok: false, freeRoam, unlock, message: "健身需要至少 4 点精力" };
+      if (unlock.completedSides.includes(`fitness_day${freeRoam.day}`)) return { ok: false, freeRoam, unlock, rel, message: "今天已经健身过了，明天再来" };
+      if (freeRoam.energy < 4) return { ok: false, freeRoam, unlock, rel, message: "健身需要至少 4 点精力" };
       const fr = pushLog({ ...freeRoam, energy: freeRoam.energy - 4,
         achievements: freeRoam.achievements.includes("fitness_first") ? freeRoam.achievements : [...freeRoam.achievements, "fitness_first"] },
         "✓ 健身及运动互动：完成一组训练，获得隐藏成就「第一次坚持」");
-      return { ok: true, freeRoam: fr, unlock: syncUnlock(unlock, { completedSides: ["fitness", `fitness_day${freeRoam.day}`] }), message: "完成健身互动" };
+      return { ok: true, freeRoam: fr, unlock: syncUnlock(unlock, { completedSides: ["fitness", `fitness_day${freeRoam.day}`] }), rel, message: "完成健身互动" };
     }
     case "city_treasure": {
       // 按当前所在城市取地点，不按同行者读其他城市的数据。
       const data = exploreDataForCity(freeRoam.cityId);
-      if (!data) return { ok: false, freeRoam, unlock, message: "当前城市没有寻宝地点" };
+      if (!data) return { ok: false, freeRoam, unlock, rel, message: "当前城市没有寻宝地点" };
       const idx = typeof payload.placeIndex === "number" ? (payload.placeIndex as number) : 0;
       const p = data.places[idx];
-      if (!p) return { ok: false, freeRoam, unlock, message: "寻宝地点不存在" };
+      if (!p) return { ok: false, freeRoam, unlock, rel, message: "寻宝地点不存在" };
       const already = freeRoam.souvenirs.includes(p.keepsake);
       const fr = pushLog({ ...freeRoam,
         souvenirs: already ? freeRoam.souvenirs : [...freeRoam.souvenirs, p.keepsake],
         achievements: already ? freeRoam.achievements : [...freeRoam.achievements, `treasure_${data.key}_${idx}`] },
         already ? `○ 城市寻宝：「${p.keepsake}」已在收藏中` : `✓ 城市寻宝：在「${p.name}」找到「${p.keepsake}」`);
-      return { ok: !already, freeRoam: fr, unlock: syncUnlock(unlock, { completedSides: already ? [] : [`treasure_${data.key}_${idx}`], hiddenEvents: already ? [] : [`treasure_${data.key}_${idx}`] }),
+      return { ok: !already, freeRoam: fr, unlock: syncUnlock(unlock, { completedSides: already ? [] : [`treasure_${data.key}_${idx}`], hiddenEvents: already ? [] : [`treasure_${data.key}_${idx}`] }), rel,
         message: already ? "该纪念品已收藏" : `找到「${p.keepsake}」` };
     }
     case "part_time_job": {
-      if (unlock.completedSides.includes(`part_time_job_day${freeRoam.day}`)) return { ok: false, freeRoam, unlock, message: "今天已经兼职过了，明天再来" };
-      if (freeRoam.energy < 4) return { ok: false, freeRoam, unlock, message: "兼职需要至少 4 点精力" };
+      if (unlock.completedSides.includes(`part_time_job_day${freeRoam.day}`)) return { ok: false, freeRoam, unlock, rel, message: "今天已经兼职过了，明天再来" };
+      if (freeRoam.energy < 4) return { ok: false, freeRoam, unlock, rel, message: "兼职需要至少 4 点精力" };
       const fr = pushLog({ ...freeRoam, energy: freeRoam.energy - 4, funds: freeRoam.funds + 35 }, "✓ 兼职：完成一段短工，旅行资金 +35");
-      return { ok: true, freeRoam: fr, unlock: syncUnlock(unlock, { completedSides: ["part_time_job", `part_time_job_day${freeRoam.day}`] }), message: "兼职完成，资金 +35" };
+      return { ok: true, freeRoam: fr, unlock: syncUnlock(unlock, { completedSides: ["part_time_job", `part_time_job_day${freeRoam.day}`] }), rel, message: "兼职完成，资金 +35" };
     }
     case "food_exploration": {
-      if (unlock.completedSides.includes(`food_exploration_day${freeRoam.day}`)) return { ok: false, freeRoam, unlock, message: "今天已经体验过在地美食了，明天再来" };
-      if (freeRoam.funds < 12) return { ok: false, freeRoam, unlock, message: "美食探索需要 12 旅行资金" };
+      if (unlock.completedSides.includes(`food_exploration_day${freeRoam.day}`)) return { ok: false, freeRoam, unlock, rel, message: "今天已经体验过在地美食了，明天再来" };
+      if (freeRoam.funds < 12) return { ok: false, freeRoam, unlock, rel, message: "美食探索需要 12 旅行资金" };
       const subject = P("subject") ?? `${exploreDataForCity(freeRoam.cityId)?.city ?? "当地"}在地小食`;
       const fr = pushLog({ ...freeRoam, funds: freeRoam.funds - 12, energy: Math.min(20, freeRoam.energy + 2),
         souvenirs: freeRoam.souvenirs.includes(`${subject} · 味道笔记`) ? freeRoam.souvenirs : [...freeRoam.souvenirs, `${subject} · 味道笔记`] },
         `✓ 美食探索：${subject}，精力 +2，收下一条城市注脚`);
-      return { ok: true, freeRoam: fr, unlock: syncUnlock(unlock, { completedSides: ["food_exploration", `food_exploration_day${freeRoam.day}`] }), message: `体验${subject}` };
+      return { ok: true, freeRoam: fr, unlock: syncUnlock(unlock, { completedSides: ["food_exploration", `food_exploration_day${freeRoam.day}`] }), rel, message: `体验${subject}` };
     }
     case "travel_challenge": {
       const id = `solo_day${freeRoam.day}`;
-      if (unlock.soloChallenges.includes(id)) return { ok: false, freeRoam, unlock, message: "今日独行旅行挑战已完成" };
-      if (freeRoam.photos.length < 1) return { ok: false, freeRoam, unlock, message: "独行挑战前置条件：至少完成一次拍照打卡" };
+      if (unlock.soloChallenges.includes(id)) return { ok: false, freeRoam, unlock, rel, message: "今日独行旅行挑战已完成" };
+      if (freeRoam.photos.length < 1) return { ok: false, freeRoam, unlock, rel, message: "独行挑战前置条件：至少完成一次拍照打卡" };
       const fr = pushLog(freeRoam, `✓ 独行旅行挑战：按自己的速度走完 Day ${freeRoam.day}，不借助任何关系推进`);
-      return { ok: true, freeRoam: fr, unlock: syncUnlock(unlock, { soloChallenges: [id], completedSides: [id] }), message: "完成独行旅行挑战，可作为章节解锁路径" };
+      return { ok: true, freeRoam: fr, unlock: syncUnlock(unlock, { soloChallenges: [id], completedSides: [id] }), rel, message: "完成独行旅行挑战，可作为章节解锁路径" };
     }
     case "social_event": {
-      if (freeRoam.npcTalks.length < 1) return { ok: false, freeRoam, unlock, message: "多人社交事件前置条件：至少与一位 NPC 交谈" };
+      if (freeRoam.npcTalks.length < 1) return { ok: false, freeRoam, unlock, rel, message: "多人社交事件前置条件：至少与一位 NPC 交谈" };
+      // 与健身/兼职/美食同一口径：日标记限同日一次，防无限回精力；跨天自动重置。
+      // 旧存档只有 "social_event" 无日标记，升级后当天仍可参加一次。
+      if (unlock.completedSides.includes(`social_event_day${freeRoam.day}`)) return { ok: false, freeRoam, unlock, rel, message: "今天已经参加过社交事件了，明天再来" };
       const fr = pushLog({ ...freeRoam, energy: Math.min(20, freeRoam.energy + 1),
         achievements: freeRoam.achievements.includes("social_first") ? freeRoam.achievements : [...freeRoam.achievements, "social_first"] },
         "✓ 多人社交事件：与居民和同行者并肩停留，不进入排他关系");
-      return { ok: true, freeRoam: fr, unlock: syncUnlock(unlock, { completedSides: ["social_event"] }), message: "完成多人社交事件" };
+      return { ok: true, freeRoam: fr, unlock: syncUnlock(unlock, { completedSides: ["social_event", `social_event_day${freeRoam.day}`] }), rel, message: "完成多人社交事件" };
     }
     case "hidden_achievement":
-      return { ok: true, freeRoam: pushLog(freeRoam, `○ 隐藏成就 ${freeRoam.achievements.length} 项 / 纪念品 ${freeRoam.souvenirs.length} 件`), unlock,
+      return { ok: true, freeRoam: pushLog(freeRoam, `○ 隐藏成就 ${freeRoam.achievements.length} 项 / 纪念品 ${freeRoam.souvenirs.length} 件`), unlock, rel,
         message: `已达成隐藏成就 ${freeRoam.achievements.length} 项，收藏纪念品 ${freeRoam.souvenirs.length} 件` };
     case "post_game_free_roam": {
-      if (freeRoam.day < FINAL_DAY) return { ok: false, freeRoam, unlock, message: `通关后自由探索需到达 Day ${FINAL_DAY}` };
-      return { ok: true, freeRoam: pushLog(freeRoam, "○ 通关后自由探索：继续按自己的节奏行走，结局判定不再改变"), unlock,
+      if (freeRoam.day < FINAL_DAY) return { ok: false, freeRoam, unlock, rel, message: `通关后自由探索需到达 Day ${FINAL_DAY}` };
+      return { ok: true, freeRoam: pushLog(freeRoam, "○ 通关后自由探索：继续按自己的节奏行走，结局判定不再改变"), unlock, rel,
         message: "已进入通关后自由探索" };
     }
     default:
-      return { ok: false, freeRoam, unlock, message: "该支线类型尚未实现" };
+      return { ok: false, freeRoam, unlock, rel, message: "该支线类型尚未实现" };
   }
 }
 
@@ -220,6 +233,8 @@ function runHiddenRomance(free: FreeRoamState, unlock: UnlockState, rel: Relatio
   const lead = getLead(id);
   const r = rel.leads[id];
   if (!lead || !r) return { ok: false, freeRoam: free, unlock, rel, message: "角色资料缺失" };
+  // 与正式约会共用路线守卫：独行/锁他人/已结算时不触发隐藏恋爱剧情。
+  if (romanceRouteBlocked(rel, id)) return { ok: false, freeRoam: free, unlock, rel, message: "当前路线不接受这段隐藏剧情" };
   if (!hasMetLead(unlock, id)) return { ok: false, freeRoam: free, unlock, rel, message: "先完成与他的初遇剧情" };
   if (lead.cityId !== free.cityId && rel.lockedLeadId !== id) return { ok: false, freeRoam: free, unlock, rel, message: "先前往对方所在的城市" };
   const memory = `隐藏恋爱剧情 · ${lead.localizedName}`;
@@ -274,7 +289,7 @@ export function runSideActivity(
   if (kind === "festival") return runFestival(freeRoam, unlock, rel);
   if (kind === "hidden_romance") return runHiddenRomance(freeRoam, unlock, rel);
   if (kind === "special_encounter") return runSpecialEncounter(freeRoam, unlock, rel);
-  return { ...runSideActivityCore(kind, freeRoam, unlock, payload, rel), rel };
+  return runSideActivityCore(kind, freeRoam, unlock, payload, rel);
 }
 
 export const PLAYABLE_COUNT = SIDE_ACTIVITIES.filter((a) => a.status === "playable").length;

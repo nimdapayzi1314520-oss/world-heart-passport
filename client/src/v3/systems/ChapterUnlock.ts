@@ -184,8 +184,11 @@ function evaluateCondition(c: UnlockCondition, s: UnlockState): ConditionResult 
       return { condition: c, satisfied: !!c.target && s.completedSides.includes(c.target), detail: `支线 ${c.target ?? "-"} ${s.completedSides.includes(c.target ?? "") ? "已完成" : "未完成"}` };
     case "affinity":
       return { condition: c, satisfied: aff(c.target) >= (c.threshold ?? 55), detail: `好感度 ${aff(c.target)} / ${c.threshold ?? 55}` };
-    case "stamps":
-      return { condition: c, satisfied: s.stamps.length >= (c.threshold ?? 1), detail: `印章 ${s.stamps.length} / ${c.threshold ?? 1}` };
+    case "stamps": {
+      // 按集合计数，与显示端（GameView）一致：同一印章重复写入不重复计数。
+      const stampCount = new Set(s.stamps).size;
+      return { condition: c, satisfied: stampCount >= (c.threshold ?? 1), detail: `印章 ${stampCount} / ${c.threshold ?? 1}` };
+    }
     case "city_explore":
       return { condition: c, satisfied: s.exploredCities.length >= (c.threshold ?? 1), detail: `探索城市 ${s.exploredCities.length} / ${c.threshold ?? 1}` };
     case "hidden_event":

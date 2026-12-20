@@ -30,6 +30,19 @@ export function recordEarlyRelationship(rel: RelationshipState, scene: DayScene,
   });
 }
 
+/**
+ * 统一日历口径（与 CampaignItinerary 共用，避免两份天数判定漂移）：
+ * Day1–22 早期主线 / Day23 锁线 / Day24–31 路线段 / Day32 结局。
+ * 结局只在 Day32 结算（finalizeEnding），endingLocked 的存档天数必为 FINAL_DAY。
+ */
+export type StoryPhase = "early" | "lock" | "route" | "final";
+export function storyPhase(day: number): StoryPhase {
+  if (day <= EARLY_END_DAY) return "early";
+  if (day === LOCK_DAY) return "lock";
+  if (day >= ROUTE_START_DAY && day <= ROUTE_END_DAY) return "route";
+  return "final";
+}
+
 const HUB = (day: number) => `nine_day${day}_route`;
 const LOCK = `nine_day${LOCK_DAY}_lock`;
 const DONE = (day: number) => `v4_late_completed_${day}`;
@@ -39,7 +52,7 @@ export function lateDayDone(unlock: UnlockState) {
 
 export function currentLateScene(data: GameData) {
   const day = data.unlock.currentDay;
-  if (day === FINAL_DAY && data.rel.endingLocked) return buildEndingScene(data.rel);
+  if (storyPhase(day) === "final" && data.rel.endingLocked) return buildEndingScene(data.rel);
   if (lateDayDone(data.unlock)) return null;
   const scene = buildLateScenes(day, data.rel)[0];
   if (scene && day >= ROUTE_START_DAY && day <= ROUTE_END_DAY && data.unlock.completedMain.includes(HUB(day))) {
@@ -67,7 +80,17 @@ export function chooseLate(data: GameData, sceneId: string, choiceId: string) {
 export function advanceStory(data: GameData) {
   const { unlock } = data;
   const day = unlock.currentDay;
-  if (day >= FINAL_DAY) return advanceChapter(unlock);
+  // 结局已结算则旅程结束；天数不是 FINAL_DAY 说明存档不一致（正常读入已被
+  // SaveSystem 拒绝），运行时也明确报错，不用「请先完成当日剧情」软锁玩家。
+  if (data.rel.endingLocked) {
+    return {
+      ok: false, state: unlock,
+      reason: day === FINAL_DAY
+        ? "结局已结算，旅程已完成"
+        : `结局已结算但当前为 Day ${day}，与 Day ${FINAL_DAY} 结局不一致，拒绝推进以免破坏存档`,
+    };
+  }
+  if (storyPhase(day) === "final") return advanceChapter(unlock);
   if (day < EARLY_END_DAY) {
     if (buildDayScenes(day).length && !areDayScenesDone(day, unlock))
       return { ok: false, state: unlock, reason: `请先完成 Day ${day} 的全部主线剧情` };
@@ -75,7 +98,7 @@ export function advanceStory(data: GameData) {
   }
   if (day === EARLY_END_DAY && !areDayScenesDone(day, unlock))
     return { ok: false, state: unlock, reason: `请先完成 Day ${EARLY_END_DAY} 的全部主线剧情` };
-  if (day === EARLY_END_DAY && unlock.stamps.length < 6) {
+  if (day === EARLY_END_DAY && new Set(unlock.stamps).size < 6) {
     return { ok: false, state: unlock, reason: `Day ${LOCK_DAY} 需要至少 6 枚护照印章，可通过旅行与探索补齐` };
   }
   if (day >= LOCK_DAY && !lateDayDone(unlock)) {

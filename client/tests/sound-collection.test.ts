@@ -162,6 +162,9 @@ describe("存档导出 / 导入", () => {
   it("导出→新存储导入往返，进度与结局收集保留", () => {
     const from = memoryStorage();
     const data = progressedData();
+    // 结局只在 Day32 结算：已结算存档天数须为 32，否则校验拒绝（审核修复）。
+    data.unlock = { ...data.unlock, currentDay: 32 };
+    data.free = { ...data.free, day: 32 };
     data.rel = { ...data.rel, endingId: "single_he", endingLocked: true };
     expect(writeSlot(from, "slot-1", data, 1000).ok).toBe(true);
     recordEnding(from, data, 1000);
@@ -175,7 +178,7 @@ describe("存档导出 / 导入", () => {
     const slots = listSlots(to, 3000);
     expect(slots).toHaveLength(1);
     expect(slots[0].data.playerName).toBe("测试旅人");
-    expect(slots[0].data.unlock.currentDay).toBe(5);
+    expect(slots[0].data.unlock.currentDay).toBe(32);
     expect(loadEndingCollection(to)).toHaveLength(1);
     // 导入前备份存在，可回退
     expect(to.getItem("whp-v4-last-backup")).toBeTruthy();

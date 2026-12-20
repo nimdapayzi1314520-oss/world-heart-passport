@@ -12,6 +12,26 @@ import { NINE_LEADS } from "../v3/codex/NineLeads";
 import { listSlots, upgradeSaves, type SaveSlot, type StorageLike, type UpgradeReport } from "./SaveSystem";
 import { GAME_VERSION, SAVE_SCHEMA_VERSION } from "./Version";
 
+/**
+ * 安全获取浏览器 storage：某些环境（禁用存储 / 隐私策略）下仅读取
+ * window.localStorage 本身就会抛 SecurityError。模块初始化阶段绝不能
+ * 直接读它，否则在启动检查渲染前白屏；这里统一捕获并返回可读错误，
+ * 由启动页以 BootChecks 风格的失败界面呈现并可重试。
+ */
+export function acquireBrowserStorage(): { storage: StorageLike | null; error: string | null } {
+  if (typeof window === "undefined") {
+    return { storage: null, error: "当前环境无法访问浏览器存储" };
+  }
+  try {
+    const storage = window.localStorage;
+    if (!storage) return { storage: null, error: "当前环境无法访问浏览器存储" };
+    return { storage, error: null };
+  } catch (e) {
+    const detail = e instanceof Error ? e.message : String(e);
+    return { storage: null, error: `浏览器存储访问被拒绝（${detail}），请检查隐私模式或站点存储权限后重试` };
+  }
+}
+
 export const AUTOSAVE_KEY = "whp-v4-autosave";
 export const SHOW_SOURCE_KEY = "whp-v4-show-source";
 
