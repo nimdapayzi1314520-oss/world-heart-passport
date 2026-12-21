@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>世界心动护照 · 立绘图鉴</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{font:15px/1.6 system-ui,sans-serif;background:#0e1929;color:#e7e4d9;margin:0;--gold:#e3be82;--line:#344051}
+main{max-width:1200px;padding:3vh 4vw;margin:auto}
+header,footer,.controls,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:18px}h1,h2{font:normal 26px Georgia,"Songti SC",serif;color:var(--gold);letter-spacing:.05em;margin:0}
+small{font:12px Georgia,serif;letter-spacing:.18em;color:#beaa87}button,a{background:none;font:inherit;color:#b7c2cf;cursor:pointer;border:0;text-decoration:none;padding:8px 12px;border-radius:4px}button:hover,a:hover{color:white;background:#263447}button[aria-pressed=true]{color:#14233a;background:var(--gold)}
+nav{justify-content:start;padding:18px 0;gap:5px}section{display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:center}
+#stage{background:radial-gradient(ellipse at center,#314458,#19283b 77%);border-radius:6px;overflow:hidden}#stage[data-tone=light]{background:#e3daca}#stage[data-tone=alpha]{background:repeating-conic-gradient(#a9b5c5 0% 25%,#d6deeb 25% 50%) 0 0/28px 28px}
+#hero{display:block;width:100%;max-height:62vh;object-fit:contain;object-position:bottom}h2{font-size:clamp(24px,2.5vw,36px);letter-spacing:0;margin:10px 0}p{margin:4px 0 22px;color:#b4bfce}
+#emotes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#emotes button{background:#18273b;border:1px solid transparent;padding:0 0 6px;overflow:hidden}#emotes button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#26364a}#emotes img{width:100%;display:block;margin:-9% auto 5px;max-height:16vh;object-fit:contain;object-position:center bottom}
+footer{margin:22px 0 0;padding:12px 0;border-top:1px solid var(--line);color:#a1afbe;font-size:13px}.controls{gap:4px}a{color:var(--gold);border:1px solid #887755}
+@media(max-width:740px){main{padding:16px}section{grid-template-columns:1fr;gap:14px}h1{font-size:22px}#hero{height:36vh}#people{flex-wrap:wrap;gap:2px;padding:9px 0}#people button{font-size:13px;min-width:18%;padding:6px 9px}button{white-space:nowrap}p{font-size:13px;margin-bottom:12px}#emotes{grid-template-columns:repeat(6,1fr);gap:4px}#emotes button{font-size:12px}small{font-size:10px}footer{margin-top:12px}}
+</style></head><body><main>
+<header><h1>世界心动护照　·　立绘图鉴</h1><small>WORLD HEART PASSPORT</small></header>
+<nav id="people" aria-label="角色"></nav>
+<section><div id="stage"><img id="hero" width="512" alt=""></div>
+<article><small id="no"></small><h2 id="name"></h2><p id="bio"></p><div id="emotes" aria-label="表情"></div></article></section>
+<footer><div class="controls" id="tones">底色</div><span>512 × 576　/　透明 PNG</span><a id="save" download>保存当前立绘 ↓</a></footer>
+</main><script>
+const leads=[{"id":"davis","en":"Davis","zh":"戴维斯","age":31,"country":"美国","city":"纽约","role":"独立纪录片导演"},{"id":"noah","en":"Noah","zh":"诺亚","age":29,"country":"加拿大","city":"温哥华","role":"野外救援向导"},{"id":"luca","en":"Luca","zh":"卢卡","age":27,"country":"巴西","city":"里约热内卢","role":"打击乐手／街头艺术家"},{"id":"minato","en":"Fujiwara Minato","zh":"藤原凑","age":30,"country":"日本","city":"东京","role":"能乐师"},{"id":"jaewon","en":"Han Jae-won","zh":"韩载元","age":26,"country":"韩国","city":"首尔","role":"电竞教练／战术分析师"},{"id":"elian","en":"Élian","zh":"埃利安","age":34,"country":"瑞士","city":"日内瓦","role":"精密钟表匠"},{"id":"conor","en":"Conor","zh":"康纳","age":28,"country":"爱尔兰","city":"都柏林","role":"民谣歌手／酒吧主理"},{"id":"mikkel","en":"Mikkel","zh":"米克尔","age":32,"country":"丹麦","city":"哥本哈根","role":"极简建筑设计师"},{"id":"alonso","en":"Alonso","zh":"阿隆索","age":30,"country":"西班牙","city":"巴塞罗那","role":"弗拉明戈舞者／剧场演员"}],emotions=Object.entries({"calm":"平静","smile":"微笑","blush":"脸红","serious":"认真","tired":"疲惫","surprised":"惊讶"}),src={},find=id=>document.getElementById(id)
+let who=0,mood=0,tone=0
+function button(parent,txt,fun){
+ const b=document.createElement('button');b.textContent=txt;b.onclick=fun;find(parent).append(b);return b
+}
+const people=leads.map((a,i)=>button('people',a.zh,()=>{who=i;show()}))
+const moods=emotions.map(([key,zh],i)=>{const b=button('emotes',zh,()=>{mood=i;show()});const img=new Image();img.alt='';b.prepend(img);return b})
+const tones=['海军蓝','暖白','棋盘格'].map((t,i)=>button('tones',t,()=>{tone=i;show()}))
+function show(){
+ const a=leads[who],e=emotions[mood],path=key=>'portraits/'+a.id+'/'+key+'.png',url=key=>src[path(key)]||path(key)
+ find('hero').src=url(e[0]);find('hero').alt=a.zh+' · '+e[1];find('name').textContent=a.zh+'  /  '+a.en;
+ find('no').textContent='0'+(who+1)+'   /   09     ·     '+a.country+'   '+a.city
+ find('bio').textContent=a.age+' 岁　·　'+a.role;find('stage').dataset.tone=['dark','light','alpha'][tone]
+ find('save').href=url(e[0]);find('save').download=a.id+'_'+e[0]+'.png'
+ moods.forEach((b,i)=>b.firstElementChild.src=url(emotions[i][0]))
+ for(const [list,index] of [[people,who],[moods,mood],[tones,tone]])list.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)))
+}
+show()
+</script></body></html>

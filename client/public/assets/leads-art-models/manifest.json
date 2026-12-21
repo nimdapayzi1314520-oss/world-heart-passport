@@ -1,0 +1,1071 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "fed0a6272f56e0bcc0efb69f9d1131598df94d6f",
+  "urlBase": "/assets/leads-art-models/",
+  "pathsRelativeTo": "manifest.json",
+  "project": "世界心动护照",
+  "statusDefinitions": {
+    "DELIVERED": "立绘已交付并完成文件校验，未改动游戏运行时。",
+    "CANDIDATE": "候选模型已通过技术检查，未通过正式美术及游戏内验收。"
+  },
+  "counts": {
+    "portraits": 54,
+    "characters": 10,
+    "scenes": 3
+  },
+  "runtime": {
+    "engine": "Babylon.js",
+    "testedVersion": "9.22.2",
+    "handedness": "left",
+    "up": "+Y",
+    "characterForward": "-Z",
+    "units": "m",
+    "preMirrorAxis": "X",
+    "import": "保留 Babylon 默认 glTF 坐标转换和 __root__，请勿二次镜像。Walk 为原地循环，位移由游戏控制器驱动。",
+    "integrated": false
+  },
+  "leads": [
+    {
+      "id": "davis",
+      "en": "Davis",
+      "zh": "戴维斯",
+      "age": 31,
+      "country": "美国",
+      "city": "纽约",
+      "role": "独立纪录片导演"
+    },
+    {
+      "id": "noah",
+      "en": "Noah",
+      "zh": "诺亚",
+      "age": 29,
+      "country": "加拿大",
+      "city": "温哥华",
+      "role": "野外救援向导"
+    },
+    {
+      "id": "luca",
+      "en": "Luca",
+      "zh": "卢卡",
+      "age": 27,
+      "country": "巴西",
+      "city": "里约热内卢",
+      "role": "打击乐手／街头艺术家"
+    },
+    {
+      "id": "minato",
+      "en": "Fujiwara Minato",
+      "zh": "藤原凑",
+      "age": 30,
+      "country": "日本",
+      "city": "东京",
+      "role": "能乐师"
+    },
+    {
+      "id": "jaewon",
+      "en": "Han Jae-won",
+      "zh": "韩载元",
+      "age": 26,
+      "country": "韩国",
+      "city": "首尔",
+      "role": "电竞教练／战术分析师"
+    },
+    {
+      "id": "elian",
+      "en": "Élian",
+      "zh": "埃利安",
+      "age": 34,
+      "country": "瑞士",
+      "city": "日内瓦",
+      "role": "精密钟表匠"
+    },
+    {
+      "id": "conor",
+      "en": "Conor",
+      "zh": "康纳",
+      "age": 28,
+      "country": "爱尔兰",
+      "city": "都柏林",
+      "role": "民谣歌手／酒吧主理"
+    },
+    {
+      "id": "mikkel",
+      "en": "Mikkel",
+      "zh": "米克尔",
+      "age": 32,
+      "country": "丹麦",
+      "city": "哥本哈根",
+      "role": "极简建筑设计师"
+    },
+    {
+      "id": "alonso",
+      "en": "Alonso",
+      "zh": "阿隆索",
+      "age": 30,
+      "country": "西班牙",
+      "city": "巴塞罗那",
+      "role": "弗拉明戈舞者／剧场演员"
+    }
+  ],
+  "player": "成年男性旅行者",
+  "expressions": {
+    "calm": "平静",
+    "smile": "微笑",
+    "blush": "脸红",
+    "serious": "认真",
+    "tired": "疲惫",
+    "surprised": "惊讶"
+  },
+  "portraits": [
+    {
+      "id": "davis",
+      "expression": "calm",
+      "label": "平静",
+      "status": "DELIVERED",
+      "path": "portraits/davis/calm.png",
+      "bytes": 253045,
+      "sha256": "9edfaacf08ea34d9f4731168b898a1e89ed356d0e543d7732345d95253d4d740",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "davis",
+      "expression": "smile",
+      "label": "微笑",
+      "status": "DELIVERED",
+      "path": "portraits/davis/smile.png",
+      "bytes": 256637,
+      "sha256": "d8db30ec745add7348761796cfa025fa6ee629f251ab7e6b79ac9729cc0bf887",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "davis",
+      "expression": "blush",
+      "label": "脸红",
+      "status": "DELIVERED",
+      "path": "portraits/davis/blush.png",
+      "bytes": 254691,
+      "sha256": "9ee19ead359e9349ad4debb141c4cd64314dfee544b98397bfd4282fd4fffe95",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "davis",
+      "expression": "serious",
+      "label": "认真",
+      "status": "DELIVERED",
+      "path": "portraits/davis/serious.png",
+      "bytes": 254605,
+      "sha256": "fae3839eb05898f9ed91a2dc691a23c9665aeac5a8e5c3723dee66fdec98d7a1",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "davis",
+      "expression": "tired",
+      "label": "疲惫",
+      "status": "DELIVERED",
+      "path": "portraits/davis/tired.png",
+      "bytes": 260877,
+      "sha256": "6d6f0f23b04a3bfb7f07b079040b10ff288b4acaf84ed0075a9ec9f16f0b003b",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "davis",
+      "expression": "surprised",
+      "label": "惊讶",
+      "status": "DELIVERED",
+      "path": "portraits/davis/surprised.png",
+      "bytes": 253288,
+      "sha256": "b80ad58e132998610dcdbd13ea61b0f43176333c45e8090093d4436723a7c13d",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "noah",
+      "expression": "calm",
+      "label": "平静",
+      "status": "DELIVERED",
+      "path": "portraits/noah/calm.png",
+      "bytes": 276635,
+      "sha256": "1a6e326548cc75ae2d48c735cfdd885f6e831c028b078eafee405971d5f61bd5",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "noah",
+      "expression": "smile",
+      "label": "微笑",
+      "status": "DELIVERED",
+      "path": "portraits/noah/smile.png",
+      "bytes": 275312,
+      "sha256": "ca62eb0b71abb731f47c824b7469c48bbd37ed3fd6a096c40d38e8d4cdb2aeea",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "noah",
+      "expression": "blush",
+      "label": "脸红",
+      "status": "DELIVERED",
+      "path": "portraits/noah/blush.png",
+      "bytes": 274796,
+      "sha256": "94f00c3ee8e4143652ce8ae25ffc9cf7958a4c9e574de95141bf964ed0a0d6e4",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "noah",
+      "expression": "serious",
+      "label": "认真",
+      "status": "DELIVERED",
+      "path": "portraits/noah/serious.png",
+      "bytes": 275037,
+      "sha256": "223e17dcaf7b2e320160f3a83972f115fa3ee649b5fa02fa8820e6a108ab1984",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "noah",
+      "expression": "tired",
+      "label": "疲惫",
+      "status": "DELIVERED",
+      "path": "portraits/noah/tired.png",
+      "bytes": 272175,
+      "sha256": "0eaf95e9a16f9c0a540d2e2cfe029a6e5354846ec6eaae8d48ce3601f88d069a",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "noah",
+      "expression": "surprised",
+      "label": "惊讶",
+      "status": "DELIVERED",
+      "path": "portraits/noah/surprised.png",
+      "bytes": 272997,
+      "sha256": "13af689015c08bb8b63c06fc990482d2909317028a770bfa01c4892a4337eb8e",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "luca",
+      "expression": "calm",
+      "label": "平静",
+      "status": "DELIVERED",
+      "path": "portraits/luca/calm.png",
+      "bytes": 284221,
+      "sha256": "d5c884ff99b507f36d26bb9f326c8684c28a4d6fff4788d8dfa584fcb5993b86",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "luca",
+      "expression": "smile",
+      "label": "微笑",
+      "status": "DELIVERED",
+      "path": "portraits/luca/smile.png",
+      "bytes": 283848,
+      "sha256": "eaf9d5a1c49249cf99aded0db6cdc38d3389c8c71f3f9fcb9c6b942ca211bd69",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "luca",
+      "expression": "blush",
+      "label": "脸红",
+      "status": "DELIVERED",
+      "path": "portraits/luca/blush.png",
+      "bytes": 283149,
+      "sha256": "b256a15655321c11c67b7b9c7a741bf366fe9c7058c0c979fd2f14314394781c",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "luca",
+      "expression": "serious",
+      "label": "认真",
+      "status": "DELIVERED",
+      "path": "portraits/luca/serious.png",
+      "bytes": 285207,
+      "sha256": "d573b860304141ec94d4c5fc432fd52352cc0ac5be71fa2170f9f8c93c7ab956",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "luca",
+      "expression": "tired",
+      "label": "疲惫",
+      "status": "DELIVERED",
+      "path": "portraits/luca/tired.png",
+      "bytes": 284675,
+      "sha256": "3fa7b371550d8c0412b4a33368bc005f61730003ff1a34743ddc8b48cec5e8d4",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "luca",
+      "expression": "surprised",
+      "label": "惊讶",
+      "status": "DELIVERED",
+      "path": "portraits/luca/surprised.png",
+      "bytes": 283753,
+      "sha256": "12565733359d19c1598c6c64fc4c6a434b1ff1a6d5f6a71557d1767d84b29a2a",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "minato",
+      "expression": "calm",
+      "label": "平静",
+      "status": "DELIVERED",
+      "path": "portraits/minato/calm.png",
+      "bytes": 254866,
+      "sha256": "5a9d0e3d48dee6125759d4c7ed151c85e314c82e49edc81ed659b21e2306bdda",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "minato",
+      "expression": "smile",
+      "label": "微笑",
+      "status": "DELIVERED",
+      "path": "portraits/minato/smile.png",
+      "bytes": 251218,
+      "sha256": "017b2937c94756b3478645d3b3d87cf7ca18976f774279de21b03d5dcf8acff5",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "minato",
+      "expression": "blush",
+      "label": "脸红",
+      "status": "DELIVERED",
+      "path": "portraits/minato/blush.png",
+      "bytes": 253702,
+      "sha256": "137d83c2d3822ca8e214d8f9a4db4e649f122c1a3b127370270a8b57878874ee",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "minato",
+      "expression": "serious",
+      "label": "认真",
+      "status": "DELIVERED",
+      "path": "portraits/minato/serious.png",
+      "bytes": 255475,
+      "sha256": "473b27973f3d85183fc5c40d90075f7025396878ab3a84eb87e276b6c6826039",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "minato",
+      "expression": "tired",
+      "label": "疲惫",
+      "status": "DELIVERED",
+      "path": "portraits/minato/tired.png",
+      "bytes": 257410,
+      "sha256": "9c9a4f5b59dd69e9445c02da39e281f3946e9430b69e0f412398d674ed6b76b3",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "minato",
+      "expression": "surprised",
+      "label": "惊讶",
+      "status": "DELIVERED",
+      "path": "portraits/minato/surprised.png",
+      "bytes": 254833,
+      "sha256": "ac847efd43c1487c62f39d1add1d3a19f6125008b7c3ce3f905dadd59308c8e0",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "jaewon",
+      "expression": "calm",
+      "label": "平静",
+      "status": "DELIVERED",
+      "path": "portraits/jaewon/calm.png",
+      "bytes": 269252,
+      "sha256": "b67c705edcf76d09c014aaa0c2f20403f71dfdcc4e76127fb5ca32cc0687edeb",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "jaewon",
+      "expression": "smile",
+      "label": "微笑",
+      "status": "DELIVERED",
+      "path": "portraits/jaewon/smile.png",
+      "bytes": 271977,
+      "sha256": "99edd26549123c3b28f7a04a6fe42d516ef430ebd3bd8e58e757c14ed2c136d9",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "jaewon",
+      "expression": "blush",
+      "label": "脸红",
+      "status": "DELIVERED",
+      "path": "portraits/jaewon/blush.png",
+      "bytes": 271676,
+      "sha256": "198b013ba525011511d3b963df1cb28e382da63f572ef2430068e2acc7c7ea8d",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "jaewon",
+      "expression": "serious",
+      "label": "认真",
+      "status": "DELIVERED",
+      "path": "portraits/jaewon/serious.png",
+      "bytes": 270344,
+      "sha256": "ea2b684ccd7758194687deba4e0a1685d63738c4db3595211ab1d83939aa9994",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "jaewon",
+      "expression": "tired",
+      "label": "疲惫",
+      "status": "DELIVERED",
+      "path": "portraits/jaewon/tired.png",
+      "bytes": 271933,
+      "sha256": "94a5c10e844a9bc216b59fd583e2bf8e2b52666d1b6ea1ca798d5177990bb415",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "jaewon",
+      "expression": "surprised",
+      "label": "惊讶",
+      "status": "DELIVERED",
+      "path": "portraits/jaewon/surprised.png",
+      "bytes": 272895,
+      "sha256": "aec488e30ef7ee0c6d2d999c9b8bc8058a59b81670eb0f778ccdb0f881377421",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "elian",
+      "expression": "calm",
+      "label": "平静",
+      "status": "DELIVERED",
+      "path": "portraits/elian/calm.png",
+      "bytes": 222197,
+      "sha256": "d248fd39bcb0063102048449426234502aaee24dec72843be9f1966af1761aca",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "elian",
+      "expression": "smile",
+      "label": "微笑",
+      "status": "DELIVERED",
+      "path": "portraits/elian/smile.png",
+      "bytes": 224629,
+      "sha256": "75ee53be3de231445e7f55ccad9c84d51c4a05f7ffb5b496db4fa8a0f7b090ab",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "elian",
+      "expression": "blush",
+      "label": "脸红",
+      "status": "DELIVERED",
+      "path": "portraits/elian/blush.png",
+      "bytes": 221743,
+      "sha256": "2f48a6c446b43af82c966d4877d5f4f8d1a768b53ebf86388ef438a00adfc0f9",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "elian",
+      "expression": "serious",
+      "label": "认真",
+      "status": "DELIVERED",
+      "path": "portraits/elian/serious.png",
+      "bytes": 222945,
+      "sha256": "1099064867a4774eaae46b242e593dab2f8fa7ad3362bb7bcc45b7b9ff3657a7",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "elian",
+      "expression": "tired",
+      "label": "疲惫",
+      "status": "DELIVERED",
+      "path": "portraits/elian/tired.png",
+      "bytes": 223575,
+      "sha256": "dc6360af744ac0c7745f579da53062e90a8c71a055740661815c7c43cad6e6c4",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "elian",
+      "expression": "surprised",
+      "label": "惊讶",
+      "status": "DELIVERED",
+      "path": "portraits/elian/surprised.png",
+      "bytes": 223769,
+      "sha256": "827a31e5ac1a551cd779c1ce9c52eb8aee140b1c4acbd0ecf896151d5e74ae36",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "conor",
+      "expression": "calm",
+      "label": "平静",
+      "status": "DELIVERED",
+      "path": "portraits/conor/calm.png",
+      "bytes": 284112,
+      "sha256": "979fd0714e069536f6f058e820bf9090febc5e2b448c6e975d1c05b0b5e9fe29",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "conor",
+      "expression": "smile",
+      "label": "微笑",
+      "status": "DELIVERED",
+      "path": "portraits/conor/smile.png",
+      "bytes": 283582,
+      "sha256": "5d4991bd506637586384ec3f9a1c0b644b52a31a0f514e380c41a8b924010038",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "conor",
+      "expression": "blush",
+      "label": "脸红",
+      "status": "DELIVERED",
+      "path": "portraits/conor/blush.png",
+      "bytes": 281949,
+      "sha256": "336bb397fc683d514a05621866cbda102188e99a7530b09d2111065f8c6946d2",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "conor",
+      "expression": "serious",
+      "label": "认真",
+      "status": "DELIVERED",
+      "path": "portraits/conor/serious.png",
+      "bytes": 284057,
+      "sha256": "2221acd2dd083b755e1a8e81a2cd0311b7ebaae673a1bd1af270c47839b4fbdf",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "conor",
+      "expression": "tired",
+      "label": "疲惫",
+      "status": "DELIVERED",
+      "path": "portraits/conor/tired.png",
+      "bytes": 283861,
+      "sha256": "104f4a10c042969010645fde715dabc8567f037d90317b011e8be2a8446e3c1b",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "conor",
+      "expression": "surprised",
+      "label": "惊讶",
+      "status": "DELIVERED",
+      "path": "portraits/conor/surprised.png",
+      "bytes": 282818,
+      "sha256": "931c4cb94a044e50530d50abca3b75bb5c6370a3bf82f7d02d6554489f91b5a6",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "mikkel",
+      "expression": "calm",
+      "label": "平静",
+      "status": "DELIVERED",
+      "path": "portraits/mikkel/calm.png",
+      "bytes": 233417,
+      "sha256": "63b467374fe56495db4d38fc769f917ffa3d03abd7a1bf75c7a0f499382633f4",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "mikkel",
+      "expression": "smile",
+      "label": "微笑",
+      "status": "DELIVERED",
+      "path": "portraits/mikkel/smile.png",
+      "bytes": 237667,
+      "sha256": "713fd0c87f5406421dacedf5d80d16df45b2fa946aaf54b966c0c12c4c4688e1",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "mikkel",
+      "expression": "blush",
+      "label": "脸红",
+      "status": "DELIVERED",
+      "path": "portraits/mikkel/blush.png",
+      "bytes": 234947,
+      "sha256": "74054dda0ca748e264b2ad345b750458ee5dbff50b7379ab770b8e64f5d27f0d",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "mikkel",
+      "expression": "serious",
+      "label": "认真",
+      "status": "DELIVERED",
+      "path": "portraits/mikkel/serious.png",
+      "bytes": 235760,
+      "sha256": "015473854a87f364d4017112c93cc56c792e6fc01dd5918fbf87a2ab212c1fcd",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "mikkel",
+      "expression": "tired",
+      "label": "疲惫",
+      "status": "DELIVERED",
+      "path": "portraits/mikkel/tired.png",
+      "bytes": 237997,
+      "sha256": "c18dd411dc69dde15b08e93b837a8be57e4ff48280707ac423d7ce6d42ec1365",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "mikkel",
+      "expression": "surprised",
+      "label": "惊讶",
+      "status": "DELIVERED",
+      "path": "portraits/mikkel/surprised.png",
+      "bytes": 235050,
+      "sha256": "bf05f080e3e2e5245a9071260a6582e299df0500552a48bef85ea5ce9e0730be",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "alonso",
+      "expression": "calm",
+      "label": "平静",
+      "status": "DELIVERED",
+      "path": "portraits/alonso/calm.png",
+      "bytes": 237592,
+      "sha256": "146aab3c0a7d5bc990cb01b1cb82b4d63ea32403393a6f6c2c84af0627a7bf71",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "alonso",
+      "expression": "smile",
+      "label": "微笑",
+      "status": "DELIVERED",
+      "path": "portraits/alonso/smile.png",
+      "bytes": 238287,
+      "sha256": "ae416bf07001094e96479152ce8bbe866bd9bb6cb8641377c75f4dea8ecc5804",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "alonso",
+      "expression": "blush",
+      "label": "脸红",
+      "status": "DELIVERED",
+      "path": "portraits/alonso/blush.png",
+      "bytes": 236377,
+      "sha256": "e38e59e793b162c0e9ae4c29eeb00e22f80c4b5532386eae6d1051e3ca00f74f",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "alonso",
+      "expression": "serious",
+      "label": "认真",
+      "status": "DELIVERED",
+      "path": "portraits/alonso/serious.png",
+      "bytes": 236280,
+      "sha256": "919a56a3629230e26acf3e38ffd843416f2357181296297596729ae928448c83",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "alonso",
+      "expression": "tired",
+      "label": "疲惫",
+      "status": "DELIVERED",
+      "path": "portraits/alonso/tired.png",
+      "bytes": 238514,
+      "sha256": "5753d6e7190ee8bf15e8912be866c511e4840139263c25f4d6977ee6a049ab1c",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    },
+    {
+      "id": "alonso",
+      "expression": "surprised",
+      "label": "惊讶",
+      "status": "DELIVERED",
+      "path": "portraits/alonso/surprised.png",
+      "bytes": 237924,
+      "sha256": "da78c75bb97e882ae7e10e29517eed6a65b396976fe661d677c9280a8222a759",
+      "width": 512,
+      "height": 576,
+      "format": "RGBA8"
+    }
+  ],
+  "characters": [
+    {
+      "id": "davis",
+      "status": "CANDIDATE",
+      "formalAssetReady": false,
+      "path": "models/characters/davis_rig_lh.glb",
+      "bytes": 1085612,
+      "sha256": "e1ef585bcd47c6ed3d28276c906d36b8f88a60516e7187348f01add1d257fda1",
+      "bones": 52,
+      "skinnedMeshes": 10,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Dialogue"
+      ],
+      "heightM": 1.86,
+      "remaining": "近景脸部及服装一致性、动作融合和穿插检查，待游戏内验收"
+    },
+    {
+      "id": "noah",
+      "status": "CANDIDATE",
+      "formalAssetReady": false,
+      "path": "models/characters/noah_rig_lh.glb",
+      "bytes": 1173496,
+      "sha256": "756f9cb145f96f8b51053f82e2e81e827593919069332b6f48b8cdc3f7949f26",
+      "bones": 52,
+      "skinnedMeshes": 10,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Dialogue"
+      ],
+      "heightM": 1.89,
+      "remaining": "近景脸部及服装一致性、动作融合和穿插检查，待游戏内验收"
+    },
+    {
+      "id": "luca",
+      "status": "CANDIDATE",
+      "formalAssetReady": false,
+      "path": "models/characters/luca_rig_lh.glb",
+      "bytes": 1207260,
+      "sha256": "5c242ac95510adf582fceed6bb1244674c432bc6f472f33014b91ed8054e473f",
+      "bones": 52,
+      "skinnedMeshes": 9,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Dialogue"
+      ],
+      "heightM": 1.78,
+      "remaining": "近景脸部及服装一致性、动作融合和穿插检查，待游戏内验收"
+    },
+    {
+      "id": "minato",
+      "status": "CANDIDATE",
+      "formalAssetReady": false,
+      "path": "models/characters/minato_rig_lh.glb",
+      "bytes": 1179372,
+      "sha256": "89bb4789a6dfe26d3b6a2944c03973f3a61d27723fca8bff699c59d6b2cd3ebe",
+      "bones": 52,
+      "skinnedMeshes": 8,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Dialogue"
+      ],
+      "heightM": 1.81,
+      "remaining": "近景脸部及服装一致性、动作融合和穿插检查，待游戏内验收"
+    },
+    {
+      "id": "jaewon",
+      "status": "CANDIDATE",
+      "formalAssetReady": false,
+      "path": "models/characters/jaewon_rig_lh.glb",
+      "bytes": 938552,
+      "sha256": "b3ab00f83e97dc3bf2d213aa2f99515aa31a883e87a30ef4662f003ece73277e",
+      "bones": 52,
+      "skinnedMeshes": 9,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Dialogue"
+      ],
+      "heightM": 1.77,
+      "remaining": "近景脸部及服装一致性、动作融合和穿插检查，待游戏内验收"
+    },
+    {
+      "id": "elian",
+      "status": "CANDIDATE",
+      "formalAssetReady": false,
+      "path": "models/characters/elian_rig_lh.glb",
+      "bytes": 1063124,
+      "sha256": "e944d10d779c1b32b4007a704b73dbbc6d8b171cca1fc1d2fefbc97b3daa7c7c",
+      "bones": 52,
+      "skinnedMeshes": 10,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Dialogue"
+      ],
+      "heightM": 1.82,
+      "remaining": "近景脸部及服装一致性、动作融合和穿插检查，待游戏内验收"
+    },
+    {
+      "id": "conor",
+      "status": "CANDIDATE",
+      "formalAssetReady": false,
+      "path": "models/characters/conor_rig_lh.glb",
+      "bytes": 1262060,
+      "sha256": "3d2e67a6c73ad600a187eaa45d6f3ac118cc32322a01d613a39834a51544cfe6",
+      "bones": 52,
+      "skinnedMeshes": 10,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Dialogue"
+      ],
+      "heightM": 1.8,
+      "remaining": "近景脸部及服装一致性、动作融合和穿插检查，待游戏内验收"
+    },
+    {
+      "id": "mikkel",
+      "status": "CANDIDATE",
+      "formalAssetReady": false,
+      "path": "models/characters/mikkel_rig_lh.glb",
+      "bytes": 1046792,
+      "sha256": "adf23c6bd70199f3f6fc9928c107bfbfaaee03317ad6aa007c758470732d6d9d",
+      "bones": 52,
+      "skinnedMeshes": 10,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Dialogue"
+      ],
+      "heightM": 1.94,
+      "remaining": "近景脸部及服装一致性、动作融合和穿插检查，待游戏内验收"
+    },
+    {
+      "id": "alonso",
+      "status": "CANDIDATE",
+      "formalAssetReady": false,
+      "path": "models/characters/alonso_rig_lh.glb",
+      "bytes": 977820,
+      "sha256": "cf4c9285eec08c289e13bfcc815dde407c62f02fa9d27c47e7c3a08868c3a44a",
+      "bones": 52,
+      "skinnedMeshes": 8,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Dialogue"
+      ],
+      "heightM": 1.84,
+      "remaining": "近景脸部及服装一致性、动作融合和穿插检查，待游戏内验收"
+    },
+    {
+      "id": "player",
+      "status": "CANDIDATE",
+      "formalAssetReady": false,
+      "path": "models/characters/player_rig_lh.glb",
+      "bytes": 1059236,
+      "sha256": "e3335f3e81fd8306559f72820ae7f4e535848f0af18a88058228e92877f72c18",
+      "bones": 52,
+      "skinnedMeshes": 10,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Dialogue",
+        "Interact",
+        "Run"
+      ],
+      "heightM": 1.8,
+      "remaining": "近景脸部及服装一致性、动作融合和穿插检查，待游戏内验收"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "new_york_harbor_day1",
+      "status": "CANDIDATE",
+      "formalAssetReady": false,
+      "path": "models/scenes/new_york_harbor_day1_lh.glb",
+      "bytes": 2526840,
+      "sha256": "aee6c1fc12405d3bde92b6ac752c2b2d4a07927e9112699c61d4b858a60b6234",
+      "nodes": {
+        "WALKABLE": {
+          "meshes": 1
+        },
+        "COLLISION_ROOT": {
+          "meshes": 5
+        },
+        "PLAYER_SPAWN": [
+          0.000001,
+          0.08,
+          9
+        ],
+        "INTERACTION_ANCHOR": [
+          11.300001,
+          0.08,
+          6.199999
+        ]
+      },
+      "visibleTriangles": 64737,
+      "landmarksXZ": {
+        "PLAYER_SPAWN": [
+          0,
+          9
+        ],
+        "INTERACTION_ANCHOR": [
+          11.3,
+          6.2
+        ],
+        "interaction_manhattan": [
+          15,
+          4
+        ]
+      },
+      "remaining": "新建远景待确认，待实机走查、灯光及材质验收"
+    },
+    {
+      "id": "times_square_day1",
+      "status": "CANDIDATE",
+      "formalAssetReady": false,
+      "path": "models/scenes/times_square_day1_lh.glb",
+      "bytes": 4832500,
+      "sha256": "67091f849a6d4f2ae95b5f6dcdf070e0dd05bd27cc6265c9ff34830e1c043826",
+      "nodes": {
+        "WALKABLE": {
+          "meshes": 1
+        },
+        "COLLISION_ROOT": {
+          "meshes": 4
+        },
+        "PLAYER_SPAWN": [
+          0.000001,
+          0.08,
+          16
+        ],
+        "INTERACTION_ANCHOR": [
+          -1.5,
+          0.08,
+          -4.8
+        ]
+      },
+      "visibleTriangles": 117412,
+      "landmarksXZ": {
+        "PLAYER_SPAWN": [
+          0,
+          16
+        ],
+        "INTERACTION_ANCHOR": [
+          -1.5,
+          -4.8
+        ],
+        "davis_anchor": [
+          -1.5,
+          -7.2
+        ]
+      },
+      "remaining": "实机走查、灯光及材质验收"
+    },
+    {
+      "id": "butler_study",
+      "status": "CANDIDATE",
+      "formalAssetReady": false,
+      "path": "models/scenes/butler_study_lh.glb",
+      "bytes": 2709592,
+      "sha256": "28d688907a71a11e62f53d6928d75b40d24dccdf1c867e5cfc111cce5a4adbdc",
+      "nodes": {
+        "WALKABLE": {
+          "meshes": 1
+        },
+        "COLLISION_ROOT": {
+          "meshes": 8
+        },
+        "PLAYER_SPAWN": [
+          0,
+          0.08,
+          4.7
+        ],
+        "INTERACTION_ANCHOR": [
+          0.2,
+          0.08,
+          -0.32
+        ]
+      },
+      "visibleTriangles": 77808,
+      "landmarksXZ": {
+        "PLAYER_SPAWN": [
+          0,
+          4.7
+        ],
+        "INTERACTION_ANCHOR": [
+          0.2,
+          -0.32
+        ],
+        "interaction_globe": [
+          3.25,
+          0.15
+        ]
+      },
+      "remaining": "新建远景待确认，待实机走查、灯光及材质验收"
+    }
+  ]
+}

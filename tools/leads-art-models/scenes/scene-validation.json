@@ -1,0 +1,89 @@
+{
+  "mode": "Babylon NullEngine LH + project import/spatial checks",
+  "results": [
+    {
+      "id": "new_york_harbor_day1",
+      "status": "CANDIDATE",
+      "sha256": "aee6c1fc12405d3bde92b6ac752c2b2d4a07927e9112699c61d4b858a60b6234",
+      "bytes": 2526840,
+      "visibleMeshes": 73,
+      "visibleTriangles": 64737,
+      "images": 18,
+      "collisionMeshes": 5,
+      "verifiedLHPositionsXZ": {
+        "PLAYER_SPAWN": [
+          0,
+          9
+        ],
+        "INTERACTION_ANCHOR": [
+          11.3,
+          6.2
+        ],
+        "interaction_manhattan": [
+          15,
+          4
+        ]
+      },
+      "khronosErrors": 0,
+      "khronosWarnings": 0,
+      "importErrors": [],
+      "spatialErrors": []
+    },
+    {
+      "id": "times_square_day1",
+      "status": "CANDIDATE",
+      "sha256": "67091f849a6d4f2ae95b5f6dcdf070e0dd05bd27cc6265c9ff34830e1c043826",
+      "bytes": 4832500,
+      "visibleMeshes": 138,
+      "visibleTriangles": 117412,
+      "images": 29,
+      "collisionMeshes": 4,
+      "verifiedLHPositionsXZ": {
+        "PLAYER_SPAWN": [
+          0,
+          16
+        ],
+        "INTERACTION_ANCHOR": [
+          -1.5,
+          -4.8
+        ],
+        "davis_anchor": [
+          -1.5,
+          -7.2
+        ]
+      },
+      "khronosErrors": 0,
+      "khronosWarnings": 0,
+      "importErrors": [],
+      "spatialErrors": []
+    },
+    {
+      "id": "butler_study",
+      "status": "CANDIDATE",
+      "sha256": "28d688907a71a11e62f53d6928d75b40d24dccdf1c867e5cfc111cce5a4adbdc",
+      "bytes": 2709592,
+      "visibleMeshes": 37,
+      "visibleTriangles": 77808,
+      "images": 20,
+      "collisionMeshes": 8,
+      "verifiedLHPositionsXZ": {
+        "PLAYER_SPAWN": [
+          0,
+          4.7
+        ],
+        "INTERACTION_ANCHOR": [
+          0.2,
+          -0.32
+        ],
+        "interaction_globe": [
+          3.25,
+          0.15
+        ]
+      },
+      "khronosErrors": 0,
+      "khronosWarnings": 0,
+      "importErrors": [],
+      "spatialErrors": []
+    }
+  ]
+}

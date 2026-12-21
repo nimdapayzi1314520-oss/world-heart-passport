@@ -1,0 +1,512 @@
+{
+  "babylon": "9.22.2",
+  "gltfValidator": "2.0.0-dev.3.10",
+  "mode": "NullEngine LH",
+  "assets": [
+    {
+      "file": "alonso_rig_lh.glb",
+      "sha256": "cf4c9285eec08c289e13bfcc815dde407c62f02fa9d27c47e7c3a08868c3a44a",
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "truncated": false,
+        "examples": []
+      },
+      "meshes": 8,
+      "boundsMeters": [
+        [
+          -0.304288,
+          0,
+          -0.232965
+        ],
+        [
+          0.300196,
+          1.84,
+          0.1194
+        ]
+      ],
+      "character": {
+        "bones": [
+          52
+        ],
+        "skinnedMeshes": 8,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Dialogue"
+        ],
+        "peakVertexDistanceMeters": {
+          "idle": 0.021027,
+          "walk": 0.778494
+        }
+      }
+    },
+    {
+      "file": "conor_rig_lh.glb",
+      "sha256": "3d2e67a6c73ad600a187eaa45d6f3ac118cc32322a01d613a39834a51544cfe6",
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "truncated": false,
+        "examples": []
+      },
+      "meshes": 10,
+      "boundsMeters": [
+        [
+          -0.305973,
+          0,
+          -0.217759
+        ],
+        [
+          0.305973,
+          1.8,
+          0.130156
+        ]
+      ],
+      "character": {
+        "bones": [
+          52
+        ],
+        "skinnedMeshes": 10,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Dialogue"
+        ],
+        "peakVertexDistanceMeters": {
+          "idle": 0.020443,
+          "walk": 0.733741
+        }
+      }
+    },
+    {
+      "file": "davis_rig_lh.glb",
+      "sha256": "e1ef585bcd47c6ed3d28276c906d36b8f88a60516e7187348f01add1d257fda1",
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "truncated": false,
+        "examples": []
+      },
+      "meshes": 10,
+      "boundsMeters": [
+        [
+          -0.317478,
+          0,
+          -0.294702
+        ],
+        [
+          0.317477,
+          1.86,
+          0.13395
+        ]
+      ],
+      "character": {
+        "bones": [
+          52
+        ],
+        "skinnedMeshes": 10,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Dialogue"
+        ],
+        "peakVertexDistanceMeters": {
+          "idle": 0.021555,
+          "walk": 0.769258
+        }
+      }
+    },
+    {
+      "file": "elian_rig_lh.glb",
+      "sha256": "e944d10d779c1b32b4007a704b73dbbc6d8b171cca1fc1d2fefbc97b3daa7c7c",
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "truncated": false,
+        "examples": []
+      },
+      "meshes": 10,
+      "boundsMeters": [
+        [
+          -0.323017,
+          0,
+          -0.222835
+        ],
+        [
+          0.323017,
+          1.82,
+          0.133919
+        ]
+      ],
+      "character": {
+        "bones": [
+          52
+        ],
+        "skinnedMeshes": 10,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Dialogue"
+        ],
+        "peakVertexDistanceMeters": {
+          "idle": 0.021056,
+          "walk": 0.751932
+        }
+      }
+    },
+    {
+      "file": "jaewon_rig_lh.glb",
+      "sha256": "b3ab00f83e97dc3bf2d213aa2f99515aa31a883e87a30ef4662f003ece73277e",
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "truncated": false,
+        "examples": []
+      },
+      "meshes": 9,
+      "boundsMeters": [
+        [
+          -0.294767,
+          0,
+          -0.210156
+        ],
+        [
+          0.294767,
+          1.77,
+          0.159231
+        ]
+      ],
+      "character": {
+        "bones": [
+          52
+        ],
+        "skinnedMeshes": 9,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Dialogue"
+        ],
+        "peakVertexDistanceMeters": {
+          "idle": 0.020784,
+          "walk": 0.725905
+        }
+      }
+    },
+    {
+      "file": "luca_rig_lh.glb",
+      "sha256": "5c242ac95510adf582fceed6bb1244674c432bc6f472f33014b91ed8054e473f",
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "truncated": false,
+        "examples": []
+      },
+      "meshes": 9,
+      "boundsMeters": [
+        [
+          -0.27504,
+          0,
+          -0.218096
+        ],
+        [
+          0.274424,
+          1.78,
+          0.098348
+        ]
+      ],
+      "character": {
+        "bones": [
+          52
+        ],
+        "skinnedMeshes": 9,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Dialogue"
+        ],
+        "peakVertexDistanceMeters": {
+          "idle": 0.020578,
+          "walk": 0.729008
+        }
+      }
+    },
+    {
+      "file": "mikkel_rig_lh.glb",
+      "sha256": "adf23c6bd70199f3f6fc9928c107bfbfaaee03317ad6aa007c758470732d6d9d",
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "truncated": false,
+        "examples": []
+      },
+      "meshes": 10,
+      "boundsMeters": [
+        [
+          -0.34825,
+          0,
+          -0.241465
+        ],
+        [
+          0.34825,
+          1.94,
+          0.158434
+        ]
+      ],
+      "character": {
+        "bones": [
+          52
+        ],
+        "skinnedMeshes": 10,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Dialogue"
+        ],
+        "peakVertexDistanceMeters": {
+          "idle": 0.022288,
+          "walk": 0.813181
+        }
+      }
+    },
+    {
+      "file": "minato_rig_lh.glb",
+      "sha256": "89bb4789a6dfe26d3b6a2944c03973f3a61d27723fca8bff699c59d6b2cd3ebe",
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "truncated": false,
+        "examples": []
+      },
+      "meshes": 8,
+      "boundsMeters": [
+        [
+          -0.300982,
+          0,
+          -0.207421
+        ],
+        [
+          0.303742,
+          1.81,
+          0.140139
+        ]
+      ],
+      "character": {
+        "bones": [
+          52
+        ],
+        "skinnedMeshes": 8,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Dialogue"
+        ],
+        "peakVertexDistanceMeters": {
+          "idle": 0.021364,
+          "walk": 0.737544
+        }
+      }
+    },
+    {
+      "file": "noah_rig_lh.glb",
+      "sha256": "756f9cb145f96f8b51053f82e2e81e827593919069332b6f48b8cdc3f7949f26",
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "truncated": false,
+        "examples": []
+      },
+      "meshes": 10,
+      "boundsMeters": [
+        [
+          -0.351853,
+          0,
+          -0.235572
+        ],
+        [
+          0.351853,
+          1.89,
+          0.301655
+        ]
+      ],
+      "character": {
+        "bones": [
+          52
+        ],
+        "skinnedMeshes": 10,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Dialogue"
+        ],
+        "peakVertexDistanceMeters": {
+          "idle": 0.022299,
+          "walk": 0.792518
+        }
+      }
+    },
+    {
+      "file": "player_rig_lh.glb",
+      "sha256": "e3335f3e81fd8306559f72820ae7f4e535848f0af18a88058228e92877f72c18",
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "truncated": false,
+        "examples": []
+      },
+      "meshes": 10,
+      "boundsMeters": [
+        [
+          -0.313839,
+          0,
+          -0.223718
+        ],
+        [
+          0.313839,
+          1.8,
+          0.154135
+        ]
+      ],
+      "character": {
+        "bones": [
+          52
+        ],
+        "skinnedMeshes": 10,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Dialogue",
+          "Interact",
+          "Run"
+        ],
+        "peakVertexDistanceMeters": {
+          "idle": 0.020634,
+          "walk": 0.737574
+        }
+      }
+    },
+    {
+      "file": "butler_study_lh.glb",
+      "sha256": "28d688907a71a11e62f53d6928d75b40d24dccdf1c867e5cfc111cce5a4adbdc",
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "truncated": false,
+        "examples": []
+      },
+      "meshes": 47,
+      "boundsMeters": [
+        [
+          -22.000002,
+          -1.999786,
+          -22.000002
+        ],
+        [
+          22.000002,
+          23.999786,
+          22.000002
+        ]
+      ],
+      "nodes": {
+        "WALKABLE": {
+          "meshes": 1
+        },
+        "COLLISION_ROOT": {
+          "meshes": 8
+        },
+        "PLAYER_SPAWN": [
+          0,
+          0.08,
+          4.7
+        ],
+        "INTERACTION_ANCHOR": [
+          0.2,
+          0.08,
+          -0.32
+        ]
+      }
+    },
+    {
+      "file": "new_york_harbor_day1_lh.glb",
+      "sha256": "aee6c1fc12405d3bde92b6ac752c2b2d4a07927e9112699c61d4b858a60b6234",
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "truncated": false,
+        "examples": []
+      },
+      "meshes": 80,
+      "boundsMeters": [
+        [
+          -84.000003,
+          -3.000116,
+          -80.999019
+        ],
+        [
+          85.158367,
+          72.000116,
+          80.999019
+        ]
+      ],
+      "nodes": {
+        "WALKABLE": {
+          "meshes": 1
+        },
+        "COLLISION_ROOT": {
+          "meshes": 5
+        },
+        "PLAYER_SPAWN": [
+          0.000001,
+          0.08,
+          9
+        ],
+        "INTERACTION_ANCHOR": [
+          11.300001,
+          0.08,
+          6.199999
+        ]
+      }
+    },
+    {
+      "file": "times_square_day1_lh.glb",
+      "sha256": "67091f849a6d4f2ae95b5f6dcdf070e0dd05bd27cc6265c9ff34830e1c043826",
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "truncated": false,
+        "examples": []
+      },
+      "meshes": 144,
+      "boundsMeters": [
+        [
+          -25.000002,
+          -0.160111,
+          -29.000002
+        ],
+        [
+          25.000002,
+          44.460003,
+          35.000002
+        ]
+      ],
+      "nodes": {
+        "WALKABLE": {
+          "meshes": 1
+        },
+        "COLLISION_ROOT": {
+          "meshes": 4
+        },
+        "PLAYER_SPAWN": [
+          0.000001,
+          0.08,
+          16
+        ],
+        "INTERACTION_ANCHOR": [
+          -1.5,
+          0.08,
+          -4.8
+        ]
+      }
+    }
+  ]
+}
