@@ -1,0 +1,388 @@
+/* 《世界心动护照》第三人称 3D 主世界 HUD（World3DGame 专用） */
+
+.w3d-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #8fb6d9;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.w3d-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+
+/* ------------------------------------------------------------ 顶部 HUD */
+
+.w3d-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right))
+    0 calc(14px + env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.w3d-objective {
+  max-width: min(54vw, 430px);
+  padding: 9px 14px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+  background: rgba(10, 18, 32, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(6, 12, 24, 0.28);
+}
+
+.w3d-objective-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #c8a46b;
+  white-space: nowrap;
+}
+
+.w3d-objective-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(242, 193, 78, 0.75);
+}
+
+.w3d-objective-text {
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.w3d-menu {
+  pointer-events: auto;
+  flex: none;
+  min-width: 82px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(10, 18, 32, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(6, 12, 24, 0.28);
+}
+
+.w3d-menu:active {
+  background: rgba(28, 42, 66, 0.78);
+}
+
+.w3d-menu:focus-visible,
+.w3d-interact:focus-visible {
+  outline: 3px solid #c8a46b;
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------- 提示类 */
+
+.w3d-portrait-hint {
+  display: none;
+}
+
+@media (orientation: portrait) {
+  .w3d-portrait-hint {
+    display: block;
+    position: absolute;
+    top: calc(92px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(10, 18, 32, 0.55);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .w3d-objective {
+    max-width: 68vw;
+  }
+}
+
+.w3d-keys-hint {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .w3d-keys-hint {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 10;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(10, 18, 32, 0.45);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.85);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+}
+
+/* ------------------------------------------------------------ 虚拟摇杆 */
+
+.w3d-joystick {
+  position: absolute;
+  left: calc(20px + env(safe-area-inset-left));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 20;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.16), rgba(10, 18, 32, 0.42) 72%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  touch-action: none;
+  cursor: pointer;
+}
+
+.w3d-joystick-ring {
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+.w3d-joystick-knob {
+  position: absolute;
+  left: calc(50% - 28px);
+  top: calc(50% - 28px);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  background: radial-gradient(circle at 38% 32%, rgba(255, 255, 255, 0.95), rgba(214, 226, 238, 0.88) 68%);
+  box-shadow: 0 4px 14px rgba(6, 12, 24, 0.35);
+  pointer-events: none;
+  transition: transform 0.12s ease-out;
+  will-change: transform;
+}
+
+.w3d-joystick.is-active .w3d-joystick-knob {
+  transition: none;
+  background: radial-gradient(circle at 38% 32%, #f0dcaf, #c8a46b 72%);
+  border-color: rgba(255, 233, 176, 0.95);
+}
+
+/* ------------------------------------------------------------ 互动按钮 */
+
+.w3d-interact {
+  position: absolute;
+  right: calc(20px + env(safe-area-inset-right));
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: grid;
+  gap: 2px;
+  min-width: 176px;
+  max-width: min(48vw, 350px);
+  min-height: 64px;
+  padding: 12px 20px;
+  border: 1.5px solid rgba(255, 233, 176, 0.9);
+  border-radius: 18px;
+  background: linear-gradient(160deg, #d8b875, #c8a46b 58%, #a8843f);
+  color: #3a2a08;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(58, 42, 8, 0.42);
+  animation: w3d-interact-in 0.22s ease-out;
+}
+
+.w3d-interact:active {
+  transform: scale(0.97);
+}
+
+.w3d-interact-label {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.w3d-interact-detail {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: rgba(58, 42, 8, 0.82);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@keyframes w3d-interact-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------------------------------------------------- 换天/换城过渡层 */
+
+.w3d-transition {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(900px 520px at 50% 38%, rgba(29, 51, 80, 0.96), rgba(8, 13, 20, 0.98) 72%);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.w3d-transition.is-visible {
+  opacity: 1;
+}
+
+.w3d-transition-card {
+  text-align: center;
+}
+
+.w3d-transition-mark {
+  font-size: 26px;
+  color: #c8a46b;
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+}
+
+.w3d-transition-text {
+  margin-top: 14px;
+  font-size: clamp(22px, 4.6vw, 34px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  color: #f5ecd7;
+  white-space: pre-line;
+}
+
+/* ---------------------------------------------------------------- 错误 */
+
+.w3d-error {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 50;
+  max-width: min(86vw, 420px);
+  padding: 18px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  background: rgba(10, 18, 32, 0.92);
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------- 小屏横屏 */
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .w3d-objective {
+    padding: 7px 12px 8px;
+  }
+
+  .w3d-objective-text {
+    font-size: 14px;
+    -webkit-line-clamp: 1;
+  }
+
+  .w3d-joystick {
+    width: 116px;
+    height: 116px;
+    left: calc(16px + env(safe-area-inset-left));
+    bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .w3d-joystick-knob {
+    left: calc(50% - 25px);
+    top: calc(50% - 25px);
+    width: 50px;
+    height: 50px;
+  }
+
+  .w3d-interact {
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    min-height: 58px;
+    padding: 10px 18px;
+  }
+
+  .w3d-interact-label {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w3d-interact {
+    animation: none;
+  }
+
+  .w3d-transition,
+  .w3d-joystick-knob {
+    transition: none;
+  }
+}
+
+.w3d-guide { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: #ffd98a; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w3d-guide-arrow { display: inline-block; transform-origin: 50% 50%; transition: transform .25s linear; }
+
+/* 大框架返工：Day One 视觉语言（古金 #c8a46b / 午夜海军蓝 / 近直角 / 暗角） */
+.w3d-root { font-family: "Noto Sans SC", "DM Sans", sans-serif; }
+.w3d-root::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: radial-gradient(circle at 50% 38%, transparent 36%, rgba(3,8,13,.18) 72%, rgba(3,8,13,.52)); }
+.w3d-objective { border-radius: 2px; background: rgba(6,15,23,.74); border-color: rgba(200,164,107,.38);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.w3d-objective-meta { color: #d5b16d; letter-spacing: .19em; }
+.w3d-guide { color: #e2c486; }
+.w3d-menu, .w3d-menu button { border-radius: 2px; }
+.w3d-interact { border-radius: 2px; background: #c8a46b; border: 1px solid #c8a46b; color: #10161a; }
+.w3d-interact:hover { background: #e0c389; }

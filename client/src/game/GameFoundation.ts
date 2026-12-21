@@ -1,10 +1,10 @@
-/** M3.4：仅定义可扩展合同；Day 2–30不在此处填入城市、剧情或角色内容。 */
+/** M3.4：仅定义可扩展合同；Day 2–32 城市来自 32 天路线目录，剧情/角色内容不在此处填入。 */
 import type { GameStage } from "./SaveContract";
 import { DAY_ROUTE_CATALOG } from "./DayRouteCatalog";
 
 // 这是存档字段的历史 schema 版本，不是当前产品里程碑；保留它以保证旧存档迁移语义稳定。
 export const FOUNDATION_VERSION = "m3.0-foundation-r1" as const;
-export const MAX_DAY_COUNT = 30;
+export const MAX_DAY_COUNT = 32;
 export type StoryPhase = "onboarding" | "departure" | "arrival" | "exploration" | "hotel" | "complete";
 export type TimeOfDay = "dawn" | "morning" | "afternoon" | "golden_hour" | "evening" | "night";
 export type DayState = "locked" | "available" | "complete";
@@ -95,6 +95,11 @@ export const completeFoundationTask = (foundation: FoundationState, id: Day1Task
 export const synchronizeFoundation = (foundation: FoundationState | undefined, input: { stage: GameStage; passportReceived: boolean; globeActivated: boolean; arrivalIntroComplete: boolean; harborMomentSeen: boolean; cityCoordinateCollected: boolean; metDavis: boolean; hotelCheckInComplete: boolean; hotelRoomEntered: boolean; roomSettled: boolean; windowMomentSeen: boolean; completed: boolean }): FoundationState => {
   const state = foundation?.foundationVersion === FOUNDATION_VERSION ? foundation : createFoundationState(input.stage);
   state.route = routeForStage(input.stage);
+  // 32 天排期：旧 30 条 dayProgress 补齐 Day31/32，城市按新目录刷新，逐日进度保留。
+  state.dayProgress = DAY_ROUTE_CATALOG.map((route) => {
+    const prev = state.dayProgress.find((d) => d.dayId === route.dayId);
+    return prev ? { ...prev, cityId: route.cityId } : { dayId: route.dayId, cityId: route.cityId, state: "locked" as DayState, completedTaskIds: [], unlockedSceneIds: [] };
+  });
   if (input.passportReceived) completeFoundationTask(state, "day1.study.passport");
   if (input.globeActivated) completeFoundationTask(state, "day1.study.globe");
   if (input.arrivalIntroComplete) completeFoundationTask(state, "day1.arrival.cinematic");

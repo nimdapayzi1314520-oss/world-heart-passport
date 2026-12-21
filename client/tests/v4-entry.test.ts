@@ -124,12 +124,14 @@ describe("V4.0 入口优先 · 版本升级与回退", () => {
     const slot = r.slots[0];
     expect(slot.id).toBe("slot-1");
     expect(slot.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(slot.day).toBe(6);
-    expect(slot.data.unlock.completedMain).toEqual([mainEventId(1, "davis", "M")]);
+    // 32 天排期迁移：currentDay 按最早未完成必需场景重算（旧档只有 Day1 完成记录 -> Day2），
+    // 并补记 Day3 启程场；印章/数值原样保留。
+    expect(slot.day).toBe(2);
+    expect(slot.data.unlock.completedMain).toEqual([mainEventId(1, "davis", "M"), "nine_day3_davis_departure"]);
     expect(slot.data.unlock.stamps).toContain("纽约 · 戴维斯");
     expect(slot.data.free.affinity.davis).toBe(12);
     expect(slot.data.playerName).toBe("旅人");
-    expect(slot.data.intro.completed).toBe(false);
+    expect(slot.data.intro.completed).toBe(true); // 旧档无 intro 字段且已有主线进度，按已完成开场读入，不锁回开场
     expect(s.getItem(V3_LEGACY_KEY)).toBe(legacy);
   });
 
@@ -172,15 +174,16 @@ describe("V4.0 入口优先 · 新游戏流程与试玩闭环", () => {
   it("五步开场：互动真实提升好感度，选择真实写入主线与印章，结束后进入主界面", () => {
     let d = initialGameData("阿岚");
     expect(introStepContent(0, d).source).toBe("new-design");
-    expect(introStepContent(1, d).paragraphs.join("")).toContain("纪录片导演");
+    expect(introStepContent(1, d).paragraphs.join("")).toContain("Heartline");
+    expect(introStepContent(2, d).title).toContain("时代广场");
     d = { ...d, intro: { ...d.intro, step: 2 } };
 
     const interact = applyIntroInteraction(d);
     expect(interact.ok).toBe(true);
     d = interact.data;
-    expect(d.free.timeOfDay).toBe("afternoon");
-    expect(d.free.venueId).toBe("dumbo_bookstore");
-    expect(d.free.npcTalks).toContain("davis_encounter");
+    expect(d.free.timeOfDay).toBe("evening");
+    expect(d.free.venueId).toBe("times_square");
+    expect(d.free.npcTalks).toContain("davis_times_square");
     expect(d.free.affinity.davis).toBe(2);
     expect(d.free.hiddenPlaces).toContain("rooftop_hidden");
     expect(d.intro.metLeadId).toBe("davis");
@@ -266,7 +269,7 @@ describe("V4.0 入口优先 · 展示层与开发者面板数据", () => {
     for (const id of ["boot", "menu", "onboarding", "hud", "saves", "loop", "migration", "devpanel"]) {
       expect(MODULES.find((m) => m.id === id)?.status).toBe("done");
     }
-    expect(MODULES.find((m) => m.id === "formal-art")?.status).toBe("pending");
+    expect(MODULES.find((m) => m.id === "formal-art")?.status).toBe("partial");
     expect(SLOT_IDS.length).toBe(4);
   });
 });

@@ -48,7 +48,9 @@
     "build:day1-playable": "VITE_DAY1_DEV_ARTIFACT=1 pnpm build:review && pnpm package:r2-1",
     "package:r2-1": "node scripts/package-r2-1-playable.mjs",
     "package:r3": "node scripts/package-r3-playable.mjs",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "build:playtest-single": "vite build --config vite.playtest.config.ts",
+    "package:playtest-single": "node scripts/inline-playtest.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "^9.22.2",

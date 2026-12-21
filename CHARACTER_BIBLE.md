@@ -1,6 +1,6 @@
 # CHARACTER_BIBLE.md — 九位男主设定
 
-更新：2026-12-16 ｜ 来源标注：`restored`=历史 2D 数据恢复；`new-design`=V3/V4 新设计，不冒充历史。
+更新：2026-12-19（32 天排期整合） ｜ 来源标注：`restored`=历史 2D 数据恢复；`new-design`=V3/V4 新设计，不冒充历史。
 
 | id | 姓名 | 年龄 | 国籍·城市 | 职业 | 路线主题 |
 |---|---|---|---|---|---|
@@ -18,5 +18,6 @@
 - 历史恢复：姓名/年龄/国籍/城市/职业/routeTheme/正负旗标/themes M·C·B·D/锁线后 8 天路线/HE 门槛（详见 `client/src/v3/codex/NineLeads.ts`）。
 - 历史缺失：五官/身材/发型/服装文字设定、行为习惯、专属表情与动画、完整初遇与结局文本。仅存 10 张区域概念图，无逐角色描述。
 - 新设计占位：`visual.newDesign` 已明确标注，不是正式美术。
-- 结局五类：he / be / ne / single_he / memory_burn；独行路线为完整路线，不是恋爱失败的残缺路线。
+- 结局四类：he / be / ne / single_he（历史 memory_burn 不可达，已移除）；独行路线为完整路线，不是恋爱失败的残缺路线。
+- 32 天登场日与新加坡汇合动机/场所（new-design）见 `client/src/v3/codex/NineLeads.ts` 的 timelineDays / convergence。
 - 禁止恢复：中国 / 上海 / 林峤。

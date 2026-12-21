@@ -99,7 +99,7 @@ const validFoundation = (value: unknown): boolean => {
   if (route.dayId !== 1 || !nullableString(route.cityId) || typeof route.sceneId !== "string" || typeof route.entryPoint !== "string" || !nullableString(route.returnPoint)
     || !oneOf(route.storyPhase, ["onboarding", "departure", "arrival", "exploration", "hotel", "complete"])
     || !oneOf(route.timeOfDay, ["dawn", "morning", "afternoon", "golden_hour", "evening", "night"])) return false;
-  if (!Array.isArray(value.dayProgress) || value.dayProgress.length !== 30 || !value.dayProgress.every((day, index) => record(day)
+  if (!Array.isArray(value.dayProgress) || (value.dayProgress.length !== 30 && value.dayProgress.length !== 32) || !value.dayProgress.every((day, index) => record(day)
     && day.dayId === index + 1 && nullableString(day.cityId) && oneOf(day.state, ["locked", "available", "complete"])
     && strings(day.completedTaskIds) && strings(day.unlockedSceneIds))) return false;
   const tasks = value.tasks;

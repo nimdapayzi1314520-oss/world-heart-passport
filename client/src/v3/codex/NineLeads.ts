@@ -75,10 +75,12 @@ export interface LeadProfile {
   maxBoundaryBrokenForHE: number;
   /** M=初遇 C=冲突 B=深夜谈心 D=最终抉择，逐字取自历史 themes */
   themes: { M: string; C: string; B: string; D: string };
-  /** 锁线后 Day22-29 八天路线文案，逐字取自历史 routeLines */
+  /** 锁线后 Day24-31 八天路线文案，逐字取自历史 routeLines */
   routeLines: readonly string[];
-  /** 该角色在历史 30 天时间线中的登场日 */
+  /** 该角色在 32 天时间线中的登场日（与 WorldAtlas.TIMELINE_PAIRS 对齐，测试校验） */
   timelineDays: readonly number[];
+  /** 新加坡汇合动机与场所（new-design）：为什么他会在汇合段出现在新加坡。 */
+  convergence?: { reason: string; venue: string; source: "new-design" };
   profileSource: SourceTag;
   visual: {
     status: "missing";
@@ -123,7 +125,8 @@ export const NINE_LEADS: readonly LeadProfile[] = [
       "一起检查没有被镜头记录的生活", "把沉默也留进日常", "一段素材再次碰到真实边界", "共同写下公开与保留的规则",
       "项目邀约考验彼此责任", "确认排他与各自工作的空间", "最终剪辑引发信任危机", "把可修改的未来写进片尾",
     ],
-    timelineDays: [1, 2, 7], profileSource: "restored",
+    timelineDays: [1, 2, 3, 7, 20], profileSource: "restored",
+    convergence: { reason: "他带着纪录片的未完成剪辑来新加坡参加影像交流，想当面把缺的那一格补上。", venue: "新加坡 · 海边夜间栈道", source: "new-design" },
     visual: { status: "missing", note: "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
       newDesign: newVisual("european", "修长结实，肩线平直", "短而略乱的深棕发", "眉骨明显、眼窝偏深、下颌利落", "深色工装外套＋素色T恤＋旧运动鞋", "克制、观察型，习惯先问再拍", "思考时用指节轻敲相机背带") },
   },
@@ -144,7 +147,8 @@ export const NINE_LEADS: readonly LeadProfile[] = [
       "学习在安全之外相处", "他让你看见休息的一天", "一次救援召回触发旧习惯", "共同制作求助与联络清单",
       "守护责任压缩了关系时间", "确认排他也保留求助权", "他再次试图独自承担风险", "把“我需要你”写进返程计划",
     ],
-    timelineDays: [3, 4, 18], profileSource: "restored",
+    timelineDays: [4, 5, 20], profileSource: "restored",
+    convergence: { reason: "他受邀参加区域野外救援交流，培训间隙赶来汇合站与你碰面。", venue: "新加坡 · 转运站", source: "new-design" },
     visual: { status: "missing", note: "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
       newDesign: newVisual("european", "宽肩厚背，体格强壮", "被风吹乱的浅棕短发", "眉眼温和、鼻梁挺直、晒痕明显", "防水冲锋衣＋抓绒内胆＋登山靴", "可靠、慢热，习惯把别人先安置好", "说话前会先扫一眼天气和出口") },
   },
@@ -165,7 +169,8 @@ export const NINE_LEADS: readonly LeadProfile[] = [
       "热情之后仍保留各自节奏", "一起逛没有观众的市场", "公开演出触碰私人边界", "共同约定舞台与生活的分界",
       "人群期待让真实关系承压", "确认排他而不占有彼此", "一次越界邀请引发争执", "用清醒同意准备最终旅程",
     ],
-    timelineDays: [5, 6, 18], profileSource: "restored",
+    timelineDays: [6, 7, 20], profileSource: "restored",
+    convergence: { reason: "他来参加社区打击乐交流演出，散场后仍带着没敲完的节拍来见你。", venue: "新加坡 · 熟食中心边桌", source: "new-design" },
     visual: { status: "missing", note: "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
       newDesign: newVisual("latinamerican", "精瘦灵活，肌肉线条紧实", "卷曲黑发、鬓角略长", "眼型圆亮、笑纹深、肤色偏暖", "印花短袖＋宽松长裤＋手链", "外放、体贴，习惯先给对方留出空间", "无意识用手指在腿上打四拍节奏") },
   },
@@ -186,7 +191,8 @@ export const NINE_LEADS: readonly LeadProfile[] = [
       "在仪式之外第一次并肩醒来", "学习共享无须完美的日常", "家族召回要求他恢复旧角色", "把传承与个人声音同时排进计划",
       "舆论压力逼他重新沉默", "确认排他且不替彼此发言", "演出前夜他几乎锁回角色里", "以自己的名字签下最终决定",
     ],
-    timelineDays: [8, 9, 19], profileSource: "restored",
+    timelineDays: [8, 9, 21], profileSource: "restored",
+    convergence: { reason: "他随能乐海外文化交流来到新加坡，演出之外的声音只想说给你听。", venue: "新加坡 · 滨海艺术中心后台走廊", source: "new-design" },
     visual: { status: "missing", note: "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
       newDesign: newVisual("eastasian", "清瘦挺拔，肩颈线条克制", "整齐黑发、后颈略长", "眼型细长、鼻梁窄、表情幅度很小", "深色作务衣／简洁西装＋布履", "内敛、精准，习惯先停一拍再开口", "说话前会先把袖口理平") },
   },
@@ -207,7 +213,8 @@ export const NINE_LEADS: readonly LeadProfile[] = [
       "不以胜负定义锁线后的关系", "一起度过没有排名的一天", "关键比赛失利触发自我否定", "把训练与休息写进共同计划",
       "舆论把关系当成新的战术弱点", "确认排他但不互做教练", "他想用推开你保护战队", "关闭比分屏后准备最终选择",
     ],
-    timelineDays: [10, 11, 19], profileSource: "restored",
+    timelineDays: [10, 11, 21], profileSource: "restored",
+    convergence: { reason: "他来参加电竞训练营交流，复盘室的灯为这次谈话留到深夜。", venue: "新加坡 · 电竞交流馆复盘室", source: "new-design" },
     visual: { status: "missing", note: "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
       newDesign: newVisual("eastasian", "匀称偏瘦，坐姿笔直", "染过的浅棕短发、刘海齐整", "眼型利落、眉峰清晰、皮肤冷白", "队服外套＋连帽衫＋运动鞋", "理性、好胜，习惯把情绪压成数据", "复盘时会用笔尖点屏幕上的时间戳") },
   },
@@ -228,7 +235,8 @@ export const NINE_LEADS: readonly LeadProfile[] = [
       "让锁线后的生活保留误差", "共同处理一顿延误的晚餐", "工坊事故打乱所有精确安排", "把不可控时间写进共同日历",
       "交付期限让控制欲再次升高", "确认排他和各自的私人刻度", "一枚错误零件引爆关系危机", "让未校准的钟陪你们走向终点",
     ],
-    timelineDays: [12, 13, 19], profileSource: "restored",
+    timelineDays: [12, 13, 21], profileSource: "restored",
+    convergence: { reason: "他来参加钟表修复研讨会，难得允许自己的时间不按刻度走。", venue: "新加坡 · 旧钟表修复工作坊", source: "new-design" },
     visual: { status: "missing", note: "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
       newDesign: newVisual("european", "中等偏瘦，仪态端正", "一丝不苟的深灰短发", "眉眼冷峻、颧骨清晰、法令纹浅", "高领毛衣＋剪裁合身的外套＋腕表", "精确、疏离，习惯把事情排进刻度", "听人说话时会不自觉看一眼表") },
   },
@@ -249,7 +257,8 @@ export const NINE_LEADS: readonly LeadProfile[] = [
       "决定留下后面对真实日常", "一起整理酒吧开门前的桌椅", "巡演机会再次召唤漂泊", "共同安排远行与回家的周期",
       "家与自由被误解成彼此束缚", "确认排他但不取消远方", "他差点用一首歌代替解释", "亲口说完没有押韵的承诺",
     ],
-    timelineDays: [14, 15, 20], profileSource: "restored",
+    timelineDays: [14, 15, 22], profileSource: "restored",
+    convergence: { reason: "他来参加民谣交流演出，那首只给一个人听的歌也带到了新加坡。", venue: "新加坡 · 河畔小酒馆", source: "new-design" },
     visual: { status: "missing", note: "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
       newDesign: newVisual("european", "精瘦略驼，手指修长", "微卷红棕发、胡茬不整", "眼尾带笑、雀斑明显、鼻梁微钩", "粗针织开衫＋旧衬衫＋皮靴", "随性、念旧，习惯用歌代替寒暄", "想事情时会拨一下吉他拨片") },
   },
@@ -270,7 +279,8 @@ export const NINE_LEADS: readonly LeadProfile[] = [
       "允许锁线后的第一天没有图纸", "共同改变房间里一把椅子的位置", "施工变更触发对失控的恐惧", "把两个人写成共同决策者",
       "预算压力让他重新变得冷硬", "确认排他与修改计划的权利", "旧蓝图几乎覆盖你的需求", "在空白处画下最终同行路线",
     ],
-    timelineDays: [16, 17, 20], profileSource: "restored",
+    timelineDays: [18, 19, 22], profileSource: "restored",
+    convergence: { reason: "他来参加公共空间设计论坛，平面图上为两个人留了可修改的空白。", venue: "新加坡 · 设计展览馆", source: "new-design" },
     visual: { status: "missing", note: "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
       newDesign: newVisual("european", "高挑清瘦，骨架分明", "极短浅金发、发际线整齐", "五官清淡、眼距略宽、下颌平直", "单色高领＋廓形大衣＋细框眼镜", "冷静、留白，习惯先画草图再表态", "谈话时会在纸上无意识画方格") },
   },
@@ -291,7 +301,8 @@ export const NINE_LEADS: readonly LeadProfile[] = [
       "谢幕后以真实身份开始一天", "一起练习没有观众的早餐", "剧场要求他把关系包装成宣传", "共同决定哪些故事不属于舞台",
       "新角色让骄傲与不安同时升高", "确认排他而不是表演承诺", "首演失误让他重新戴上面具", "不开灯，也把最终真话说完",
     ],
-    timelineDays: [14, 15, 20], profileSource: "restored",
+    timelineDays: [16, 17, 22], profileSource: "restored",
+    convergence: { reason: "他来参加弗拉明戈交流演出，借用社区排练室排练，没有观众也没有掌声。", venue: "新加坡 · 借用的社区排练室", source: "new-design" },
     visual: { status: "missing", note: "历史资料无逐角色外貌文字设定；以下为 V3.0 新设计占位，不是原有设定，也不是正式美术成果。",
       newDesign: newVisual("latinamerican", "舞者体型，腰背有力、线条修长", "后梳黑发、鬓角利落", "眉浓眼深、鼻梁高、唇线清晰", "修身衬衫＋深色长裤＋短靴", "骄傲、戏剧感，习惯用姿态先说话", "紧张时会转一下手上的戒指") },
   },
@@ -304,9 +315,12 @@ export function getLead(id: string): LeadProfile | undefined {
   return LEAD_BY_ID.get(id);
 }
 
-/** 历史结局优先级：角色 HE → memory_burn → 角色 BE → single_he → 角色 NE → 默认 NE */
-export const ENDING_PRIORITY = ["he", "memory_burn", "be", "single_he", "ne"] as const;
-export const ENDING_IDS = ["he", "ne", "be", "single_he", "memory_burn"] as const;
+/**
+ * 结局优先级：角色 HE → 角色 BE → single_he → 角色 NE → 默认 NE。
+ * 历史 memory_burn 为不可达结局，已按自主完成路线图移除（旧存档迁移为 ne）。
+ */
+export const ENDING_PRIORITY = ["he", "be", "single_he", "ne"] as const;
+export const ENDING_IDS = ["he", "ne", "be", "single_he"] as const;
 export type EndingId = (typeof ENDING_IDS)[number];
 
 /** 独行路线 8 段（历史 singleLines，逐字恢复）。 */
