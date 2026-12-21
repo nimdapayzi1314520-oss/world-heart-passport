@@ -173,3 +173,4 @@ client/public/assets/3d/dev/players/r3-player-candidate-manifest.json
 
 # 九位男主立绘（0.14.0-portraits 切格去白后的 WebP）需要入库
 !client/src/v4/assets-portraits/*.webp
+!client/src/v4/assets-models/*.glb

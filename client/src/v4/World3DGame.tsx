@@ -35,6 +35,7 @@ import {
 import { turnYaw, walkDirection, wrapYaw } from "./WorldLook";
 import { createNineRouteVenue } from "./NineRouteVenue";
 import { createLeadFigure, createPersonFigure, type PersonFigureOptions } from "./LeadFigure";
+import { loadLeadModel, type LeadModelHandle } from "./LeadModels";
 import { normalizeAvatar, type AvatarDescriptor } from "../game/AvatarDescriptor";
 import type { WorldInteractionPoint, WorldPerson, WorldPointKind } from "./World3DTypes";
 import "./world3d.css";
@@ -533,6 +534,9 @@ interface PersonEntry {
   person: WorldPerson;
   root: TransformNode;
   animate?: AnimateFn;
+  /** 候选 GLB 模型句柄（异步加载成功后替换程序化代理） */
+  model?: LeadModelHandle;
+  disposed?: boolean;
   markerMesh?: AbstractMesh;
   markerBaseY: number;
   phase: number;
@@ -924,7 +928,7 @@ function buildWorld(
       markerMesh.isPickable = false;
     }
 
-    return {
+    const entry: PersonEntry = {
       person,
       root,
       animate: animateOf(figure),
@@ -933,10 +937,29 @@ function buildWorld(
       phase: (hashOf(person.id) % 628) / 100,
       signature: "",
       dispose() {
+        entry.disposed = true;
+        entry.model?.dispose();
         plate.dispose();
         root.dispose(false, true);
       },
     };
+    // 男主候选 GLB 懒加载：先显示程序化代理，加载成功后无缝替换，
+    // 失败保留代理（见 LeadModels.ts）。加载期间人物已移除则丢弃结果。
+    if (person.leadId) {
+      const leadId = person.leadId;
+      void loadLeadModel(scene, leadId, root).then((handle) => {
+        if (!handle) return;
+        if (entry.disposed || scene.isDisposed) {
+          handle.dispose();
+          return;
+        }
+        entry.model = handle;
+        entry.animate = undefined;
+        figure?.dispose(false, true);
+        refreshLightMeshes();
+      });
+    }
+    return entry;
   };
 
   const personSignature = (person: WorldPerson): string =>
@@ -1024,7 +1047,9 @@ function buildWorld(
       }
       const dx = state.playerPos.x - entry.root.position.x;
       const dz = state.playerPos.z - entry.root.position.z;
-      const targetYaw = Math.hypot(dx, dz) < 4.5 ? Math.atan2(-dx, -dz) : 0;
+      const nearPerson = Math.hypot(dx, dz) < 4.5;
+      entry.model?.setNear(nearPerson);
+      const targetYaw = nearPerson ? Math.atan2(-dx, -dz) : 0;
       entry.root.rotation.y = turnToward(entry.root.rotation.y, targetYaw, 1 - Math.exp(-4 * dt));
       if (entry.markerMesh) {
         entry.markerMesh.rotation.y += dt * 1.6;

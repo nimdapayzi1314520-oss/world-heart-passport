@@ -7,7 +7,7 @@
  */
 
 /** 游戏版本号：每次可运行版本升级时递增。 */
-export const GAME_VERSION = "0.14.0-portraits";
+export const GAME_VERSION = "0.15.0-models";
 
 /** 存档数据版本号：结构变化时才递增；迁移逻辑见 SaveSystem.ts。 */
 export const SAVE_SCHEMA_VERSION = 3;
@@ -33,6 +33,7 @@ export const CHANNEL_LABEL: Record<BuildChannel, string> = {
 
 /** 本次更新内容（真实代码变更，逐条对应已实现模块）。 */
 export const RELEASE_NOTES: readonly string[] = [
+  "九位男主候选 GLB 模型接入（Codex leads_models 包）：每人 52 骨、Idle/Walk/Dialogue 动画，meshopt+WebP 压缩后每人 0.33–0.51MB 按城市懒加载，加载成功替换程序化代理、失败保留代理，走近切 Dialogue 动画；状态仍为 CANDIDATE 未冒充正式验收。玩家保留捏脸程序化人物；三个 Day1 场景 GLB 因低多边形/招牌镜像/布局不对齐未接入，保留候选。立绘换 Codex 高清包：54 张 512×576 透明原图转 WebP 约 1.4MB，卢卡已补高清、藤原凑克制笑容版。剧情/数值/存档未改",
   "九位男主立绘表情接入：每人六表情（平静/微笑/脸红/认真/疲惫/惊讶）切格去白底透明、宽 384px WebP 共 54 张约 1.0MB；对白框/约会框/剧情面板旁显示当前说话男主，表情按选择质量+好感+惊讶语气标记映射（positive 好感≥45 脸红、distant 认真、告别疲惫），人物图鉴用平静立绘（未相遇不露脸）；卢卡原图低清先行接入、待补高清。剧情/数值/存档未改",
   "审核修复（Codex PR #9 审核）：不可读存档槽（未来版本/损坏）不再被自动覆盖，原文保留可导出/隔离/明确重置；存储被禁时进入可读启动失败界面不白屏；关系数据损坏拒绝迁移不静默清零；结局/天数不一致的中途档拒绝读入；隐藏恋爱支线与正式约会共用路线守卫；约会副本好感计入关系、汇合地点合法 ID、非法下标扣费前拒绝；社交回精力改为每日一次；印章按集合计数；打包脚本自建输出目录。剧情/数值/判定规则未改，旧存档兼容",
   "细节优化第一批：旅行者创建对齐原版 TravelerStudio（性别/脸型/肤色/发型/发色/服装/鞋色实时预览并写入存档、3D 玩家形象同步，旧档兼容）；九位男主开发代理加五官/服装/配件细节与更自然走路待机；十城地标剪影+渐变天空+街面细节，纽约新增可进入的 Day2 纪录片工作室与 Day3 试映室（程序化室内，非正式 GLB）；修复标题页手机横向溢出与沙箱内 window.confirm 被拦截（换游戏内确认框）",
@@ -80,12 +81,12 @@ export const MODULES: readonly ModuleStatus[] = [
   { id: "sound", title: "声音分轨（十城环境音/音乐/音效）", status: "done", note: "第 5 批：程序合成并标注来源，默认低音量，对话压低；正式授权音频仍缺" },
   { id: "mobile-landscape", title: "手机横屏 UI / 安全区 / 竖屏提示", status: "done", note: "第 5 批；真机实测留收尾批" },
   { id: "save-bundle", title: "存档导出 / 导入", status: "done", note: "第 5 批：整包校验、导入前自动备份" },
-  { id: "formal-art", title: "正式人物模型 / 骨骼动画 / 城市环境 / BGM / 过场", status: "pending", note: "P2；依赖正式美术资产" },
+  { id: "formal-art", title: "正式人物模型 / 骨骼动画 / 城市环境 / BGM / 过场", status: "partial", note: "0.15.0 九位男主候选 GLB 已接入（CANDIDATE）；正式验收、场景、BGM 仍缺" },
 ];
 
 export const KNOWN_ISSUES: readonly string[] = [
-  "卢卡立绘原图为 452×301 低清（其余八位 1536×1024），已先行接入对白/图鉴，待补高清原图后重切（文件名不变）",
-  "正式 3D 人物模型、表情与骨骼动画缺失，当前为程序化开发代理人物（走路摆动动画）与开发城市街区，不冒充正式美术",
+  "九位男主为候选 GLB 模型（CANDIDATE，未过正式美术验收；藤原凑模型为西装而非立绘和服、阿隆索为红条纹衬衫，与立绘服装不完全一致）；玩家与 NPC 仍程序化人物，城市仍开发街区",
+  "三个 Day1 场景候选 GLB 未接入：低多边形、招牌文字镜像、尺度碰撞与现行街区互动布局不对齐，待按现行坐标重做",
   "7 张发布站参考 PNG 在本机与线上均返回 404，build:review 因此不可用；构建使用 build:ci-source 口径",
   "3 个 *.local-assets.test.ts 需要正式 GLB/Blend 资产，CI 测试口径排除它们",
   "十城 3D 街区配色/地标各异但仍为程序化开发场景，无正式贴图/室内 venue_2/3，人物为开发代理",
@@ -103,7 +104,8 @@ export const CHANGELOG: readonly { version: string; date: string; lines: readonl
   { version: "0.12.0-cg-remake", date: "2026-12-19", lines: ["CG 重制：两段真视频 CG 与开场图替换分镜占位"] },
   { version: "0.13.0-detail-1", date: "2026-12-19", lines: ["细节优化第一批：捏脸、人物五官动作、十城地标、纽约室内"] },
   { version: "0.13.1-audit-fixes", date: "2026-12-20", lines: ["审核修复（Codex PR #9 审核）：存档槽保护、存储被禁不白屏、关系/中途档校验、支线路线守卫、约会副本口径、社交日标记、印章集合计数、打包自建目录；剧情/数值未改，旧存档兼容"] },
-  { version: "0.14.0-portraits", date: "2026-12-21", lines: RELEASE_NOTES },
+  { version: "0.14.0-portraits", date: "2026-12-21", lines: ["九位男主立绘表情接入"] },
+  { version: "0.15.0-models", date: "2026-12-21", lines: RELEASE_NOTES },
 ];
 
 export function completedModules(): readonly ModuleStatus[] {

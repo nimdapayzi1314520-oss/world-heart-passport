@@ -88,8 +88,8 @@ describe("portrait assets", () => {
     expect(Object.keys(PORTRAITS).sort()).toEqual(NINE_LEADS.map((l) => l.id).sort());
   });
 
-  it("luca 低清标注在册；未知男主无立绘", () => {
-    expect(PORTRAIT_LOW_RES_LEADS).toContain("luca");
+  it("luca 已补高清无低清标注；未知男主无立绘", () => {
+    expect(PORTRAIT_LOW_RES_LEADS).toEqual([]);
     expect(portraitUrl("butler", "calm")).toBeUndefined();
     expect(portraitUrl(null, "calm")).toBeUndefined();
   });

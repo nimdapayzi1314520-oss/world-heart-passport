@@ -269,7 +269,7 @@ describe("V4.0 入口优先 · 展示层与开发者面板数据", () => {
     for (const id of ["boot", "menu", "onboarding", "hud", "saves", "loop", "migration", "devpanel"]) {
       expect(MODULES.find((m) => m.id === id)?.status).toBe("done");
     }
-    expect(MODULES.find((m) => m.id === "formal-art")?.status).toBe("pending");
+    expect(MODULES.find((m) => m.id === "formal-art")?.status).toBe("partial");
     expect(SLOT_IDS.length).toBe(4);
   });
 });
